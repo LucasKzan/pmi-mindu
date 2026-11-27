@@ -938,9 +938,9 @@ export default function Dashboard() {
       </header>
 
       {/* ========================================================= */}
-      {/* 2. FAIXA DOS 3 KPIs INTEGRADOS (OCULTA NA PÁGINA INICIAL) */}
+      {/* 2. FAIXA DOS 3 KPIs INTEGRADOS (APENAS QUANDO MAPA ABERTO)*/}
       {/* ========================================================= */}
-      {!showIntroPortal && (
+      {!showIntroPortal && (activeTab === null || activeTab === 'SIMULADOR' || pickingPointOnMap) && (
       <div className="bg-[#061812] border-b border-[#1b4332] px-3.5 py-2 shrink-0 z-20 shadow-md">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
           {/* CARD 1: PESSOAS EM RISCO (SGB/CPRM) */}
@@ -1313,13 +1313,15 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* MAPA OCUPANDO 100% DA LARGURA E ALTURA */}
-        <iframe
-          ref={iframeRef}
-          src={`/mapa_oficial.html?apiUrl=${encodeURIComponent(getApiUrl())}`}
-          className="w-full h-full border-0"
-          title="Mapa Oficial da Sub-Bacia do Mindu"
-        />
+        {/* MAPA OCUPANDO 100% DA LARGURA E ALTURA (CARREGADO APENAS QUANDO NECESSÁRIO) */}
+        {!showIntroPortal && (activeTab === null || activeTab === 'SIMULADOR' || pickingPointOnMap) && (
+          <iframe
+            ref={iframeRef}
+            src={`/mapa_oficial.html?apiUrl=${encodeURIComponent(getApiUrl())}`}
+            className="w-full h-full border-0"
+            title="Mapa Oficial da Sub-Bacia do Mindu"
+          />
+        )}
 
         {/* BARRA DE PESQUISA FLUTUANTE CENTRALIZADA NO MAPA (COMPACTA E TRANSLÚCIDA QGIS BASIN) */}
         <div className="absolute top-2.5 left-1/2 -translate-x-1/2 z-25 w-[85%] sm:w-[280px] md:w-[320px]">
@@ -1549,7 +1551,7 @@ export default function Dashboard() {
             </span>
             <span className="text-[#1b4332]">|</span>
             <span className="text-emerald-400 font-bold">
-              v1.8
+              v2.0
             </span>
             <a
               href="/adm"
@@ -1574,12 +1576,25 @@ export default function Dashboard() {
         </div>
 
         {/* ========================================================= */}
-        {/* 4. GAVETA FLUTUANTE SOB DEMANDA (SÓ APARECE SE CLICAR!)   */}
+        {/* 4. VISÃO DEDICADA (PÁGINA) OU GAVETA SOBRE O MAPA         */}
         {/* ========================================================= */}
-        {activeTab && (
-          <div className="absolute top-3 right-3 bottom-3 w-[94vw] sm:w-[460px] md:w-[500px] bg-white/98 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-300 z-30 flex flex-col overflow-hidden animate-drawer-in">
-            {/* Cabeçalho da Gaveta com Botão Fechar em Verde QGIS Noturno */}
-            <div className="px-4 py-3 bg-[#081c15] text-white border-b border-[#1b4332] flex items-center justify-between shrink-0">
+        {!showIntroPortal && activeTab && (
+          <div
+            className={
+              activeTab === 'SIMULADOR' || pickingPointOnMap
+                ? 'absolute top-3 right-3 bottom-3 w-[94vw] sm:w-[460px] md:w-[500px] bg-white/98 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-300 z-30 flex flex-col overflow-hidden animate-drawer-in'
+                : 'absolute inset-0 bg-[#061812] z-30 p-3 sm:p-6 overflow-y-auto flex justify-center items-start'
+            }
+          >
+            <div
+              className={
+                activeTab === 'SIMULADOR' || pickingPointOnMap
+                  ? 'flex flex-col h-full w-full overflow-hidden'
+                  : 'w-full max-w-5xl bg-white rounded-2xl shadow-2xl border border-[#1b4332] flex flex-col overflow-hidden my-auto max-h-full'
+              }
+            >
+            {/* Cabeçalho da Gaveta / Página Dedicada */}
+            <div className="px-4 py-3 bg-[#081c15] text-white border-b border-[#1b4332] flex items-center justify-between shrink-0 gap-2">
               <div className="flex items-center space-x-2">
                 <span className="text-base">
                   {activeTab === 'SIMULADOR' && '🌊'}
@@ -2831,6 +2846,7 @@ export default function Dashboard() {
                 </div>
               </div>
             )}
+            </div>
           </div>
         )}
       </main>
