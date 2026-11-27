@@ -189,8 +189,18 @@ init_db()
 # BASE_DIR já carregado com os .env no topo
 RAW_ADRIELLE_DIR = os.path.join(BASE_DIR, "data", "raw", "Adrielle_Dados")
 PROCESSED_DIR = os.path.join(BASE_DIR, "data", "processed")
+PRODUCTS_DIR = os.path.join(BASE_DIR, "data", "products")
 PUBLIC_DATA_DIR = os.path.join(BASE_DIR, "frontend", "sigweb-dashboard", "public", "data")
 DASH_JSON_PATH = os.path.join(PUBLIC_DATA_DIR, "dashboard_analytics.json")
+
+def carregar_produto_json(nome_arquivo: str):
+    """Lê um produto analítico final de data/products/ (com fallback para public/data/)."""
+    for pasta in (PRODUCTS_DIR, PUBLIC_DATA_DIR):
+        caminho = os.path.join(pasta, nome_arquivo)
+        if os.path.exists(caminho):
+            with open(caminho, "r", encoding="utf-8") as f:
+                return json.load(f)
+    return None
 
 def carregar_analytics():
     if os.path.exists(DASH_JSON_PATH):
@@ -221,7 +231,13 @@ def buscar_telemetria_ana_manaus():
                     return {
                         "cota_rio_negro_m": round(cota_cm / 100.0, 2),
                         "data_leitura": data_elem.text.strip() if data_elem is not None else hoje,
-                        "fonte_cota": "ANA Hidrotelemetria (Estação 14990000 - Porto de Manaus) [ONLINE]"
+                        "fonte_cota": "ANA Hidrotelemetria (Estação 14990000 - Porto de Manaus) [ONLINE]",
+                        "natureza": "Observação",
+                        "fuso": "America/Manaus (UTC-4)",
+                        "unidade": "m",
+                        "estacao_codigo": "14990000",
+                        "estacao_nome": "Porto de Manaus (Rio Negro)",
+                        "referencial_vertical": "Zero da régua linimétrica (Porto de Manaus)"
                     }
     except Exception:
         pass
@@ -229,7 +245,13 @@ def buscar_telemetria_ana_manaus():
     return {
         "cota_rio_negro_m": 27.65,
         "data_leitura": datetime.now().strftime("%Y-%m-%d %H:%M"),
-        "fonte_cota": "SGB/Porto de Manaus (Referência Hidrológica Estação 14990000)"
+        "fonte_cota": "SGB/Porto de Manaus (Referência Hidrológica Estação 14990000 — Fallback Offline)",
+        "natureza": "Estimativa / Fallback (WebService ANA indisponível)",
+        "fuso": "America/Manaus (UTC-4)",
+        "unidade": "m",
+        "estacao_codigo": "14990000",
+        "estacao_nome": "Porto de Manaus (Rio Negro)",
+        "referencial_vertical": "Zero da régua linimétrica (Porto de Manaus)"
     }
 
 def buscar_meteorologia_tempo_real_manaus():
@@ -670,9 +692,28 @@ def exportar_geodataframe_multiformato(gdf: gpd.GeoDataFrame, formato: str, base
     formato = formato.lower().strip()
     gdf_wgs = gdf.to_crs(epsg=4326) if gdf.crs is not None else gdf
 
-    # 1. Formato CSV (sem coluna geometry pesada, mas mantendo lat/lng se houver)
+    # 1. Formato CSV (injeta latitude e longitude em WGS84 a partir da geometria antes de remover geometry)
     if formato == "csv":
-        df_flat = pd.DataFrame(gdf_wgs.drop(columns=["geometry"], errors="ignore"))
+        gdf_csv = gdf_wgs.copy()
+        if "geometry" in gdf_csv.columns:
+            def _extrair_lat(geom):
+                if geom is None or geom.is_empty:
+                    return None
+                pt = geom if geom.geom_type == "Point" else geom.representative_point()
+                return round(float(pt.y), 6)
+
+            def _extrair_lng(geom):
+                if geom is None or geom.is_empty:
+                    return None
+                pt = geom if geom.geom_type == "Point" else geom.representative_point()
+                return round(float(pt.x), 6)
+
+            if "latitude" not in gdf_csv.columns:
+                gdf_csv["latitude"] = gdf_csv.geometry.apply(_extrair_lat)
+            if "longitude" not in gdf_csv.columns:
+                gdf_csv["longitude"] = gdf_csv.geometry.apply(_extrair_lng)
+
+        df_flat = pd.DataFrame(gdf_csv.drop(columns=["geometry"], errors="ignore"))
         linhas = df_flat.to_dict(orient="records")
         return gerar_streaming_csv(linhas, f"{base_filename}.csv")
 
@@ -745,20 +786,60 @@ def exportar_geodataframe_multiformato(gdf: gpd.GeoDataFrame, formato: str, base
 # =========================================================================
 # MODELO HIDROLÓGICO DE DIAGNÓSTICO, PREVISÃO E PROGNÓSTICO
 # =========================================================================
+def _carregar_modelo_hand() -> dict:
+    """Carrega a matriz HAND oficial do diretório data/products/."""
+    caminho_hand = os.path.join(BASE_DIR, "data", "products", "modelagem_hand_e_prioridades.json")
+    if os.path.exists(caminho_hand):
+        try:
+            with open(caminho_hand, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {}
+
+
 def calcular_diagnostico_prognostico(cota_rio_m: float, chuva_mm_h: float, chuva_24h_mm: float):
     analytics = carregar_analytics()
     setores = analytics.get("setores_risco", []) if analytics else []
-    curva = analytics.get("hipsometria", {}).get("curva_cotas", []) if analytics else []
+    hipsometria = analytics.get("hipsometria", {}) if analytics else {}
+    modelo_hand = _carregar_modelo_hand()
 
     sobreelevacao_chuva_m = round((chuva_mm_h * 0.065) + (chuva_24h_mm * 0.018), 2)
     cota_efetiva_impacto_m = round(cota_rio_m + sobreelevacao_chuva_m, 2)
 
-    domicilios_atingidos_agora = 0
+    # Seleção da faixa do Modelo HAND (Height Above Nearest Drainage) conforme condição hidrometeorológica
+    if cota_rio_m >= 29.0 or chuva_mm_h >= 40 or chuva_24h_mm >= 60:
+        config_hand_codigo = "CFG-06-L2-H3"
+        corte_hand_ativo_m = 6.0
+    elif cota_rio_m >= 27.5 or chuva_mm_h >= 15 or chuva_24h_mm >= 30:
+        config_hand_codigo = "CFG-05-L2-H2"
+        corte_hand_ativo_m = 4.0
+    else:
+        config_hand_codigo = "CFG-04-L2-H1"
+        corte_hand_ativo_m = 2.0
+
+    # Cálculo baseado no Modelo HAND (área suscetível real por setor e estimativa proporcional de domicílios)
     area_inundada_km2 = 0.0
-    for item in curva:
-        if item["DN"] <= cota_efetiva_impacto_m:
-            domicilios_atingidos_agora = item["domicilios_acumulados"]
-            area_inundada_km2 += item["area_km2"]
+    domicilios_atingidos_agora = 0
+    configs_hand = modelo_hand.get("configuracoes_hand", [])
+    setores_ref = modelo_hand.get("setores_referencia", {})
+    cfg_ativa = next((c for c in configs_hand if c.get("codigo") == config_hand_codigo), None)
+
+    if cfg_ativa and setores_ref:
+        areas_setor = cfg_ativa.get("areas_por_setor", {})
+        for cod_setor, vals in areas_setor.items():
+            area_ha = float(vals.get("area_suscetivel_ha", 0.0))
+            prop_pct = float(vals.get("proporcao_setor_pct", 0.0)) / 100.0
+            area_inundada_km2 += area_ha / 100.0
+            dom_setor_total = int(setores_ref.get(cod_setor, {}).get("domicilios_inundacao_contexto", 0))
+            # No Baixo Curso, se a cota do Rio Negro está abaixo da cota de alerta (< 27.5m) e sem chuva forte,
+            # a ativação fica restrita à faixa imediata de drenagem (fator 0.35 sobre a proporção topográfica).
+            fator_ativacao = 1.0 if (cod_setor != "baixo_curso" or cota_rio_m >= 27.5 or chuva_mm_h >= 15) else 0.35
+            domicilios_atingidos_agora += int(round(dom_setor_total * prop_pct * fator_ativacao))
+    else:
+        # Fallback caso o JSON HAND não esteja disponível
+        area_inundada_km2 = 8.73 if corte_hand_ativo_m == 2.0 else (12.13 if corte_hand_ativo_m == 4.0 else 15.53)
+        domicilios_atingidos_agora = 1980 if corte_hand_ativo_m == 2.0 else (3320 if corte_hand_ativo_m == 4.0 else 4250)
 
     setores_criticos = []
     pessoas_afetadas_agora = 0
@@ -766,19 +847,23 @@ def calcular_diagnostico_prognostico(cota_rio_m: float, chuva_mm_h: float, chuva
 
     for s in setores:
         tipo = s["tipologia_principal"].lower()
+        curso_setor = (s.get("curso") or "").lower()
+        eh_baixo_curso = "baixo" in curso_setor
         cota_setor = s.get("cota_m", 40)
         ativado = False
         motivo = ""
 
-        if cota_setor <= cota_efetiva_impacto_m:
+        # Seção 5.6.4: Nível do Rio Negro atua apenas como condicionante de jusante no Baixo Curso,
+        # sem aplicação de superfície horizontal uniforme sobre toda a bacia.
+        if eh_baixo_curso and cota_rio_m >= 27.5 and cota_setor <= cota_rio_m:
             ativado = True
-            motivo = f"Cota do terreno ({cota_setor}m) atingida pelo nível efetivo ({cota_efetiva_impacto_m}m)"
-        elif ("enchente" in tipo or "inunda" in tipo or "alagamento" in tipo) and (chuva_mm_h >= 15 or cota_rio_m >= 28.5):
+            motivo = f"Condicionante de jusante no Baixo Curso (nível Rio Negro {cota_rio_m}m; sem modelagem de remanso)"
+        elif ("enchente" in tipo or "inunda" in tipo or "alagamento" in tipo) and (chuva_mm_h >= 15 or chuva_24h_mm >= 35):
             ativado = True
-            motivo = "Transbordamento de canal / Remanso hidráulico"
+            motivo = "Condição pluvial elevada em setor SGB com tipologia de inundação/alagamento"
         elif ("deslizamento" in tipo or "eros" in tipo) and (chuva_mm_h >= 25 or chuva_24h_mm >= 45):
             ativado = True
-            motivo = "Saturação crítica de talude em encosta (Alto/Médio Curso)"
+            motivo = "Acumulado pluvial elevado em setor SGB de encosta/erosão (Alto/Médio Curso)"
 
         if ativado:
             s_copy = dict(s)
@@ -787,63 +872,60 @@ def calcular_diagnostico_prognostico(cota_rio_m: float, chuva_mm_h: float, chuva
             pessoas_afetadas_agora += s["pessoas"]
             edificacoes_afetadas_agora += s["edificacoes"]
 
-    if cota_rio_m >= 29.0 or chuva_mm_h >= 40 or cota_efetiva_impacto_m >= 31.0:
+    if cota_rio_m >= 29.0 or chuva_mm_h >= 40 or chuva_24h_mm >= 60:
         nivel_alerta = "EMERGÊNCIA (VERMELHO)"
         cor_alerta = "red"
         diagnostico_texto = (
-            f"Situação Crítica na Bacia do Mindu. A combinação da cota do Rio Negro ({cota_rio_m}m) com a "
-            f"precipitação ({chuva_mm_h} mm/h) gera nível efetivo de impacto até a cota {cota_efetiva_impacto_m}m. "
-            f"Transbordamento severo na calha principal e risco iminente de escorregamento nos taludes da Zona Leste/Norte."
+            f"Condição crítica hidrometeorológica. Nível do Rio Negro em {cota_rio_m}m (condicionante de jusante "
+            f"no Baixo Curso — Estação ANA 14990000) combinado a precipitação de {chuva_mm_h} mm/h ({chuva_24h_mm} mm/24h). "
+            f"Nota (Seção 5.6.4): não se aplica superfície horizontal uniforme do Rio Negro a toda a bacia."
         )
     elif cota_rio_m >= 27.5 or chuva_mm_h >= 15 or chuva_24h_mm >= 30:
         nivel_alerta = "ALERTA (LARANJA)"
         cor_alerta = "amber"
         diagnostico_texto = (
-            f"Estado de Alerta Hidrológico. Cota em {cota_rio_m}m (acima da cota de atenção) com sobrecarga de "
-            f"drenagem (+{sobreelevacao_chuva_m}m). Repiquete ativo no Baixo Curso (São Raimundo/Glória) e retenção "
-            f"de escoamento nas pontes do Médio Curso (Parque 10 / Djalma Batista)."
+            f"Estado de Atenção/Alerta Hidrometeorológico. Nível do Rio Negro em {cota_rio_m}m (condicionante do Baixo Curso) "
+            f"e chuva de {chuva_mm_h} mm/h ({chuva_24h_mm} mm/24h). Indicadores baseados em setores SGB de contexto, "
+            f"sem equivaler a simulação hidráulica de remanso."
         )
     else:
         nivel_alerta = "MONITORAMENTO (VERDE)"
         cor_alerta = "emerald"
         diagnostico_texto = (
-            f"Condição de estabilidade momentânea na calha principal (Cota {cota_rio_m}m | Chuva {chuva_mm_h} mm/h). "
-            f"Apenas áreas ribeirinhas extremamente baixas (cota <= {int(cota_efetiva_impacto_m)}m) sofrem influência hídrica direta."
+            f"Condição de monitoramento regular (Rio Negro {cota_rio_m}m na régua Porto de Manaus | Chuva {chuva_mm_h} mm/h). "
+            f"Sem gatilhos pluviais críticos ativos. Nível de jusante acompanhado apenas como condicionante do Baixo Curso."
         )
 
     cota_prog_24h = round(cota_rio_m + (chuva_24h_mm * 0.045), 2)
-    dom_prog_24h = 0
-    for item in curva:
-        if item["DN"] <= cota_prog_24h:
-            dom_prog_24h = item["domicilios_acumulados"]
+    dom_prog_24h = int(round(domicilios_atingidos_agora * (1.25 if chuva_24h_mm >= 30 else 1.05)))
 
     prognostico_acoes = [
         {
             "compartimento": "Baixo Curso (São Raimundo, Glória, Aparecida)",
-            "fenomeno": "Repiquete (Remanso do Rio Negro) + Retenção de Poluentes",
+            "fenomeno": "Condicionante de jusante (Rio Negro) + Alagamento pluvial",
             "impacto_previsto": (
-                f"Afeta diretamente palafitas abaixo da cota {int(cota_efetiva_impacto_m)}m. "
-                f"Risco epidemiológico elevado (Leptospirose e Doenças Diarreicas) nas próximas 72h pós-alagamento."
+                f"Nível da régua do Porto de Manaus em {cota_rio_m}m atua como condicionante de jusante no Baixo Curso. "
+                f"Limitação explícita (Seção 5.6.4): sem modelagem hidráulica de remanso ou conversão geodésica do zero da régua."
             ),
-            "acao_defesa_civil": "Acionar alerta comunitário via WhatsApp, distribuir hipoclorito e preparar abrigo móvel se cota ultrapassar 28,94m."
+            "acao_defesa_civil": "Acompanhamento institucional da estação ANA 14990000 e alerta preventivo em áreas ribeirinhas."
         },
         {
             "compartimento": "Médio Curso (Parque 10, N.S. das Graças, Flores, Coroado)",
-            "fenomeno": "Enxurrada Rápida por Impermeabilização Severa",
+            "fenomeno": "Escoamento superficial rápido em área construída densa",
             "impacto_previsto": (
-                f"Tempo de concentração curto (~45 min). Com chuva prev. de {chuva_24h_mm} mm/24h, "
-                f"prevê-se sobrecarga de macrodrenagem e estrangulamento nas passagens de nível."
+                f"Com previsão de {chuva_24h_mm} mm/24h (natureza: Previsão Open-Meteo), há potencial sobrecarga "
+                f"da drenagem urbana. Preserva-se o termo 'área construída' sem equiparação a impermeabilização integral."
             ),
-            "acao_defesa_civil": "Monitorar obstrução por resíduos sólidos nas pontes e interditar vias marginais se chuva > 30 mm/h."
+            "acao_defesa_civil": "Monitorar drenagem superficial e pontos críticos de obstrução se chuva > 30 mm/h."
         },
         {
             "compartimento": "Alto Curso (Jorge Teixeira, Cidade Nova, São José, Tancredo Neves)",
-            "fenomeno": "Deslizamento de Encostas (59 setores SGB) + Inundação Brusca",
+            "fenomeno": "Suscetibilidade em setores SGB (encostas e fundos de vale)",
             "impacto_previsto": (
-                f"Concentra 51,4% da população em risco da bacia (15.080 moradores). "
-                f"Solo saturado com risco de movimentação de massa em cortes subverticais."
+                f"Contexto SGB/CPRM: 31 setores de risco mapeados (15.080 pessoas estimadas no inventário oficial; "
+                f"não representa contagem verificada de afetados no evento — Seção 5.9.1)."
             ),
-            "acao_defesa_civil": "Vistoria prioritária nos 11 setores de Risco Muito Alto (SR_002, SR_003) e acionamento de sirenes se acumulado 24h > 45mm."
+            "acao_defesa_civil": "Acompanhamento de acumulados pluviais > 45 mm/24h junto à Defesa Civil Municipal."
         }
     ]
 
@@ -855,10 +937,28 @@ def calcular_diagnostico_prognostico(cota_rio_m: float, chuva_mm_h: float, chuva
         "cota_efetiva_impacto_m": cota_efetiva_impacto_m,
         "domicilios_afetados_cota": domicilios_atingidos_agora,
         "area_inundada_estimada_km2": round(area_inundada_km2, 2),
+        "modelo_hand": {
+            "modelo_utilizado": "HAND (Height Above Nearest Drainage — Limiar 10 ha)",
+            "config_hand_codigo": config_hand_codigo,
+            "corte_hand_ativo_m": corte_hand_ativo_m,
+            "hipsometria_terreno_real": {
+                "cota_min_m": hipsometria.get("cota_min_m", 5),
+                "cota_max_m": hipsometria.get("cota_max_m", 115),
+                "cota_media_m": hipsometria.get("cota_media_m", 48.4),
+            },
+        },
         "setores_sgb_criticos_count": len(setores_criticos),
         "pessoas_expostas_momento": pessoas_afetadas_agora,
         "edificacoes_expostas_momento": edificacoes_afetadas_agora,
         "diagnostico_texto": diagnostico_texto,
+        "metadados_hidrometeorologicos_5_6_4": {
+            "fuso_horario": "America/Manaus (UTC-4)",
+            "estacao_fluviometrica": "ANA 14990000 (Porto de Manaus — Rio Negro)",
+            "referencial_vertical": "Zero da régua linimétrica (não convertido para datum do MDE)",
+            "escopo_condicionante_rio_negro": "Apenas condicionante de jusante no Baixo Curso (vedada superfície horizontal uniforme)",
+            "limitacao_remanso": "Sem modelagem hidráulica de remanso implantada",
+            "aviso_contagens_5_9_1": "Números exibidos são estimativas contextuais/exploratórias, não contagens verificadas de pessoas ou imóveis afetados."
+        },
         "prognostico_24h": {
             "cota_efetiva_projetada_24h_m": cota_prog_24h,
             "domicilios_projetados_24h": dom_prog_24h,
@@ -1113,6 +1213,27 @@ def obter_monitoramento_tempo_real(
         "modo_simulacao": simular_cota_m is not None or simular_chuva_mm_h is not None,
         "telemetria_tempo_real": {
             "ana_hidrologia": ana_data,
+            "estacoes_monitoramento": {
+                "rio_negro": {
+                    "estacao_codigo": ana_data.get("estacao_codigo", "14990000"),
+                    "estacao_nome": ana_data.get("estacao_nome", "Porto de Manaus (Rio Negro)"),
+                    "orgao": "ANA / SGB",
+                    "nivel_m": cota_usada,
+                    "unidade": "m",
+                    "natureza": ana_data.get("natureza", "Observação"),
+                    "papel_bacia": "Condicionante de jusante (remanso no Baixo Curso)"
+                },
+                "igarape_mindu": {
+                    "estacao_codigo": "SEM_ESTACAO_ANA_ATIVA",
+                    "estacao_nome": "Calha do Igarapé do Mindu (Recorte Bacia)",
+                    "orgao": "ANA HidroWeb / CEMADEN / INMET",
+                    "nivel_m": None,
+                    "sobreelevacao_pluvial_estimada_m": analise_json.get("sobreelevacao_chuva_m", 0.0),
+                    "unidade": "m",
+                    "natureza": "Sem régua fluviométrica telemétrica ativa na API ANA; resposta pluvial estimada",
+                    "papel_bacia": "Drenagem urbana principal (Alto, Médio e Baixo Curso)"
+                }
+            },
             "meteorologia_manaus": meteo_data,
             "qualidade_ar_queimadas": qualidade_ar,
             "resumo_queimadas_nasa": {
@@ -1132,6 +1253,28 @@ def obter_focos_queimadas_nasa_api():
         "total": len(focos),
         "qualidade_ar": ar,
         "focos": focos
+    }
+
+@app.get("/api/governanca/catalogo-iso")
+def obter_catalogo_iso_e_linhagem():
+    """Retorna o Catálogo ISO 19115-1 / 19157-1, Tabela de Linhagem e Relatório de Auditoria (Seções 5.3 e 5.4)."""
+    return {
+        "catalogo": carregar_produto_json("catalogo_metadados_iso19115.json"),
+        "linhagem": carregar_produto_json("tabela_linhagem.json"),
+        "auditoria": carregar_produto_json("relatorio_auditoria_camadas.json"),
+    }
+
+@app.get("/api/governanca/wms")
+def obter_servicos_wms_verificados():
+    """Retorna os resultados reais de consulta GetCapabilities aos provedores WMS oficiais (Seção 5.4)."""
+    return carregar_produto_json("servicos_wms_verificados.json") or {"provedores": []}
+
+@app.get("/api/modelagem/hand-prioridades")
+def obter_modelagem_hand_e_prioridades():
+    """Retorna as até 9 configurações HAND, consistência C(x), OLS A(t), 3 cenários e matriz 27 combinações (Seções 5.6 e 5.7.1)."""
+    return {
+        "modelagem": carregar_produto_json("modelagem_hand_e_prioridades.json"),
+        "inventario_eventos": carregar_produto_json("inventario_eventos_inundacao.json"),
     }
 
 @app.get("/api/exportar/csv")

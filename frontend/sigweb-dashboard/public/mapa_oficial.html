@@ -271,25 +271,35 @@
         const grpBairrosIBGE = L.layerGroup();
         const grpDrenagem = L.layerGroup().addTo(map);
         const grpRiscoCPRM = L.layerGroup().addTo(map);
-        const grpHeatInundacao = L.layerGroup().addTo(map);
+        const grpHeatInundacao = L.layerGroup();
         const grpCienciaCidada = L.layerGroup().addTo(map);
         const grpQueimadas = L.layerGroup(); // Focos de Calor / Queimadas NASA FIRMS
 
+        // Camada WMS Oficial verificada via GetCapabilities (Seção 5.4 — Visualização e Conferência apenas)
+        const wmsInpeProdes = L.tileLayer.wms('https://terrabrasilis.dpi.inpe.br/geoserver/prodes-legal-amz/wms', {
+            layers: 'prodes-legal-amz:yearly_deforestation',
+            format: 'image/png',
+            transparent: true,
+            version: '1.3.0',
+            opacity: 0.65,
+            attribution: 'INPE — PRODES / TerraBrasilis (WMS Visualização)'
+        });
+
         const baseMaps = {
-            "Mapa Viário (Esri)": esriStreet,
-            "Satélite (Esri Imagery)": esriSat
+            "Mapa Viário (Esri) [Base]": esriStreet,
+            "Satélite (Esri Imagery) [Base]": esriSat
         };
 
         const overlayMaps = {
-            "📐 Limite Oficial da Bacia (64,85 km²)": grpBacia,
-            "🌊 Compartimentos (Alto/Médio/Baixo Curso)": grpCursos,
-            "🏘️ Bairros da Bacia (Domicílios Inundados)": grpBairros,
-            "🗺️ Bairros IBGE Censo 2022": grpBairrosIBGE,
-            "💧 Rede de Drenagem Oficial (175 km)": grpDrenagem,
-            "⚠️ Setores de Risco SGB/CPRM (79 áreas)": grpRiscoCPRM,
-            "🔥 Mancha de Calor: 17.964 Domicílios": grpHeatInundacao,
-            "🚨 Alertas Ciência Cidadã (API)": grpCienciaCidada,
-            "🛰️ Focos de Queimadas (NASA FIRMS / VIIRS)": grpQueimadas
+            "Limite da Bacia (64,85 km²) [Derivada da Pesquisa]": grpBacia,
+            "Setores: Alto, Médio e Baixo Curso [Derivada da Pesquisa]": grpCursos,
+            "Bairros BHM (Contexto Domicílios) [Derivada da Pesquisa]": grpBairros,
+            "Bairros IBGE Censo 2022 [Oficial]": grpBairrosIBGE,
+            "Rede de Drenagem (175,27 km) [Oficial]": grpDrenagem,
+            "Setores de Risco SGB/CPRM (79 áreas) [Oficial]": grpRiscoCPRM,
+            "Índice de densidade de domicílios vulneráveis": grpHeatInundacao,
+            "Alertas Ciência Cidadã (API) [Teste / Curadoria]": grpCienciaCidada,
+            "WMS INPE TerraBrasilis — PRODES [Oficial • WMS Visualização]": wmsInpeProdes
         };
 
         L.control.layers(baseMaps, overlayMaps, { collapsed: true }).addTo(map);
@@ -1019,7 +1029,7 @@
                     <i style="background: #0284c7; height: 4px; margin-top: 8px;"></i> Rede de Drenagem (175,3 km)<br>
                     <i style="background: #dc2626; border: 1px solid #7f1d1d;"></i> Risco Muito Alto (SGB/CPRM)<br>
                     <i style="background: #f97316; border: 1px solid #b91c1c;"></i> Risco Alto (SGB/CPRM)<br>
-                    <i style="background: linear-gradient(90deg, #38bdf8, #facc15, #dc2626);"></i> 17.964 Domicílios Inundados<br>
+                    <i style="background: linear-gradient(90deg, #38bdf8, #facc15, #dc2626);"></i> Índice de densidade de domicílios vulneráveis<br>
                     <i style="background: #f59e0b; opacity:0.6;"></i> Alto Curso | <i style="background: #3b82f6; opacity:0.6; float:none; display:inline-block;"></i> Médio | <i style="background: #ef4444; opacity:0.6; float:none; display:inline-block;"></i> Baixo
                 </div>
             `;

@@ -1,0 +1,66 @@
+{
+  "natureza": "Simulada para Teste",
+  "aviso_metodologico": "Registros fictícios controlados destinados exclusivamente à verificação técnica das rotinas do PMI-Mindu (Seção 5.7.2). Conforme Seção 5.6.2, a insuficiência de polígonos observados independentes constitui limite explícito da avaliação e não permite calcular falsos positivos a partir de locais sem relatos.",
+  "eventos": [
+    {
+      "id_evento": "EVT-TEST-001",
+      "data": "2024-03-18",
+      "setor": "baixo_curso",
+      "bairro": "São Raimundo / Glória",
+      "lat": -3.1065,
+      "lng": -60.0221,
+      "fonte": "Registro sintético controlado (teste técnico)",
+      "suporte_espacial": "Pontual (precisão estimada ±50m)",
+      "processo_fisico": "extravasamento_fluvial",
+      "confiabilidade": "CONTROLADA_TESTE",
+      "uso_no_protocolo": "avaliacao_independente",
+      "duplicata": false,
+      "dentro_hand_referencia": true
+    },
+    {
+      "id_evento": "EVT-TEST-002",
+      "data": "2024-04-02",
+      "setor": "medio_curso",
+      "bairro": "Parque 10 de Novembro",
+      "lat": -3.0766,
+      "lng": -60.0055,
+      "fonte": "Registro sintético controlado (teste técnico)",
+      "suporte_espacial": "Pontual (precisão estimada ±50m)",
+      "processo_fisico": "extravasamento_fluvial",
+      "confiabilidade": "CONTROLADA_TESTE",
+      "uso_no_protocolo": "avaliacao_independente",
+      "duplicata": false,
+      "dentro_hand_referencia": true
+    },
+    {
+      "id_evento": "EVT-TEST-003",
+      "data": "2024-04-11",
+      "setor": "alto_curso",
+      "bairro": "Cidade Nova",
+      "lat": -3.0355,
+      "lng": -59.9625,
+      "fonte": "Registro sintético controlado (teste técnico)",
+      "suporte_espacial": "Pontual (precisão estimada ±100m)",
+      "processo_fisico": "alagamento_pluvial",
+      "confiabilidade": "CONTROLADA_TESTE",
+      "uso_no_protocolo": "avaliacao_independente",
+      "duplicata": false,
+      "dentro_hand_referencia": false
+    },
+    {
+      "id_evento": "EVT-TEST-004",
+      "data": "2023-05-10",
+      "setor": "medio_curso",
+      "bairro": "Coroado",
+      "lat": -3.089,
+      "lng": -59.974,
+      "fonte": "Registro sintético controlado (teste técnico)",
+      "suporte_espacial": "Pontual (precisão estimada ±50m)",
+      "processo_fisico": "indeterminado",
+      "confiabilidade": "CONTROLADA_TESTE",
+      "uso_no_protocolo": "definicao_parametros_excluido_avaliacao",
+      "duplicata": false,
+      "dentro_hand_referencia": true
+    }
+  ]
+}

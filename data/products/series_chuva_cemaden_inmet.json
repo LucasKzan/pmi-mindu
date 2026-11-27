@@ -1,0 +1,26 @@
+{
+  "gerado_em_utc": "2026-11-27T00:19:46Z",
+  "aviso_metodologico": "Dados pluviométricos (CEMADEN/INMET) alimentam gráficos e indicadores; NÃO constituem polígonos de inundação.",
+  "tratamento_cemaden": "Timestamps brutos convertidos de UTC para America/Manaus (UTC-4) com triagem de inconsistências.",
+  "arquivos_lidos": [],
+  "total_cemaden": 0,
+  "total_inmet": 0,
+  "inconsistencias_detectadas": 0,
+  "amostra_cemaden": [],
+  "amostra_inmet": [],
+  "metadados_iso19115": {
+    "instituicoes": [
+      "CEMADEN",
+      "INMET"
+    ],
+    "produtos": [
+      "Mapa Interativo CEMADEN (dados brutos UTC)",
+      "BDMEP — Dados Históricos INMET"
+    ],
+    "urls_oficiais": [
+      "https://www2.cemaden.gov.br/mapainterativo/",
+      "https://bdmep.inmet.gov.br/"
+    ],
+    "src": "EPSG:4326 (coordenadas das estações)"
+  }
+}

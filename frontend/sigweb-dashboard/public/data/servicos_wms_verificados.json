@@ -1,0 +1,169 @@
+{
+  "data_verificacao_utc": "2026-11-24T03:12:34Z",
+  "nota_metodologica_5_4": "Serviços OGC WMS consultados via GetCapabilities para visualização e conferência cartográfica. A indisponibilidade de qualquer provedor externo é registrada explicitamente e não compromete as camadas locais em data/products/. Cálculos analíticos utilizam exclusivamente dados vetoriais/matriciais com geometria e atributos auditados.",
+  "provedores": [
+    {
+      "id": "WMS-IBGE-01",
+      "nome": "IBGE — GeoServiços (BC250 / Malhas Territoriais)",
+      "orgao": "Instituto Brasileiro de Geografia e Estatística (IBGE)",
+      "url_base": "https://geoservicos.ibge.gov.br/geoserver/wms",
+      "url_getcapabilities": "https://geoservicos.ibge.gov.br/geoserver/wms?service=WMS&request=GetCapabilities&version=1.3.0",
+      "creditos": "IBGE — GeoServiços WMS (CC-BY / Domínio Público)",
+      "finalidade": "Conferência visual de limites territoriais oficiais",
+      "uso_metodologico": "Visualização e conferência apenas (OGC WMS retorna imagem; não utilizado para cálculos geométricos — Seção 5.4).",
+      "status": "INDISPONIVEL",
+      "http_status": null,
+      "tempo_resposta_ms": 8235.0,
+      "versao_detectada": null,
+      "titulo_servico": null,
+      "srs_crs_suportados": [],
+      "camadas_amostra": [],
+      "total_camadas_capabilities": 0,
+      "camada_referencia": "CGEO:AN_BC250_2023_lml_unidade_federacao_a",
+      "camada_referencia_encontrada": false,
+      "estilos_camada_referencia": [],
+      "restricoes_acesso": null,
+      "erro": "The read operation timed out",
+      "data_teste_utc": "2026-11-24T03:12:34Z"
+    },
+    {
+      "id": "WMS-INPE-01",
+      "nome": "INPE TerraBrasilis — Desmatamento / Amazônia Legal (PRODES)",
+      "orgao": "Instituto Nacional de Pesquisas Espaciais (INPE)",
+      "url_base": "https://terrabrasilis.dpi.inpe.br/geoserver/prodes-legal-amz/wms",
+      "url_getcapabilities": "https://terrabrasilis.dpi.inpe.br/geoserver/prodes-legal-amz/wms?service=WMS&request=GetCapabilities&version=1.3.0",
+      "creditos": "INPE — Programa PRODES / TerraBrasilis",
+      "finalidade": "Conferência visual de cobertura florestal e desmatamento na Amazônia Legal",
+      "uso_metodologico": "Visualização e conferência apenas (OGC WMS retorna imagem; não utilizado para cálculos geométricos — Seção 5.4).",
+      "status": "ONLINE",
+      "http_status": 200,
+      "tempo_resposta_ms": 2215.5,
+      "versao_detectada": "1.3.0",
+      "titulo_servico": "Geoservices TerraBrasilis",
+      "srs_crs_suportados": [
+        "CRS:84",
+        "EPSG:3857",
+        "EPSG:4326",
+        "EPSG:4674",
+        "EPSG:900913"
+      ],
+      "camadas_amostra": [
+        {
+          "name": "accumulated_deforestation_2007",
+          "title": "Accumulated Deforestation in Legal Amazon - 2007",
+          "styles": [
+            "accumulated_deforestation_2007_pt-br",
+            "accumulated_deforestation_2007_en"
+          ]
+        },
+        {
+          "name": "brazilian_legal_amazon",
+          "title": "Brazilian Legal Amazon",
+          "styles": [
+            "brazilian_legal_amazon_pt-br",
+            "brazilian_legal_amazon_en"
+          ]
+        },
+        {
+          "name": "conservation_units_legal_amazon",
+          "title": "Conservation Units Legal Amazon",
+          "styles": [
+            "conservation_units_legal_amazon"
+          ]
+        },
+        {
+          "name": "hydrography",
+          "title": "Hydrography",
+          "styles": [
+            "hydrography_en",
+            "hydrography_pt-br"
+          ]
+        },
+        {
+          "name": "indigenous_area_legal_amazon",
+          "title": "Indigenous Area Legal Amazon",
+          "styles": [
+            "indigeneous_area_legal_amazon"
+          ]
+        },
+        {
+          "name": "municipalities_legal_amazon",
+          "title": "Municipalities Legal Amazon",
+          "styles": [
+            "municipalities_legal_amazon"
+          ]
+        },
+        {
+          "name": "no_forest",
+          "title": "No Forest",
+          "styles": [
+            "no_forest_pt-br"
+          ]
+        },
+        {
+          "name": "residual",
+          "title": "Residual deforestation in the Legal Amazon",
+          "styles": [
+            "residual_en"
+          ]
+        }
+      ],
+      "total_camadas_capabilities": 11,
+      "camada_referencia": "prodes-legal-amz:yearly_deforestation",
+      "camada_referencia_encontrada": false,
+      "estilos_camada_referencia": [],
+      "restricoes_acesso": "none",
+      "erro": null,
+      "data_teste_utc": "2026-11-24T03:12:42Z",
+      "camada_alternativa_sugerida": "accumulated_deforestation_2007"
+    },
+    {
+      "id": "WMS-ANA-01",
+      "nome": "ANA — SNIRH / Metadados Hidrográficos (GeoServer)",
+      "orgao": "Agência Nacional de Águas e Saneamento Básico (ANA)",
+      "url_base": "https://geoservicos.ana.gov.br/geoserver/wms",
+      "url_getcapabilities": "https://geoservicos.ana.gov.br/geoserver/wms?service=WMS&request=GetCapabilities&version=1.3.0",
+      "creditos": "ANA — Sistema Nacional de Informações sobre Recursos Hídricos (SNIRH)",
+      "finalidade": "Conferência visual da Base Hidrográfica Ottocodificada (BHO)",
+      "uso_metodologico": "Visualização e conferência apenas (OGC WMS retorna imagem; não utilizado para cálculos geométricos — Seção 5.4).",
+      "status": "INDISPONIVEL",
+      "http_status": null,
+      "tempo_resposta_ms": 485.3,
+      "versao_detectada": null,
+      "titulo_servico": null,
+      "srs_crs_suportados": [],
+      "camadas_amostra": [],
+      "total_camadas_capabilities": 0,
+      "camada_referencia": "SNIRH:BHO_CursosDagua",
+      "camada_referencia_encontrada": false,
+      "estilos_camada_referencia": [],
+      "restricoes_acesso": null,
+      "erro": "<urlopen error [Errno 11001] getaddrinfo failed>",
+      "data_teste_utc": "2026-11-24T03:12:44Z"
+    },
+    {
+      "id": "WMS-SGB-01",
+      "nome": "SGB/CPRM — GeoSGB (Carta Geológica e Áreas de Risco)",
+      "orgao": "Serviço Geológico do Brasil (SGB/CPRM)",
+      "url_base": "https://geoportal.sgb.gov.br/server/services/geologia/Carta_Geologica_Brasil_Milionesimo/MapServer/WMSServer",
+      "url_getcapabilities": "https://geoportal.sgb.gov.br/server/services/geologia/Carta_Geologica_Brasil_Milionesimo/MapServer/WMSServer?service=WMS&request=GetCapabilities&version=1.3.0",
+      "creditos": "SGB/CPRM — GeoSGB",
+      "finalidade": "Conferência visual de contexto geológico/geomorfológico",
+      "uso_metodologico": "Visualização e conferência apenas (OGC WMS retorna imagem; não utilizado para cálculos geométricos — Seção 5.4).",
+      "status": "INDISPONIVEL",
+      "http_status": null,
+      "tempo_resposta_ms": 1245.1,
+      "versao_detectada": null,
+      "titulo_servico": null,
+      "srs_crs_suportados": [],
+      "camadas_amostra": [],
+      "total_camadas_capabilities": 0,
+      "camada_referencia": "0",
+      "camada_referencia_encontrada": false,
+      "estilos_camada_referencia": [],
+      "restricoes_acesso": null,
+      "erro": "HTTP Error 499: Client Closed Request",
+      "data_teste_utc": "2026-11-24T03:12:45Z"
+    }
+  ]
+}

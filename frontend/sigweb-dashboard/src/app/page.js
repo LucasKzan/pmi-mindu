@@ -11,6 +11,7 @@ export default function Dashboard() {
   // null = Mapa 100% livre (nenhuma gaveta aberta!).
   // Opções quando clicado num ícone: 'PROGNOSIS' | 'SIMULADOR' | 'GRAFICOS' | 'GERAL' | 'DATAHUB' | 'CIDADAO'
   const [activeTab, setActiveTab] = useState(null);
+  const [showIntroPortal, setShowIntroPortal] = useState(true);
   const [focusCard, setFocusCard] = useState('TODOS');
 
   // Estados de Telemetria em Tempo Real, Diagnóstico e Prognóstico
@@ -41,8 +42,7 @@ export default function Dashboard() {
   const [loadingHub, setLoadingHub] = useState(false);
 
   // Estado do Modal Oculto de Documentação Oficial do Sistema
-  const [showDocsModal, setShowDocsModal] = useState(false);
-  const [docSection, setDocSection] = useState('ARQUITETURA');
+  // (Removido da interface pública conforme solicitação; preservado integralmente na pasta docs/ para dissertação)
 
   // Modal Guia Rápido de Ajuda (Tour de 3 passos)
   const [showHelpModal, setShowHelpModal] = useState(false);
@@ -400,7 +400,7 @@ export default function Dashboard() {
     fetch('/data/dashboard_analytics.json')
       .then((res) => res.json())
       .then((data) => setAnalytics(data))
-      .catch((err) => console.error('Erro ao carregar dados analíticos:', err));
+      .catch((err) => console.warn('Dados analíticos locais não carregados:', err));
   }, []);
 
   const carregarTelemetria = (cotaCustom = null, chuvaCustom = null) => {
@@ -410,7 +410,10 @@ export default function Dashboard() {
     if (chuvaCustom !== null) params.append('simular_chuva_mm_h', chuvaCustom);
 
     fetch(getApiUrl(`/api/hidrologia/tempo-real?${params.toString()}`))
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then((data) => {
         setTelemetria(data);
         setLoadingTelemetria(false);
@@ -426,7 +429,7 @@ export default function Dashboard() {
         }
       })
       .catch((err) => {
-        console.error('Erro na API de telemetria:', err);
+        console.warn('API de telemetria indisponível no momento (backend offline):', err?.message || err);
         setLoadingTelemetria(false);
       });
   };
@@ -723,26 +726,28 @@ export default function Dashboard() {
         <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#589632] via-[#93c02b] to-[#00a88f]" />
 
         {/* Identidade Institucional à Esquerda */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0">
           <div
-            className="flex items-center gap-2.5 cursor-help"
+            className="flex items-center cursor-help"
             title="PMI - MINDU"
           >
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#589632] to-[#1b4332] border border-[#93c02b]/40 flex items-center justify-center shadow-md">
-              <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <div className="leading-none">
+            <div className="leading-none whitespace-nowrap">
               <span className="text-base font-extrabold tracking-tight text-white">
                 PMI <span className="text-[#93c02b]">- MINDU</span>
               </span>
             </div>
           </div>
+          <button
+            onClick={() => setShowIntroPortal(true)}
+            title="Voltar para a tela inicial de introdução do SIGWEB"
+            className="ml-2 px-2.5 py-1 rounded-md bg-[#0e2c22] hover:bg-[#163f31] text-emerald-200 hover:text-[#93c02b] border border-[#1b4332] text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+          >
+            Início
+          </button>
         </div>
 
         {/* Painel Central Unificado de Telemetria (Estilo Painel QGIS Hidrológico) */}
-        <div className="hidden lg:flex items-center h-9 bg-[#0b241c] border border-[#1b4332] rounded-lg divide-x divide-[#1b4332] text-xs shadow-inner">
+        <div className="hidden xl:flex items-center h-9 bg-[#0b241c] border border-[#1b4332] rounded-lg divide-x divide-[#1b4332] text-xs shadow-inner whitespace-nowrap">
           {/* Estágio Operacional (Clicável para Diagnóstico + Destaque no Mapa) */}
           {situacao && (
             <button
@@ -798,15 +803,15 @@ export default function Dashboard() {
             </span>
           </div>
 
-          {/* Cota Efetiva ANA/SGB */}
+          {/* Cota Rio Negro (Estação 14990000) */}
           <div
-            className="flex items-center gap-1.5 px-3.5 h-full text-cyan-300 font-bold cursor-help hover:bg-[#133527] transition-colors text-xs"
-            title="Cota Fluviométrica (ANA / CPRM - Porto de Manaus): nível medido do rio (em metros). Alerta a partir de 27.50m e Inundação Severa acima de 29.00m, gerando efeito de remanso no Igarapé do Mindu."
+            className="flex items-center gap-1.5 px-3 h-full text-cyan-300 font-bold cursor-help hover:bg-[#133527] transition-colors text-xs whitespace-nowrap"
+            title="Nível medido no Rio Negro — Estação ANA 14990000 (Porto de Manaus). Não representa régua instalada dentro do Igarapé do Mindu; atua como condicionante de jusante (remanso no Baixo Curso). Alerta a partir de 27,50m."
           >
             <svg className="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
             </svg>
-            <span>Cota: {situacao ? `${situacao.cota_efetiva_impacto_m}m` : '27.65m'}</span>
+            <span>Rio Negro: {situacao ? `${situacao.cota_rio_negro_m}m` : '27.65m'}</span>
           </div>
 
           {/* Qualidade do Ar / Monitoramento de Queimadas e Fumaça */}
@@ -882,7 +887,7 @@ export default function Dashboard() {
           {/* Botão 1: Canal de Alertas no Telegram */}
           <button
             onClick={() => toggleDrawer('TELEGRAM')}
-            className={`h-8 px-2 sm:px-3 rounded-lg font-bold text-xs flex items-center gap-1.5 border transition-all cursor-pointer ${
+            className={`h-8 px-2.5 sm:px-3 rounded-lg font-bold text-xs flex items-center gap-1.5 border transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'TELEGRAM'
                 ? 'bg-[#00a88f] text-slate-950 border-white shadow-md'
                 : 'bg-[#00a88f]/20 hover:bg-[#00a88f]/30 text-teal-200 border-[#00a88f]/40'
@@ -916,108 +921,85 @@ export default function Dashboard() {
             </span>
           </button>
 
-          {/* Botão 3: Emitir Boletim PDF */}
-          <button
-            onClick={emitirBoletimPDF}
-            title="Emitir Boletim Situacional Oficial em PDF: compila laudo técnico instantâneo com telemetria, cotas, previsão hidrometeorológica e histórico para Defesa Civil e imprensa."
-            className="h-8 px-2 sm:px-3 rounded-lg bg-[#0e2c22] hover:bg-[#163f31] text-emerald-100 border border-[#1b4332] font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <svg className="w-3.5 h-3.5 text-[#93c02b] shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-            </svg>
-            <span>PDF</span>
-          </button>
+          {/* Botão 3: Emitir Boletim PDF (apenas quando o mapa estiver aberto) */}
+          {!showIntroPortal && (
+            <button
+              onClick={emitirBoletimPDF}
+              title="Emitir Boletim Situacional Oficial em PDF: compila laudo técnico instantâneo com telemetria, cotas, previsão hidrometeorológica e histórico para Defesa Civil e imprensa."
+              className="h-8 px-2.5 sm:px-3 rounded-lg bg-[#0e2c22] hover:bg-[#163f31] text-emerald-100 border border-[#1b4332] font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <svg className="w-3.5 h-3.5 text-[#93c02b] shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+              <span>PDF</span>
+            </button>
+          )}
         </div>
       </header>
 
       {/* ========================================================= */}
-      {/* 2. FAIXA DOS 4 KPIs VIBRANTES (FONTES AMPLIADAS & LEGÍVEIS)*/}
+      {/* 2. FAIXA DOS 3 KPIs INTEGRADOS (OCULTA NA PÁGINA INICIAL) */}
       {/* ========================================================= */}
-      <div className="bg-[#f0fdf4]/50 border-b border-[#bbf7d0]/80 px-3.5 py-2.5 shrink-0 z-20 shadow-xs backdrop-blur-xs">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      {!showIntroPortal && (
+      <div className="bg-[#061812] border-b border-[#1b4332] px-3.5 py-2 shrink-0 z-20 shadow-md">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
           {/* CARD 1: PESSOAS EM RISCO (SGB/CPRM) */}
           <button
             onClick={() => handleCardClick('RISCO_CPRM')}
             title="Pessoas em Risco Alto/Muito Alto (CPRM/SGB): total acumulado de moradores que residem diretamente sobre as 79 poligonais de risco mapeadas pelo Serviço Geológico do Brasil na bacia. Clique para filtrar no mapa."
-            className={`text-left px-4 py-2.5 rounded-xl border transition-all flex items-center justify-between cursor-pointer ${
+            className={`text-left px-3.5 py-2 rounded-xl border transition-all flex items-center justify-between cursor-pointer ${
               focusCard === 'RISCO_CPRM'
-                ? 'bg-rose-50/95 border-[#d9381e] ring-2 ring-rose-400/50 shadow-sm'
-                : 'bg-white border-slate-200/90 hover:bg-rose-50/40 hover:border-rose-300'
-            } border-l-4 border-l-[#d9381e] shadow-xs`}
+                ? 'bg-rose-950/70 border-rose-500 ring-1 ring-rose-400/50 shadow-sm'
+                : 'bg-[#0b241c] border-[#1b4332] hover:bg-[#113127] hover:border-rose-500/50'
+            } border-l-4 border-l-[#d9381e]`}
           >
             <div>
-              <span className="text-slate-600 text-xs font-bold uppercase tracking-wider block">
+              <span className="text-emerald-200/75 text-[11px] font-bold uppercase tracking-wider block">
                 1. Pessoas em Risco (SGB)
               </span>
-              <div className="text-xl font-extrabold text-[#d9381e] leading-tight mt-0.5">
+              <div className="text-lg font-extrabold text-rose-400 leading-tight mt-0.5">
                 {totaisFiltrados.pessoas.toLocaleString('pt-BR')}{' '}
-                <span className="text-xs font-semibold text-slate-500">
+                <span className="text-xs font-semibold text-emerald-200/60">
                   ({totaisFiltrados.setores} áreas)
                 </span>
               </div>
             </div>
-            <div className="w-10 h-10 rounded-lg bg-rose-100 text-[#d9381e] flex items-center justify-center shrink-0 shadow-2xs">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+            <div className="w-9 h-9 rounded-lg bg-rose-950/80 border border-rose-800/50 text-rose-400 flex items-center justify-center shrink-0">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
             </div>
           </button>
 
-          {/* CARD 2: DOMICÍLIOS NA COTA */}
+          {/* CARD 2: SUSCETIBILIDADE HAND & CONTEXTO HIPSOMÉTRICO REAL */}
           <button
             onClick={() => handleCardClick('INUNDACAO')}
-            title="Domicílios Atingidos na Cota Fluviométrica Atual: estimativa modelada de domicílios vulneráveis com base na curva hipsométrica da bacia e na cota do rio. Clique para ver a mancha e os bairros impactados."
-            className={`text-left px-4 py-2.5 rounded-xl border transition-all flex items-center justify-between cursor-pointer ${
+            title="Estimativa baseada no Modelo HAND (Height Above Nearest Drainage — corte relativo à drenagem) e no contexto hipsométrico real da bacia (5m a 115m; média 48,4m). Não representa superfície horizontal uniforme do Rio Negro."
+            className={`text-left px-3.5 py-2 rounded-xl border transition-all flex items-center justify-between cursor-pointer ${
               focusCard === 'INUNDACAO'
-                ? 'bg-amber-50/95 border-[#f39c12] ring-2 ring-amber-400/50 shadow-sm'
-                : 'bg-white border-slate-200/90 hover:bg-amber-50/40 hover:border-amber-300'
-            } border-l-4 border-l-[#f39c12] shadow-xs`}
+                ? 'bg-amber-950/70 border-amber-500 ring-1 ring-amber-400/50 shadow-sm'
+                : 'bg-[#0b241c] border-[#1b4332] hover:bg-[#113127] hover:border-amber-500/50'
+            } border-l-4 border-l-[#f39c12]`}
           >
             <div>
-              <span className="text-slate-600 text-xs font-bold uppercase tracking-wider block">
-                2. Domicílios na Cota ({situacao?.cota_efetiva_impacto_m || 27.65}m)
+              <span className="text-emerald-200/75 text-[11px] font-bold uppercase tracking-wider block">
+                2. Modelo HAND ({situacao?.modelo_hand?.corte_hand_ativo_m ? `≤ ${situacao.modelo_hand.corte_hand_ativo_m}m` : '≤ 2,0m'})
               </span>
-              <div className="text-xl font-extrabold text-[#d97706] leading-tight mt-0.5">
-                {situacao ? situacao.domicilios_afetados_cota.toLocaleString('pt-BR') : '4.210'}{' '}
-                <span className="text-xs font-semibold text-slate-500 hidden sm:inline">/ 17.964 dom.</span>
+              <div className="text-lg font-extrabold text-amber-400 leading-tight mt-0.5">
+                {situacao ? situacao.domicilios_afetados_cota.toLocaleString('pt-BR') : '1.980'}{' '}
+                <span className="text-xs font-semibold text-emerald-200/60 hidden sm:inline">
+                  est. • Terreno 5–115m
+                </span>
               </div>
             </div>
-            <div className="w-10 h-10 rounded-lg bg-amber-100 text-[#d97706] flex items-center justify-center shrink-0 shadow-2xs">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+            <div className="w-9 h-9 rounded-lg bg-amber-950/80 border border-amber-800/50 text-amber-400 flex items-center justify-center shrink-0">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
               </svg>
             </div>
           </button>
 
-          {/* CARD 3: PREVISÃO DE CHUVA */}
-          <button
-            onClick={() => handleCardClick('HIDROGRAFIA')}
-            title="Previsão Hidrometeorológica para as próximas 24 horas: volume previsto de chuva (mm) e probabilidade estatística via modelo Open-Meteo/INMET. Clique para abrir o prognóstico completo de 72 horas."
-            className={`text-left px-4 py-2.5 rounded-xl border transition-all flex items-center justify-between cursor-pointer ${
-              focusCard === 'HIDROGRAFIA'
-                ? 'bg-sky-50/95 border-[#1d70b8] ring-2 ring-sky-400/50 shadow-sm'
-                : 'bg-white border-slate-200/90 hover:bg-sky-50/40 hover:border-sky-300'
-            } border-l-4 border-l-[#1d70b8] shadow-xs`}
-          >
-            <div>
-              <span className="text-slate-600 text-xs font-bold uppercase tracking-wider block">
-                3. Previsão de Chuva (24h)
-              </span>
-              <div className="text-xl font-extrabold text-[#0369a1] leading-tight mt-0.5">
-                {meteo ? `${meteo.previsao_24h_mm} mm` : '14.2 mm'}{' '}
-                <span className="text-xs font-semibold text-slate-500">
-                  (Prob. {meteo?.probabilidade_chuva_24h_pct || 70}%)
-                </span>
-              </div>
-            </div>
-            <div className="w-10 h-10 rounded-lg bg-sky-100 text-[#1d70b8] flex items-center justify-center shrink-0 shadow-2xs">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
-              </svg>
-            </div>
-          </button>
-
-          {/* CARD 4: SETORES SGB ATIVADOS COM GAVETA RETRÁTIL */}
+          {/* CARD 3: SETORES SGB ATIVADOS COM GAVETA RETRÁTIL */}
           <button
             onClick={() => {
               const novoEstado = !showSetoresAtivados;
@@ -1036,34 +1018,34 @@ export default function Dashboard() {
               }
             }}
             title="Clique para abrir a lista detalhada dos pontos afetados e navegar pelo mapa."
-            className={`text-left px-4 py-2.5 rounded-xl border transition-all flex items-center justify-between cursor-pointer ${
+            className={`text-left px-3.5 py-2 rounded-xl border transition-all flex items-center justify-between cursor-pointer ${
               showSetoresAtivados || focusCard === 'CURSOS'
-                ? 'bg-emerald-50/95 border-[#589632] ring-2 ring-emerald-400/50 shadow-sm'
-                : 'bg-white border-slate-200/90 hover:bg-emerald-50/40 hover:border-emerald-300'
-            } border-l-4 border-l-[#589632] shadow-xs relative`}
+                ? 'bg-emerald-950/80 border-[#93c02b] ring-1 ring-[#93c02b]/50 shadow-sm'
+                : 'bg-[#0b241c] border-[#1b4332] hover:bg-[#113127] hover:border-[#93c02b]/50'
+            } border-l-4 border-l-[#589632] relative`}
           >
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-slate-600 text-xs font-bold uppercase tracking-wider block">
-                  4. Setores SGB Ativados Agora
+                <span className="text-emerald-200/75 text-[11px] font-bold uppercase tracking-wider block">
+                  3. Setores SGB Ativados Agora
                 </span>
-                <span className={`text-xs px-2 py-0.5 font-black rounded-full transition-transform ${
-                  showSetoresAtivados ? 'bg-[#589632] text-white rotate-180' : 'bg-emerald-100 text-[#1b4332]'
+                <span className={`text-[10px] px-1.5 py-0.5 font-black rounded-full transition-transform ${
+                  showSetoresAtivados ? 'bg-[#93c02b] text-slate-950 rotate-180' : 'bg-[#1b4332] text-[#93c02b]'
                 }`}>
                   ▼
                 </span>
               </div>
-              <div className="text-xl font-extrabold text-[#15803d] leading-tight mt-0.5">
+              <div className="text-lg font-extrabold text-[#93c02b] leading-tight mt-0.5">
                 {situacao ? situacao.setores_sgb_criticos_count : 12}{' '}
-                <span className="text-xs font-semibold text-slate-500">
+                <span className="text-xs font-semibold text-emerald-200/60">
                   ({situacao ? situacao.pessoas_expostas_momento.toLocaleString('pt-BR') : '3.420'} hab.)
                 </span>
               </div>
             </div>
-            <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors shadow-2xs ${
-              showSetoresAtivados ? 'bg-[#589632] text-white' : 'bg-emerald-100 text-[#589632]'
+            <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors border ${
+              showSetoresAtivados ? 'bg-[#589632] text-white border-[#93c02b]' : 'bg-[#081c15] text-[#93c02b] border-[#1b4332]'
             }`}>
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
               </svg>
             </div>
@@ -1187,11 +1169,150 @@ export default function Dashboard() {
           </div>
         )}
       </div>
+      )}
 
       {/* ========================================================= */}
       {/* 3. ÁREA DO MAPA EM LARGURA TOTAL + BOTÕES FLUTUANTES      */}
       {/* ========================================================= */}
       <main className="flex-1 relative w-full overflow-hidden">
+        {/* TELA DE INTRODUÇÃO ESTILO MAPBIOMAS.ORG (DIRECIONAMENTO POR ÍCONES) */}
+        {showIntroPortal && (
+          <div className="absolute inset-0 z-40 bg-[#061812]/92 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+            <div className="max-w-5xl w-full space-y-6 my-auto">
+              <div className="text-center space-y-2.5">
+                <span className="inline-block px-3 py-1 rounded-full bg-[#133527] border border-[#589632]/50 text-[#93c02b] text-xs font-extrabold uppercase tracking-widest">
+                  Plataforma de Monitoramento Inteligente • Sub-Bacia do Mindu (64,85 km²)
+                </span>
+                <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
+                  SIGWEB <span className="text-[#93c02b]">PMI-Mindu</span>
+                </h1>
+                <p className="text-sm sm:text-base text-emerald-100/80 max-w-2xl mx-auto leading-relaxed">
+                  Sistema integrado de cartografia, telemetria hidrometeorológica, áreas de risco e ciência cidadã em Manaus-AM. Escolha abaixo o módulo de interesse para iniciar sua navegação:
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                {[
+                  {
+                    titulo: 'Mapa Interativo & Camadas',
+                    desc: 'Visualize a bacia, drenagem oficial, setores Alto/Médio/Baixo Curso, bairros e áreas de risco SGB.',
+                    acao: () => {
+                      setShowIntroPortal(false);
+                      setActiveTab(null);
+                    },
+                    cor: 'hover:border-[#93c02b]',
+                    icone: (
+                      <svg className="w-6 h-6 text-[#93c02b]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    titulo: 'Telemetria & Prognóstico',
+                    desc: 'Acompanhe o nível do Rio Negro (Estação ANA 14990000), chuva local e previsão para 72h.',
+                    acao: () => {
+                      setShowIntroPortal(false);
+                      setActiveTab('PROGNOSIS');
+                    },
+                    cor: 'hover:border-cyan-400',
+                    icone: (
+                      <svg className="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    titulo: 'Simulador de Cenários',
+                    desc: 'Simule elevação de cota e intensidade de chuva para observar os setores ativados no mapa.',
+                    acao: () => {
+                      setShowIntroPortal(false);
+                      setActiveTab('SIMULADOR');
+                    },
+                    cor: 'hover:border-amber-400',
+                    icone: (
+                      <svg className="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    titulo: 'Estatísticas & Setores',
+                    desc: 'Explore gráficos por setor (Alto, Médio e Baixo Curso), bairros atingidos e séries históricas.',
+                    acao: () => {
+                      setShowIntroPortal(false);
+                      setActiveTab('GRAFICOS');
+                    },
+                    cor: 'hover:border-emerald-400',
+                    icone: (
+                      <svg className="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    titulo: 'Hub de Dados (Download)',
+                    desc: 'Baixe camadas recortadas do Mindu em CSV (com Latitude/Longitude), GeoJSON, GPKG, SHP ou KML.',
+                    acao: () => {
+                      setShowIntroPortal(false);
+                      setActiveTab('DATAHUB');
+                    },
+                    cor: 'hover:border-sky-400',
+                    icone: (
+                      <svg className="w-6 h-6 text-sky-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    titulo: 'Ciência Cidadã & Alertas',
+                    desc: 'Reporte alagamentos em campo e acesse o canal oficial de alertas no Telegram (@alertasigweb).',
+                    acao: () => {
+                      setShowIntroPortal(false);
+                      setActiveTab('CIDADAO');
+                    },
+                    cor: 'hover:border-rose-400',
+                    icone: (
+                      <svg className="w-6 h-6 text-rose-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                      </svg>
+                    ),
+                  },
+                ].map((card) => (
+                  <button
+                    key={card.titulo}
+                    onClick={card.acao}
+                    className={`text-left p-4 rounded-2xl bg-[#0b241c]/95 border border-[#1b4332] ${card.cor} hover:bg-[#113127] transition-all cursor-pointer shadow-lg group`}
+                  >
+                    <div className="flex items-center gap-3 mb-2">
+                      <div className="w-10 h-10 rounded-xl bg-[#081c15] border border-[#1b4332] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                        {card.icone}
+                      </div>
+                      <h3 className="text-sm font-extrabold text-white group-hover:text-[#93c02b] transition-colors">
+                        {card.titulo}
+                      </h3>
+                    </div>
+                    <p className="text-xs text-emerald-100/75 leading-relaxed">
+                      {card.desc}
+                    </p>
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex justify-center pt-1">
+                <button
+                  onClick={() => {
+                    setShowIntroPortal(false);
+                    setActiveTab(null);
+                  }}
+                  className="px-6 py-2.5 rounded-xl bg-[#589632] hover:bg-[#93c02b] text-white hover:text-slate-950 font-black text-sm transition-colors cursor-pointer shadow-xl"
+                >
+                  Explorar Mapa Completo →
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* MAPA OCUPANDO 100% DA LARGURA E ALTURA */}
         <iframe
           ref={iframeRef}
@@ -1421,23 +1542,15 @@ export default function Dashboard() {
 
         {/* CONJUNTO INFERIOR ESQUERDO: PÍLULA DE DIREITOS AUTORAIS + BOTÃO DE AJUDA (?) SEPARADO AO LADO */}
         <div className="absolute bottom-2.5 left-3 z-20 flex items-center gap-2">
-          {/* 1. Pílula dos Direitos Autorais + Docs (§ v1.8) + Cadeado ADM (🔒) - Padrão QGIS Deep Basin */}
+          {/* 1. Pílula dos Direitos Autorais + Versão + Cadeado ADM (🔒) */}
           <div className="bg-[#081c15]/90 backdrop-blur-md text-emerald-100 px-3.5 py-1.5 rounded-full border border-[#1b4332] shadow-xl flex items-center space-x-2.5 text-xs">
-            <span
-              onClick={() => setShowDocsModal(true)}
-              className="cursor-pointer hover:text-[#93c02b] font-semibold transition-colors"
-              title="Clique para abrir o Memorial Descritivo e Documentação Técnica Oficial"
-            >
+            <span className="font-semibold text-emerald-100">
               © Adrielly Amaral &amp; Lucas Kzan
             </span>
             <span className="text-[#1b4332]">|</span>
-            <button
-              onClick={() => setShowDocsModal(true)}
-              className="text-[#93c02b] hover:text-white font-extrabold cursor-pointer transition-colors"
-              title="Memorial Descritivo e Embasamento Científico"
-            >
-              § v1.8
-            </button>
+            <span className="text-emerald-400 font-bold">
+              v1.8
+            </span>
             <a
               href="/adm"
               title="Acesso Restrito: Sala de Curadoria ADM"
@@ -1476,15 +1589,19 @@ export default function Dashboard() {
                   {activeTab === 'DATAHUB' && '📦'}
                   {activeTab === 'CIDADAO' && '📱'}
                   {activeTab === 'TELEGRAM' && '✈️'}
+                  {activeTab === 'MODELAGEM' && '🧪'}
+                  {activeTab === 'ATLAS' && '📘'}
                 </span>
                 <h3 className="text-sm font-black uppercase tracking-wider text-emerald-100">
-                  {activeTab === 'SIMULADOR' && 'Simulador Altimétrico & Filtros Espaciais'}
-                  {activeTab === 'PROGNOSIS' && 'Diagnóstico em Tempo Real & Prognóstico 72h'}
-                  {activeTab === 'GRAFICOS' && 'Gráficos: Risco, Desmatamento (NDVI) & Saneamento'}
+                  {activeTab === 'SIMULADOR' && 'Simulador Exploratório & Filtros Espaciais'}
+                  {activeTab === 'PROGNOSIS' && 'Condicionantes Hidrometeorológicos & Prognóstico'}
+                  {activeTab === 'GRAFICOS' && 'Gráficos: Risco SGB, Uso do Solo & Saneamento'}
                   {activeTab === 'GERAL' && `Laudos Técnicos SGB/CPRM (${totaisFiltrados.setores} áreas)`}
                   {activeTab === 'DATAHUB' && 'Hub de Extração de Dados (.CSV, .SHP, .GeoJSON, .KML)'}
                   {activeTab === 'CIDADAO' && 'Portal do Cidadão — Reportar Foco no Mapa'}
-                  {activeTab === 'TELEGRAM' && 'Canal de Alertas no Telegram — Zero Cadastro'}
+                  {activeTab === 'TELEGRAM' && 'Canal de Alertas no Telegram — Sem Cadastro'}
+                  {activeTab === 'MODELAGEM' && 'Modelagem HAND, Consistência C(x) & Prioridades'}
+                  {activeTab === 'ATLAS' && 'Atlas Educativo, Catálogo ISO 19115 & WMS'}
                 </h3>
               </div>
               <button
@@ -1618,7 +1735,7 @@ export default function Dashboard() {
                   <div className="space-y-3">
                     <div>
                       <label className="block font-bold text-slate-700 text-xs mb-1">
-                        Compartimento Hidrológico:
+                        Setor da Bacia:
                       </label>
                       <select
                         value={filtroCurso}
@@ -1731,22 +1848,29 @@ export default function Dashboard() {
                   </p>
                   <div className="grid grid-cols-3 gap-2.5 mt-3.5 pt-3 border-t border-[#1b4332] text-center">
                     <div>
-                      <span className="block text-xs font-bold text-emerald-200/80 uppercase">Cota Rio Negro</span>
+                      <span className="block text-[10px] font-bold text-emerald-200/80 uppercase">
+                        Rio Negro (Est. 14990000)
+                      </span>
                       <span className="text-base font-black text-cyan-300">
                         {situacao?.cota_rio_negro_m || 27.65} m
                       </span>
+                      <span className="block text-[10px] text-emerald-300/70">Porto de Manaus (ANA)</span>
                     </div>
                     <div>
-                      <span className="block text-xs font-bold text-emerald-200/80 uppercase">Sobreelevação Chuva</span>
+                      <span className="block text-[10px] font-bold text-emerald-200/80 uppercase">
+                        Igarapé do Mindu (Local)
+                      </span>
                       <span className="text-base font-black text-amber-400">
                         +{situacao?.sobreelevacao_chuva_m || 0.0} m
                       </span>
+                      <span className="block text-[10px] text-amber-200/70">Sem régua ANA ativa (estim.)</span>
                     </div>
                     <div>
-                      <span className="block text-xs font-bold text-emerald-200/80 uppercase">Área Inundada Cota</span>
+                      <span className="block text-[10px] font-bold text-emerald-200/80 uppercase">Área Inundada Cota</span>
                       <span className="text-base font-black text-rose-400">
                         {situacao?.area_inundada_estimada_km2 || 6.4} km²
                       </span>
+                      <span className="block text-[10px] text-emerald-300/70">Contexto hipsométrico</span>
                     </div>
                   </div>
 
@@ -1922,7 +2046,7 @@ export default function Dashboard() {
 
                 <div className="pt-3 border-t border-slate-100">
                   <h4 className="text-sm font-bold uppercase text-slate-800 mb-2">
-                    Distribuição por Compartimento da Bacia
+                    Distribuição por Setor da Bacia
                   </h4>
                   <div className="grid grid-cols-3 gap-2 text-center">
                     {analytics.graficos.por_curso.map((c) => (
@@ -1994,7 +2118,7 @@ export default function Dashboard() {
                       Supressão da Vegetação &amp; Solo Exposto na BH Mindu (1990–2022)
                     </h4>
                     <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                      Ao longo de 4 décadas, <b>81% da vegetação densa da bacia foi suprimida</b> pela expansão urbana desordenada, impermeabilizando as APPs:
+                      Síntese exploratória da evolução da cobertura vegetal e da <b>área construída</b> na bacia (nota Seção 5.5: a classe <i>área construída</i> é preservada conforme observação espectral, sem equiparação automática à impermeabilização integral; valores definitivos serão consolidados após validação da matriz de confusão no GEE):
                     </p>
                   </div>
 
@@ -2284,11 +2408,23 @@ export default function Dashboard() {
                           💧 Rede de Drenagem Oficial do Igarapé do Mindu (1.294 trechos / 175 km)
                         </option>
                         <option value="compartimentos_bacia">
-                          📐 Compartimentos Hidrológicos (Alto, Médio e Baixo Curso)
+                          📐 Setores da Bacia (Alto Curso, Médio Curso, Baixo Curso)
                         </option>
                       </optgroup>
                     </select>
                   </div>
+
+                  {hubDataset === 'areas_risco_sgb' && (
+                    <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-snug">
+                      <b>Nota Metodológica (SGB):</b> Os setores de risco (Revisita 2019) e a carta de suscetibilidade (2024, 1:95.000) são produtos técnicos distintos. Nenhum deles equivale automaticamente à delimitação de uma inundação observada em campo.
+                    </div>
+                  )}
+
+                  {hubDataset === 'clima_hidrologia_online' && (
+                    <div className="p-2.5 rounded-lg bg-sky-50 border border-sky-200 text-[11px] text-sky-900 leading-snug">
+                      <b>Nota Metodológica (Chuva &amp; Nível):</b> Séries pluviométricas (CEMADEN/INMET/Open-Meteo) e fluviométricas (ANA Est. 14990000 - Rio Negro) alimentam gráficos e indicadores; não constituem polígonos de inundação. Registros CEMADEN originais são em UTC.
+                    </div>
+                  )}
 
                   {(hubDataset === 'domicilios_inundacao' || hubDataset === 'areas_risco_sgb') && (
                     <div>
@@ -2597,7 +2733,7 @@ export default function Dashboard() {
                       ✈️ Broadcast Comunitário — Sem Cadastro de Telefone
                     </span>
                     <span className="text-xs font-black px-2.5 py-0.5 rounded bg-emerald-500 text-slate-950 uppercase">
-                      100% Gratuito
+                      Sem Cadastro
                     </span>
                   </div>
                   <p className="text-xs text-sky-100 leading-relaxed font-normal">
@@ -2698,232 +2834,6 @@ export default function Dashboard() {
           </div>
         )}
       </main>
-
-      {/* ========================================================= */}
-      {/* MODAL OCULTO DE DOCUMENTAÇÃO TÉCNICA E MEMORIAL DO SIGWEB */}
-      {/* ========================================================= */}
-      {showDocsModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden">
-            <div className="px-6 py-4 bg-slate-900 text-white flex justify-between items-center shrink-0">
-              <div>
-                <span className="text-xs font-black uppercase tracking-widest text-[#93c02b]">
-                  Memorial Descritivo &amp; Documentação Técnica Oficial
-                </span>
-                <h3 className="text-lg font-black mt-0.5">
-                  PMI - MINDU (Infraestrutura de Dados Espaciais &amp; Monitoramento)
-                </h3>
-                <p className="text-xs text-emerald-200/80 font-medium">
-                  Autores: <b>Adrielly Amaral &amp; Lucas Kzan</b>
-                </p>
-              </div>
-              <button
-                onClick={() => setShowDocsModal(false)}
-                className="bg-slate-800 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
-              >
-                ✕ Fechar
-              </button>
-            </div>
-
-            <div className="flex border-b border-slate-200 bg-slate-50 px-6 text-xs font-bold shrink-0">
-              <button
-                onClick={() => setDocSection('ARQUITETURA')}
-                className={`py-3 px-4 border-b-2 transition-colors cursor-pointer ${
-                  docSection === 'ARQUITETURA'
-                    ? 'border-blue-600 text-blue-600 bg-white'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                1. Arquitetura &amp; APIs em Tempo Real
-              </button>
-              <button
-                onClick={() => setDocSection('METODOLOGIA')}
-                className={`py-3 px-4 border-b-2 transition-colors cursor-pointer ${
-                  docSection === 'METODOLOGIA'
-                    ? 'border-blue-600 text-blue-600 bg-white'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                2. Metodologia SIG, Projeções &amp; Fórmulas
-              </button>
-              <button
-                onClick={() => setDocSection('DOSSIE')}
-                className={`py-3 px-4 border-b-2 transition-colors cursor-pointer ${
-                  docSection === 'DOSSIE'
-                    ? 'border-blue-600 text-blue-600 bg-white'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                3. Síntese Científica &amp; Racismo Ambiental
-              </button>
-            </div>
-
-            <div className="p-6 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed flex-1">
-              {docSection === 'ARQUITETURA' && (
-                <div className="space-y-4">
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                    <h4 className="font-bold text-slate-900 text-base">
-                      1.1. Arquitetura Full-Stack de Dupla Visão (`/` Sociedade &amp; `/adm` Curadoria)
-                    </h4>
-                    <p>
-                      O sistema <b>SIGWEB / PMI - MINDU</b> opera em arquitetura desacoplada: Frontend reativo em <b>Next.js 16.4.3 (React 19 + Tailwind CSS v4 + Ícones Vetoriais SVG)</b> sincronizado via <code>postMessage</code> com motor cartográfico <b>Leaflet.js / Heatmap</b>, e Backend científico em <b>Python 3.12 (FastAPI + GeoPandas + Shapely + PyProj + SQLAlchemy)</b>.
-                    </p>
-                    <ul className="list-disc pl-5 space-y-1 text-xs">
-                      <li>
-                        <b>Visão Pública da Sociedade (<code>/</code>):</b> Interface <i>Map-First</i> com painel unificado de telemetria, 4 KPIs clicáveis, dock lateral vetorial SVG com gavetas sob demanda (deslocando automaticamente legenda e camadas do mapa via <code>DRAWER_STATE</code>) e emissão de Boletim Situacional Oficial em PDF.
-                      </li>
-                      <li>
-                        <b>Sala de Curadoria &amp; Comando ADM (<code>/adm</code>):</b> Ambiente restrito com Mapa de Auditoria (Pinos Amarelos = Pendentes; Pinos Vermelhos = Aprovados), fila de moderação assistida por <i>Score de Veracidade Geoespacial (IA/SIG)</i>, publicação direta da Defesa Civil e exportação do banco SQLite.
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-sky-50/70 border border-sky-200 space-y-1.5">
-                    <h4 className="font-bold text-sky-950 text-base">
-                      1.2. Motor de Broadcast Oficial no Telegram (`@sigweb_mindu_bot` &rarr; `@alertasigweb`)
-                    </h4>
-                    <p>
-                      Integração nativa com a <b>Telegram Bot API</b> sem exigir cadastro de telefone dos moradores (conformidade LGPD): o cidadão ingressa no canal público <b><code>https://t.me/alertasigweb</code></b> via <b>QR Code</b>. Ao aprovar um relato comunitário no <code>/adm</code>, lançar um Foco Oficial ou disparar o Boletim Hidrológico, o backend transmite automaticamente o alerta HTML (<code>sendMessage</code>) e o pino exato de GPS no mapa (<code>sendLocation</code>). O texto do alerta é editável no <code>/adm</code> (com prévia), moradores podem enviar <b>foto + localização</b> direto ao bot para abrir um relato, e a Curadoria pode <b>encerrar</b> um alagamento, removendo o pino e avisando o canal.
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-blue-50/60 border border-blue-200">
-                    <h4 className="font-bold text-blue-950 text-base mb-2">
-                      1.3. Conectores Externos em Tempo Real (Sem Sobrecarga de Disco)
-                    </h4>
-                    <ul className="list-disc pl-5 space-y-1.5 text-xs">
-                      <li>
-                        <b>ANA Hidrotelemetria (Estação 14990000 — Porto de Manaus):</b> Consulta automática de nível fluviométrico do Rio Negro para cálculo do efeito de remanso hidráulico (repiquete) na foz do Mindu.
-                      </li>
-                      <li>
-                        <b>Open-Meteo / INMET Manaus (-3.0599°, -59.9678°):</b> Telemetria meteorológica ao vivo (temperatura, umidade, precipitação horária) + Previsão Hidrometeorológica de 6h, 24h e 72h + Série histórica retrospectiva (15 a 90 dias).
-                      </li>
-                      <li>
-                        <b>InfoDengue Fiocruz / DATASUS (Geocódigo IBGE 1302603):</b> Conector epidemiológico em tempo real que extrai casos semanais de arboviroses, Nowcasting, índice de transmissão ($R_t$) e nível de alerta em Manaus.
-                      </li>
-                      <li>
-                        <b>OpenStreetMap Overpass API:</b> Extração espacial ao vivo de equipamentos públicos críticos (Escolas, UBSs, Hospitais) dentro do Bounding Box da Bacia do Mindu.
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200">
-                    <h4 className="font-bold text-emerald-950 text-base mb-1">
-                      1.4. Motor Universal de Exportação Multi-Formato (Data Hub)
-                    </h4>
-                    <p>
-                      A rota <code>/api/hub/download</code> converte dinamicamente em memória RAM qualquer camada oficial ou consulta online para 5 padrões de interoperabilidade: <b>.CSV (UTF-8-BOM para Excel PT-BR)</b>, <b>.GeoJSON (WGS84)</b>, <b>.Shapefile compactado (.ZIP com .shp, .shx, .dbf, .prj, .cpg)</b>, <b>.GeoPackage (.GPKG OGC)</b> e <b>.KML (Google Earth)</b>.
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {docSection === 'METODOLOGIA' && (
-                <div className="space-y-4">
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                    <h4 className="font-bold text-slate-900 text-base mb-2">
-                      2.1. Padronização Cartográfica e Dicionário do Acervo Oficial
-                    </h4>
-                    <p className="mb-2">
-                      Todos os cálculos de área (km²), perímetro e extensão de canais foram processados na projeção métrica oficial <b>UTM Zona 20 Sul (EPSG:32720)</b> e reprojetados para <b>WGS 84 (EPSG:4326)</b> para publicação web:
-                    </p>
-                    <ul className="list-disc pl-5 space-y-1.5 text-xs">
-                      <li><b>Sub-Bacia Oficial do Mindu:</b> Área = <b>64,85 km²</b> | Perímetro = <b>66,46 km</b> (topologia íntegra sem anéis internos).</li>
-                      <li><b>Compartimentos Hidrológicos:</b> Alto Curso (<b>15,14 km²</b>), Médio Curso (<b>31,48 km²</b>) e Baixo Curso (<b>18,22 km²</b>).</li>
-                      <li><b>Rede de Drenagem Oficial:</b> <b>1.294 trechos</b> fluviais totalizando <b>175,27 km</b> de canais.</li>
-                      <li><b>Áreas de Risco SGB/CPRM (2024):</b> <b>79 polígonos</b> oficiais expondo <b>29.332 moradores</b> e <b>7.333 edificações</b>.</li>
-                      <li><b>Domicílios Inundados x Hipsometria:</b> <b>17.964 pontos</b> de domicílios cruzados via Spatial Join com <b>119.471 polígonos altimétricos</b> (cotas de <b>5m a 115m</b>).</li>
-                      <li><b>Malha Censitária IBGE:</b> <b>875 setores censitários</b> distribuídos em <b>21 bairros</b> do Censo 2022 (17 bairros no recorte direto BHM).</li>
-                    </ul>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
-                    <h4 className="font-bold text-amber-950 text-base mb-1">
-                      2.2. Equação do Modelo de Diagnóstico e Prognóstico Altimétrico
-                    </h4>
-                    <p>
-                      A Cota Efetiva de Impacto (<b>C_efetiva = C_RioNegro + ΔH_chuva</b>) combina a cota hidrométrica do Rio Negro com a sobreelevação hidrodinâmica gerada pela chuva na bacia impermeabilizada (<b>ΔH_chuva = 0,065 × P_inst + 0,018 × P_24h</b>). Todo setor ou imóvel com altitude de terreno menor ou igual a <b>C_efetiva</b> entra automaticamente em alerta no simulador e no mapa.
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {docSection === 'DOSSIE' && (
-                <div className="space-y-4">
-                  <div className="p-4 rounded-xl bg-red-50/70 border border-red-200">
-                    <h4 className="font-bold text-red-950 text-base mb-1">
-                      3.1. A Prova Empírica do Racismo Ambiental na Bacia do Mindu
-                    </h4>
-                    <p>
-                      O cruzamento espacial exato dos <b>17.964 domicílios inundados</b> demonstra que apenas 5 bairros periféricos das Zonas Norte e Leste — <b>Cidade Nova (6.440)</b>, <b>São José Operário (3.749)</b>, <b>Jorge Teixeira (2.712)</b>, <b>Coroado (1.962)</b> e <b>Tancredo Neves (1.714)</b> — concentram <b>16.577 residências atingidas (92,28% do total da bacia)</b>. Enquanto isso, bairros nobres do Médio Curso (<b>Parque 10: 370</b>, <b>Aleixo: 346</b>, <b>Flores: 233</b>) somam apenas <b>5,28%</b> dos imóveis atingidos.
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2">
-                    <h4 className="font-bold text-emerald-950 text-base">
-                      3.2. Supressão Vegetal (NDVI 1990–2022), Saneamento e Unidades de Conservação
-                    </h4>
-                    <ul className="list-disc pl-5 space-y-1.5 text-xs">
-                      <li>
-                        <b>Perda de 81% da Floresta Densa (SEMMAS, 2019; Vidal, 2022; Vilhena, UFAM 2023):</b> A vegetação densa da bacia caiu de <b>37% (1990)</b> para <b>26% (2000)</b>, <b>18% (2010)</b> e <b>19% (2022)</b>, enquanto o solo exposto atingiu pico de <b>38% (2010)</b> e <b>29% (2022)</b>.
-                      </li>
-                      <li>
-                        <b>Déficit Crítico de Saneamento (IBGE, 2021; Águas de Manaus/PROAMA, 2022; Souza et al., 2020):</b> Apenas <b>20% das residências</b> da bacia possuem coleta formal de esgoto; a <b>ETE Timbiras</b> (Cidade Nova) trata apenas <b>50% do volume coletado</b>; a cobertura de água contínua é de <b>70%</b> com até <b>50% de perdas na rede</b>.
-                      </li>
-                      <li>
-                        <b>Marcos Legais e Áreas Protegidas na Bacia:</b> <b>Parque Municipal Nascentes do Mindu</b> (16,2 ha — Decreto nº 8.351/2006), <b>Corredor Ecológico Urbano do Mindu</b> (1.200 ha e 10 km — Decreto nº 9.329/2007 e Plano Diretor LC nº 002/2014, art. 67), <b>APA Sauim-de-Manaus</b> (1.015 ha — Decreto nº 4.094/2018), <b>Parque Municipal do Mindu</b> (Lei nº 219/1993), <b>Reserva Florestal Adolpho Ducke / MUSA</b> (Lei Estadual nº 41/1963 — INPA) e <b>Comitê Municipal de Mudanças Climáticas</b> (Decreto nº 5.554/2023).
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-blue-50/50 border border-blue-200 space-y-1.5">
-                    <h4 className="font-bold text-blue-950 text-base">
-                      3.3. Principais Referências Científicas e Institucionais Utilizadas
-                    </h4>
-                    <ul className="list-disc pl-5 space-y-1 text-xs">
-                      <li><b>SGB / CPRM (2024):</b> Setorização de Áreas de Alto e Muito Alto Risco Geológico e Hidrológico de Manaus (79 setores na Bacia do Mindu).</li>
-                      <li><b>IBGE (2022 / 2021):</b> Malha de Setores Censitários e Limites de Bairros (Censo Demográfico 2022) e Estudos de Impacto Ambiental na BH Mindu (2021).</li>
-                      <li><b>FRATEC / SEMMASCLIMA / ICLEI / UEA (2024):</b> Estudo Técnico — Diretrizes para Termo de Referência do Projeto Viva Mindu (Manaus, 94 p.).</li>
-                      <li><b>VILHENA, F. da S. (2023):</b> Análise da Degradação Ambiental na APP da Sub-Bacia do Mindu (Dissertação de Mestrado em Geografia, UFAM).</li>
-                      <li><b>VIDAL, B. / SEMMAS (2022):</b> Mapeamento Multitemporal de NDVI e Solo Exposto da Bacia do Mindu (1990–2022) via Landsat 5/9 e Copernicus DEM.</li>
-                      <li><b>CASSIANO, K. R. M. &amp; COSTA (2012 / 2013):</b> Análise Geográfica de Áreas de Risco e Tipologia Socioespacial (Área 1, Área 2 e Área 3) na Bacia do Mindu (UFSC).</li>
-                      <li><b>BARROS, H. S. (2022):</b> A Segregação Socioespacial em Manaus/AM: O Urbano para Poucos (UEA).</li>
-                      <li><b>MACENA (2016) &amp; SCHERER, A. M. (2014):</b> O Igarapé do Mindu e os Desafios Ambientais de Manaus (UFAM).</li>
-                      <li><b>SANTOS, Milton (1977):</b> A Natureza do Espaço / Teoria da Socioespacialidade Urbana.</li>
-                    </ul>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                    <h4 className="font-bold text-slate-900 text-base mb-1">
-                      3.4. Arquivos de Documentação Salvos no Repositório (`docs/`)
-                    </h4>
-                    <ul className="list-disc pl-5 space-y-1 font-mono text-xs">
-                      <li>docs/01_ARQUITETURA_E_MANUAL_DO_SISTEMA.md</li>
-                      <li>docs/02_DICIONARIO_DE_DADOS_E_METODOLOGIA_SIG.md</li>
-                      <li>docs/03_DOSSIE_TECNICO_RACISMO_AMBIENTAL.md</li>
-                      <li>README.md (Capa Oficial do Projeto)</li>
-                    </ul>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="px-6 py-3.5 bg-slate-100 border-t border-slate-200 flex justify-between items-center text-xs text-slate-600 shrink-0">
-              <span>
-                © Direitos Autorais Reservados: <b>Adrielly Amaral &amp; Lucas Kzan</b>
-              </span>
-              <a
-                href={getApiUrl('/docs')}
-                target="_blank"
-                rel="noreferrer"
-                className="text-blue-600 hover:underline font-bold"
-              >
-                Abrir Swagger API ↗
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* ========================================================= */}
       {/* 6. MODAL GUIA RÁPIDO (?) - TUTORIAL COMPORTADO DE 3 PASSOS*/}

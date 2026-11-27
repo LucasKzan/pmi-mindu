@@ -1,0 +1,157 @@
+{
+  "data_auditoria_utc": "2026-11-24T03:41:53Z",
+  "resumo": {
+    "total_camadas_auditadas": 7,
+    "conformes": 7,
+    "com_ressalvas": 0,
+    "ausentes": 0
+  },
+  "detalhes": {
+    "bacia_mindu_oficial": {
+      "status": "CONFORME",
+      "arquivo": "data/processed/bacia_mindu_oficial.geojson",
+      "formato": "GEOJSON",
+      "feicoes": 1,
+      "src_detectado": "EPSG:4326",
+      "bbox_wgs84": [
+        -60.028397,
+        -3.114769,
+        -59.914736,
+        -3.004456
+      ],
+      "campos_obrigatorios_verificados": [],
+      "campos_ausentes": [],
+      "geometrias_invalidas": 0,
+      "geometrias_vazias": 0,
+      "duplicidades_geometricas": 0,
+      "data_auditoria_utc": "2026-11-24T03:41:54Z"
+    },
+    "cursos_mindu": {
+      "status": "CONFORME",
+      "arquivo": "data/processed/cursos_mindu.geojson",
+      "formato": "GEOJSON",
+      "feicoes": 3,
+      "src_detectado": "EPSG:4326",
+      "bbox_wgs84": [
+        -60.028397,
+        -3.114769,
+        -59.914736,
+        -3.004456
+      ],
+      "campos_obrigatorios_verificados": [
+        "curso",
+        "codigo"
+      ],
+      "campos_ausentes": [],
+      "geometrias_invalidas": 0,
+      "geometrias_vazias": 0,
+      "duplicidades_geometricas": 0,
+      "data_auditoria_utc": "2026-11-24T03:41:54Z"
+    },
+    "rede_drenagem_mindu": {
+      "status": "CONFORME",
+      "arquivo": "data/processed/rede_drenagem_mindu.geojson",
+      "formato": "GEOJSON",
+      "feicoes": 968,
+      "src_detectado": "EPSG:4326",
+      "bbox_wgs84": [
+        -60.0284,
+        -3.112888,
+        -59.917886,
+        -3.00738
+      ],
+      "campos_obrigatorios_verificados": [],
+      "campos_ausentes": [],
+      "geometrias_invalidas": 0,
+      "geometrias_vazias": 0,
+      "duplicidades_geometricas": 0,
+      "data_auditoria_utc": "2026-11-24T03:41:54Z"
+    },
+    "bairros_mindu": {
+      "status": "CONFORME",
+      "arquivo": "data/processed/bairros_mindu.geojson",
+      "formato": "GEOJSON",
+      "feicoes": 17,
+      "src_detectado": "EPSG:4326",
+      "bbox_wgs84": [
+        -60.028397,
+        -3.114769,
+        -59.914839,
+        -3.005022
+      ],
+      "campos_obrigatorios_verificados": [
+        "NOME"
+      ],
+      "campos_ausentes": [],
+      "geometrias_invalidas": 0,
+      "geometrias_vazias": 0,
+      "duplicidades_geometricas": 0,
+      "data_auditoria_utc": "2026-11-24T03:41:54Z"
+    },
+    "bairros_ibge2022_mindu": {
+      "status": "CONFORME",
+      "arquivo": "data/processed/bairros_ibge2022_mindu.geojson",
+      "formato": "GEOJSON",
+      "feicoes": 21,
+      "src_detectado": "EPSG:4326",
+      "bbox_wgs84": [
+        -60.042855,
+        -3.128181,
+        -59.8226,
+        -2.988761
+      ],
+      "campos_obrigatorios_verificados": [
+        "NM_BAIRRO"
+      ],
+      "campos_ausentes": [],
+      "geometrias_invalidas": 0,
+      "geometrias_vazias": 0,
+      "duplicidades_geometricas": 0,
+      "data_auditoria_utc": "2026-11-24T03:41:54Z"
+    },
+    "zonas_adm_mindu": {
+      "status": "CONFORME",
+      "arquivo": "data/processed/zonas_adm_mindu.geojson",
+      "formato": "GEOJSON",
+      "feicoes": 6,
+      "src_detectado": "EPSG:4326",
+      "bbox_wgs84": [
+        -60.115148,
+        -3.1624,
+        -59.813586,
+        -2.938043
+      ],
+      "campos_obrigatorios_verificados": [],
+      "campos_ausentes": [],
+      "geometrias_invalidas": 0,
+      "geometrias_vazias": 0,
+      "duplicidades_geometricas": 0,
+      "data_auditoria_utc": "2026-11-24T03:41:54Z"
+    },
+    "areas_risco_cprm": {
+      "status": "CONFORME",
+      "arquivo": "data/processed/areas_risco_cprm.geojson",
+      "formato": "GEOJSON",
+      "feicoes": 79,
+      "src_detectado": "EPSG:4326",
+      "bbox_wgs84": [
+        -60.022105,
+        -3.103913,
+        -59.919365,
+        -3.010279
+      ],
+      "campos_obrigatorios_verificados": [
+        "NUM_SETOR",
+        "GRAU_RISCO",
+        "TIPOLOGIA",
+        "NUM_PESS",
+        "NUM_EDIF"
+      ],
+      "campos_ausentes": [],
+      "geometrias_invalidas": 0,
+      "geometrias_vazias": 0,
+      "duplicidades_geometricas": 0,
+      "data_auditoria_utc": "2026-11-24T03:41:54Z"
+    }
+  }
+}
