@@ -1,0 +1,75 @@
+{
+  "versao": "1.0",
+  "data_geracao_utc": "2026-11-24T03:41:53Z",
+  "descricao": "Tabela de linhagem relacionando cada produto final publicado no PMI-Mindu aos seus insumos originais (data/raw) e rotinas de processamento (analysis/).",
+  "registros": [
+    {
+      "produto_saida": "data/products/bacia_mindu_oficial.geojson",
+      "insumos_originais": [
+        "data/raw/bacia_mindu/Delimitacao_Mindu_sem_buracos.shp"
+      ],
+      "rotina_script": "analysis/04_processar_bacia_oficial.py",
+      "transformacoes": "Validação topológica, cálculo métrico em EPSG:31980, exportação em EPSG:4326.",
+      "natureza": "Derivada da Pesquisa"
+    },
+    {
+      "produto_saida": "data/products/cursos_mindu.geojson",
+      "insumos_originais": [
+        "data/raw/Adrielle_Dados/BHM_Alto_curso.shp",
+        "data/raw/Adrielle_Dados/BHM_Medio_curso.shp",
+        "data/raw/Adrielle_Dados/BHM_Baixo_curso.shp"
+      ],
+      "rotina_script": "analysis/06_integrar_acervo_completo.py",
+      "transformacoes": "Fusão dos 3 compartimentos, cálculo de áreas e agregação contextual de setores SGB e domicílios.",
+      "natureza": "Derivada da Pesquisa"
+    },
+    {
+      "produto_saida": "data/products/areas_risco_cprm.geojson",
+      "insumos_originais": [
+        "data/raw/Adrielle_Dados/BHM_Area_risco.shp"
+      ],
+      "rotina_script": "analysis/06_integrar_acervo_completo.py",
+      "transformacoes": "Recorte espacial à BHM, padronização de atributos SGB e associação de compartimento.",
+      "natureza": "Oficial"
+    },
+    {
+      "produto_saida": "data/products/rede_drenagem_mindu.geojson",
+      "insumos_originais": [
+        "data/raw/Adrielle_Dados/rede_drenagem.gpkg"
+      ],
+      "rotina_script": "analysis/06_integrar_acervo_completo.py",
+      "transformacoes": "Recorte à BHM e cálculo de extensão total (175,27 km em EPSG:31980).",
+      "natureza": "Oficial"
+    },
+    {
+      "produto_saida": "data/products/bairros_ibge2022_mindu.geojson",
+      "insumos_originais": [
+        "data/raw/AM_bairros_CD2022/AM_bairros_CD2022.shp"
+      ],
+      "rotina_script": "analysis/06_integrar_acervo_completo.py",
+      "transformacoes": "Interseção com limite oficial da bacia (21 bairros IBGE CD2022).",
+      "natureza": "Oficial"
+    },
+    {
+      "produto_saida": "data/products/catalogo_metadados_iso19115.json",
+      "insumos_originais": [
+        "data/raw/*",
+        "data/processed/*"
+      ],
+      "rotina_script": "analysis/09_auditoria_iso19115_e_linhagem.py",
+      "transformacoes": "Auditoria ISO 19157-1 (SRC, validade, duplicidade, campos) e compilação de fichas ISO 19115-1.",
+      "natureza": "Derivada da Pesquisa"
+    },
+    {
+      "produto_saida": "data/products/modelagem_hand_e_prioridades.json",
+      "insumos_originais": [
+        "data/processed/cursos_mindu.geojson",
+        "data/processed/areas_risco_cprm.geojson",
+        "data/processed/hipsometria_curva_mindu.json"
+      ],
+      "rotina_script": "analysis/10_modelagem_hand_ols_prioridades.py",
+      "transformacoes": "Matriz de até 9 configurações HAND, consistência espacial C(x), regressão OLS A(t), 3 cenários exploratórios e matriz de 27 combinações de prioridades.",
+      "natureza": "Simulada para Teste"
+    }
+  ]
+}

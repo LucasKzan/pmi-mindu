@@ -1,0 +1,506 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+09_auditoria_iso19115_e_linhagem.py
+===============================================================================
+Auditoria automatizada de qualidade espacial (ISO 19157-1), geração do
+Catálogo de Metadados (ISO 19115-1) nos 6 grupos previstos na Seção 5.3 e
+construção da Tabela de Linhagem (Seção 5.3 e 5.4) para o PMI-Mindu.
+
+Áreas de armazenamento preservadas:
+  1. data/raw/        -> Originais preservados (somente leitura)
+  2. data/processed/  -> Dados tratados (intermediários)
+  3. data/products/   -> Produtos finais prontos para publicação no SIGWEB
+"""
+
+import json
+import os
+import shutil
+from datetime import datetime, timezone
+import geopandas as gpd
+
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+RAW_DIR = os.path.join(BASE_DIR, "data", "raw")
+PROCESSED_DIR = os.path.join(BASE_DIR, "data", "processed")
+PRODUCTS_DIR = os.path.join(BASE_DIR, "data", "products")
+PUBLIC_DATA_DIR = os.path.join(BASE_DIR, "frontend", "sigweb-dashboard", "public", "data")
+
+os.makedirs(PRODUCTS_DIR, exist_ok=True)
+os.makedirs(PUBLIC_DATA_DIR, exist_ok=True)
+
+
+def auditar_camada_vetorial(filepath: str, campos_obrigatorios: list[str]) -> dict:
+    """
+    Executa validação técnica prevista na Seção 5.4:
+    formato, referência espacial, campos obrigatórios, geometrias inválidas e duplicidades.
+    """
+    if not os.path.exists(filepath):
+        return {
+            "status": "AUSENTE",
+            "arquivo": os.path.relpath(filepath, BASE_DIR).replace("\\", "/"),
+            "feicoes": 0,
+            "src_detectado": None,
+            "campos_ausentes": campos_obrigatorios,
+            "geometrias_invalidas": None,
+            "geometrias_vazias": None,
+            "duplicidades_geometricas": None,
+        }
+
+    gdf = gpd.read_file(filepath)
+    src_str = str(gdf.crs) if gdf.crs is not None else "NÃO DECLARADO"
+    campos_presentes = list(gdf.columns)
+    campos_ausentes = [c for c in campos_obrigatorios if c not in campos_presentes]
+
+    invalidas = int((~gdf.geometry.is_valid).sum()) if len(gdf) > 0 else 0
+    vazias = int((gdf.geometry.is_empty | gdf.geometry.isna()).sum()) if len(gdf) > 0 else 0
+
+    # Verifica duplicidades geométricas exatas via WKB
+    try:
+        wkb_series = gdf.geometry.to_wkb()
+        duplicidades = int(wkb_series.duplicated().sum())
+    except Exception:
+        duplicidades = 0
+
+    bounds = [round(float(x), 6) for x in gdf.total_bounds] if len(gdf) > 0 else []
+
+    status = "CONFORME"
+    if campos_ausentes or invalidas > 0 or vazias > 0 or src_str == "NÃO DECLARADO":
+        status = "COM_RESSALVAS"
+
+    return {
+        "status": status,
+        "arquivo": os.path.relpath(filepath, BASE_DIR).replace("\\", "/"),
+        "formato": os.path.splitext(filepath)[1].lstrip(".").upper(),
+        "feicoes": int(len(gdf)),
+        "src_detectado": src_str,
+        "bbox_wgs84": bounds,
+        "campos_obrigatorios_verificados": campos_obrigatorios,
+        "campos_ausentes": campos_ausentes,
+        "geometrias_invalidas": invalidas,
+        "geometrias_vazias": vazias,
+        "duplicidades_geometricas": duplicidades,
+        "data_auditoria_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+
+
+def gerar_catalogo_e_linhagem():
+    agora_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    # Auditoria automatizada de todas as camadas vetoriais processadas
+    auditorias = {
+        "bacia_mindu_oficial": auditar_camada_vetorial(
+            os.path.join(PROCESSED_DIR, "bacia_mindu_oficial.geojson"), []
+        ),
+        "cursos_mindu": auditar_camada_vetorial(
+            os.path.join(PROCESSED_DIR, "cursos_mindu.geojson"), ["curso", "codigo"]
+        ),
+        "rede_drenagem_mindu": auditar_camada_vetorial(
+            os.path.join(PROCESSED_DIR, "rede_drenagem_mindu.geojson"), []
+        ),
+        "bairros_mindu": auditar_camada_vetorial(
+            os.path.join(PROCESSED_DIR, "bairros_mindu.geojson"), ["NOME"]
+        ),
+        "bairros_ibge2022_mindu": auditar_camada_vetorial(
+            os.path.join(PROCESSED_DIR, "bairros_ibge2022_mindu.geojson"), ["NM_BAIRRO"]
+        ),
+        "zonas_adm_mindu": auditar_camada_vetorial(
+            os.path.join(PROCESSED_DIR, "zonas_adm_mindu.geojson"), []
+        ),
+        "areas_risco_cprm": auditar_camada_vetorial(
+            os.path.join(PROCESSED_DIR, "areas_risco_cprm.geojson"),
+            ["NUM_SETOR", "GRAU_RISCO", "TIPOLOGIA", "NUM_PESS", "NUM_EDIF"],
+        ),
+    }
+
+    # Fichas completas ISO 19115-1 / ISO 19157-1 organizadas nos 6 grupos da Seção 5.3
+    catalogo = {
+        "normas_referencia": ["ISO 19115-1:2014 (Metadados)", "ISO 19157-1:2023 (Qualidade de Dados Geográficos)"],
+        "versao_catalogo": "2.0.0",
+        "data_geracao_utc": agora_iso,
+        "areas_armazenamento": {
+            "originais_preservados": "data/raw/ (somente leitura; nunca sobrescritos)",
+            "dados_tratados": "data/processed/ (padronizados em WGS 84 / SIRGAS 2000)",
+            "produtos_finais": "data/products/ (espelhados em frontend/sigweb-dashboard/public/data/)",
+        },
+        "grupos": [
+            "1. Limites e drenagem",
+            "2. Elevação",
+            "3. Imagens e uso do solo",
+            "4. Séries de chuva e nível",
+            "5. Dados censitários e de infraestrutura",
+            "6. Setores de risco e registros históricos",
+        ],
+        "conjuntos": [
+            {
+                "id": "BHM-LIM-01",
+                "grupo": "1. Limites e drenagem",
+                "titulo": "Delimitação Oficial da Sub-Bacia Hidrográfica do Igarapé do Mindu",
+                "natureza": "Derivada da Pesquisa",
+                "orgao_produtor": "Pesquisa de Mestrado (Amaral; Kzan) a partir de base hidrográfica municipal/MDE",
+                "distribuidor": "Repositório Local PMI-Mindu (data/raw/bacia_mindu)",
+                "endereco_acesso": "data/raw/bacia_mindu/Delimitacao_Mindu_sem_buracos.shp",
+                "data_aquisicao": "2026-03-15",
+                "data_atualizacao": "2026-04-08",
+                "escala_ou_resolucao": "1:25.000 (compatível com drenagem municipal)",
+                "src": "EPSG:4326 (intercâmbio web) / EPSG:31980 SIRGAS 2000 UTM 21S (cálculos métricos)",
+                "datum_vertical": "Não aplicável (polígono planimétrico)",
+                "cobertura_temporal": "2024–2026",
+                "licenca": "Uso acadêmico e institucional (CC-BY 4.0)",
+                "formato": "Shapefile (bruto) -> GeoJSON (intercâmbio)",
+                "versao": "1.1",
+                "unidade_contagem": "Polígono da bacia (64,85 km²; perímetro 66,46 km)",
+                "transformacoes": "Remoção de lacunas internas, reprojeção para EPSG:31980 para área/perímetro e exportação em EPSG:4326 via analysis/04_processar_bacia_oficial.py.",
+                "qualidade_iso19157": {
+                    "completude": "100% da área de drenagem delimitada até o exutório principal.",
+                    "consistencia_geometrica": "Verificada por auditoria topológica automatizada.",
+                    "compatibilidade_tematica": "Compatível com a rede de drenagem e compartimentos de curso.",
+                    "restricoes_uso": "Não substitui delimitação cadastral por lote para fins fundiários ou regulatórios.",
+                },
+                "auditoria_automatizada": auditorias["bacia_mindu_oficial"],
+            },
+            {
+                "id": "BHM-LIM-02",
+                "grupo": "1. Limites e drenagem",
+                "titulo": "Compartimentos Hidrográficos (Alto, Médio e Baixo Curso do Mindu)",
+                "natureza": "Derivada da Pesquisa",
+                "orgao_produtor": "Pesquisa de Mestrado (Amaral) — Divisão morfológica da sub-bacia",
+                "distribuidor": "Repositório Local PMI-Mindu (data/raw/Adrielle_Dados)",
+                "endereco_acesso": "data/raw/Adrielle_Dados/BHM_{Alto,Medio,Baixo}_curso.shp",
+                "data_aquisicao": "2026-03-15",
+                "data_atualizacao": "2026-04-08",
+                "escala_ou_resolucao": "Escala de setorização intrabacia (3 compartimentos)",
+                "src": "EPSG:4326 (intercâmbio) / EPSG:31980 (cálculos)",
+                "datum_vertical": "Não aplicável",
+                "cobertura_temporal": "2026",
+                "licenca": "CC-BY 4.0",
+                "formato": "Shapefile -> GeoJSON",
+                "versao": "1.0",
+                "unidade_contagem": "3 setores hidrográficos (Alto: 15,14 km²; Médio: 31,48 km²; Baixo: 18,22 km²)",
+                "transformacoes": "Unificação dos 3 shapefiles e cruzamento espacial com setores SGB e domicílios via analysis/06_integrar_acervo_completo.py.",
+                "qualidade_iso19157": {
+                    "completude": "Cobertura contínua dos 3 setores sem sobreposição.",
+                    "consistencia_geometrica": "Validada automaticamente.",
+                    "compatibilidade_tematica": "Unidade principal para matriz de exposição e prioridades (Seção 5.7.1).",
+                    "restricoes_uso": "Resolução territorial ampla; não sustenta decisões por lote ou dimensionamento de obras.",
+                },
+                "auditoria_automatizada": auditorias["cursos_mindu"],
+            },
+            {
+                "id": "BHM-DRE-01",
+                "grupo": "1. Limites e drenagem",
+                "titulo": "Rede de Drenagem Superficial da Bacia do Mindu",
+                "natureza": "Oficial",
+                "orgao_produtor": "Base hidrográfica oficial / Recorte PMI-Mindu",
+                "distribuidor": "Acervo SIGWEB (data/raw/Adrielle_Dados/rede_drenagem.gpkg)",
+                "endereco_acesso": "data/raw/Adrielle_Dados/rede_drenagem.gpkg",
+                "data_aquisicao": "2026-03-15",
+                "data_atualizacao": "2026-04-08",
+                "escala_ou_resolucao": "1:25.000 (1.294 trechos; 175,27 km)",
+                "src": "EPSG:4326 (intercâmbio) / EPSG:31980 (extensão métrica)",
+                "datum_vertical": "Não aplicável",
+                "cobertura_temporal": "Base de referência atual",
+                "licenca": "Dados públicos / Uso acadêmico",
+                "formato": "GeoPackage -> GeoJSON",
+                "versao": "1.0",
+                "unidade_contagem": "Trechos de curso d'água (extensão em km)",
+                "transformacoes": "Recorte pelo limite da bacia e exportação em EPSG:4326.",
+                "qualidade_iso19157": {
+                    "completude": "Rede superficial mapeada; não inclui galerias pluviais subterrâneas de microdrenagem.",
+                    "consistencia_geometrica": "Validada automaticamente.",
+                    "compatibilidade_tematica": "Referência para aferição das redes extraídas nos limiares do HAND (Seção 5.6.1).",
+                    "restricoes_uso": "Ausência de cadastro completo de microdrenagem urbana constitui limitação explícita.",
+                },
+                "auditoria_automatizada": auditorias["rede_drenagem_mindu"],
+            },
+            {
+                "id": "BHM-ELE-01",
+                "grupo": "2. Elevação",
+                "titulo": "Hipsometria Vetorial, Declividade e Microbacias da BHM",
+                "natureza": "Derivada da Pesquisa",
+                "orgao_produtor": "Derivação topográfica local (Adrielle Amaral) a partir de MDE",
+                "distribuidor": "Repositório Local (data/raw/Adrielle_Dados)",
+                "endereco_acesso": "data/raw/Adrielle_Dados/BHM_Hipsometria.shp; BHM_Declividade.tif; BHM_microbacias.tif",
+                "data_aquisicao": "2026-03-15",
+                "data_atualizacao": "2026-04-08",
+                "escala_ou_resolucao": "Raster 30 m (SRTM/Copernicus — pendente de confirmação de metadado primário do MDE bruto)",
+                "src": "EPSG:31980 (SIRGAS 2000 / UTM 21S)",
+                "datum_vertical": "EGM96/EGM2008 (incompatibilidade com zero da régua ANA exige verificação — Seção 5.6.4)",
+                "cobertura_temporal": "Estático (referência topográfica)",
+                "licenca": "Dados públicos / Uso acadêmico",
+                "formato": "GeoTIFF / Shapefile -> JSON hipsométrico",
+                "versao": "1.0",
+                "unidade_contagem": "Célula raster / classes de elevação (m)",
+                "transformacoes": "Extração de curva hipsométrica via analysis/08_Extrair_Cotas_Hipsometria.py.",
+                "qualidade_iso19157": {
+                    "completude": "Cobertura contínua da bacia em declividade e hipsometria; MDE bruto contínuo (elevação raster) ainda pendente de depósito em data/raw/ para execução plena do HAND.",
+                    "consistencia_geometrica": "Modelos de superfície (DSM) sofrem influência de dossel e edificações urbanas.",
+                    "compatibilidade_tematica": "Permite representação topográfica de suscetibilidade (HAND), sem equivaler a simulação hidrodinâmica.",
+                    "restricoes_uso": "Proibido aplicar cota do Rio Negro como superfície horizontal uniforme sobre a bacia (Seção 5.6.4).",
+                },
+                "auditoria_automatizada": {
+                    "status": "PENDENTE_MDE_CONTINUO",
+                    "arquivo": "data/raw/Adrielle_Dados/BHM_Declividade.tif",
+                    "observacao": "Declividade e microbacias presentes; MDE raster contínuo (elevação) aguardando incorporação para substituir matriz HAND exploratória.",
+                },
+            },
+            {
+                "id": "BHM-USO-01",
+                "grupo": "3. Imagens e uso do solo",
+                "titulo": "Classificação Multitemporal do Uso e Cobertura do Solo (Random Forest / GEE)",
+                "natureza": "Simulada para Teste",
+                "orgao_produtor": "Protocolo PMI-Mindu (Landsat / Sentinel-2 / Copernicus — ee.Classifier.smileRandomForest)",
+                "distribuidor": "Google Earth Engine (script em analysis/gee/01_classificacao_rf_mindu.js)",
+                "endereco_acesso": "https://earthengine.google.com/ (rotina local: analysis/gee/01_classificacao_rf_mindu.js)",
+                "data_aquisicao": "Protocolo fixado em 2026-11",
+                "data_atualizacao": agora_iso[:10],
+                "escala_ou_resolucao": "30 m (Landsat SR) / 10–20 m (Sentinel-2 SR harmonizado)",
+                "src": "EPSG:31980 / EPSG:4326",
+                "datum_vertical": "Não aplicável",
+                "cobertura_temporal": "Série histórica a definir conforme cobertura validável (Seção 5.5, Etapa 3)",
+                "licenca": "Dados abertos USGS/ESA; rotina CC-BY 4.0",
+                "formato": "GeoTIFF / CSV (matrizes de transição e confusão)",
+                "versao": "0.9-protocolo",
+                "unidade_contagem": "Área em hectares (ha) e proporção (%) por classe: área construída, vegetação, solo exposto, água",
+                "transformacoes": "Máscara de nuvens/sombras, composição sazonal, Random Forest (200 árvores, semente 42, separação espacial treino/validação).",
+                "qualidade_iso19157": {
+                    "completude": "Protocolo e pipeline implementados; aguardando exportação final das amostras validadas no GEE.",
+                    "consistencia_geometrica": "Resolução e extensão harmonizadas entre sensores.",
+                    "compatibilidade_tematica": "Preserva a denominação 'área construída', sem equiparar automaticamente à impermeabilização integral (Seção 5.5, Etapa 6).",
+                    "restricoes_uso": "Enquanto as matrizes de confusão oficiais do GEE não forem carregadas, os valores de teste no módulo de cenários são explicitamente marcados como 'Simulada para Teste'.",
+                },
+                "auditoria_automatizada": {
+                    "status": "PROTOCOLO_PRONTO_AGUARDANDO_GEE",
+                    "arquivo": "analysis/gee/01_classificacao_rf_mindu.js",
+                },
+            },
+            {
+                "id": "BHM-HID-01",
+                "grupo": "4. Séries de chuva e nível",
+                "titulo": "Séries Hidrometeorológicas (ANA Porto de Manaus 14990000 e Open-Meteo)",
+                "natureza": "Oficial",
+                "orgao_produtor": "Agência Nacional de Águas (ANA) / SGB (Estação 14990000) e Open-Meteo (ECMWF/GFS)",
+                "distribuidor": "WebService ANA Telemetria e API Open-Meteo",
+                "endereco_acesso": "http://telemetriaws1.ana.gov.br/ServiceANA.asmx e https://api.open-meteo.com/v1/forecast",
+                "data_aquisicao": "Consulta sob demanda em tempo real",
+                "data_atualizacao": agora_iso[:10],
+                "escala_ou_resolucao": "Pontual (estação 14990000) / Grade meteorológica ~9–11 km",
+                "src": "EPSG:4326 (coordenadas da estação / centróide bacia)",
+                "datum_vertical": "Zero da régua linimétrica do Porto de Manaus (não convertido para EGM96/SIRGAS sem nivelamento geodésico)",
+                "cobertura_temporal": "Tempo real + previsão 72h",
+                "licenca": "Dados públicos ANA / CC-BY 4.0 Open-Meteo",
+                "formato": "XML (ANA) / JSON (Open-Meteo)",
+                "versao": "1.2",
+                "unidade_contagem": "Nível em metros (m); precipitação em mm e mm/h; fuso America/Manaus (UTC-4)",
+                "transformacoes": "Conversão de cm para m (ANA) e rotulagem explícita de natureza: Observação, Estimativa ou Previsão.",
+                "qualidade_iso19157": {
+                    "completude": "Sujeita a falhas temporárias do webservice ANA (sinalizadas explicitamente quando ocorre fallback).",
+                    "consistencia_geometrica": "Estação 14990000 situa-se no Rio Negro (jusante); representa condicionante do Baixo Curso.",
+                    "compatibilidade_tematica": "Não há modelagem hidráulica de remanso implantada (limitação explícita, Seção 5.6.4).",
+                    "restricoes_uso": "Não interpretar nível do Rio Negro como lâmina uniforme sobre Alto e Médio Curso.",
+                },
+                "auditoria_automatizada": {
+                    "status": "CONECTOR_ATIVO_COM_FALLBACK_DECLARADO",
+                    "arquivo": "backend/api/main.py",
+                },
+            },
+            {
+                "id": "BHM-CEN-01",
+                "grupo": "5. Dados censitários e de infraestrutura",
+                "titulo": "Malha de Bairros (IBGE Censo 2022 e BHM), Setores Censitários e Domicílios Mapeados",
+                "natureza": "Oficial",
+                "orgao_produtor": "IBGE (Censo Demográfico 2022) e levantamento local BHM",
+                "distribuidor": "Portal IBGE Geociências / Acervo Local",
+                "endereco_acesso": "https://geoftp.ibge.gov.br/ (local: data/raw/AM_bairros_CD2022 e data/raw/Adrielle_Dados)",
+                "data_aquisicao": "2026-03-15",
+                "data_atualizacao": "2026-04-08",
+                "escala_ou_resolucao": "Setor censitário / Bairro / Pontos de domicílios",
+                "src": "EPSG:4674 (SIRGAS 2000 original) -> EPSG:4326 (intercâmbio)",
+                "datum_vertical": "Não aplicável",
+                "cobertura_temporal": "Censo 2022",
+                "licenca": "Domínio público (IBGE)",
+                "formato": "Shapefile / GeoPackage -> GeoJSON",
+                "versao": "CD2022",
+                "unidade_contagem": "21 bairros IBGE intersectados; 17 bairros BHM; 875 setores censitários; 17.964 registros pontuais de domicílios (estimativa espacial, não contagem cadastral verificada — Seção 5.9.1)",
+                "transformacoes": "Interseção espacial com a bacia do Mindu via analysis/06_integrar_acervo_completo.py.",
+                "qualidade_iso19157": {
+                    "completude": "Bairros e setores completos na interseção da bacia.",
+                    "consistencia_geometrica": "Verificada por auditoria automatizada.",
+                    "compatibilidade_tematica": "Informações populacionais servem como contexto territorial, sem compor índice de risco automático com pesos arbitrários (Seção 5.7.1).",
+                    "restricoes_uso": "Os números exibidos nas telas não devem ser tratados como contagens verificadas de pessoas ou imóveis afetados em eventos específicos (Seção 5.9.1).",
+                },
+                "auditoria_automatizada": auditorias["bairros_ibge2022_mindu"],
+            },
+            {
+                "id": "BHM-RIS-01",
+                "grupo": "6. Setores de risco e registros históricos",
+                "titulo": "Setores de Risco Geológico e Hidrológico SGB/CPRM na Bacia do Mindu",
+                "natureza": "Oficial",
+                "orgao_produtor": "Serviço Geológico do Brasil (SGB/CPRM)",
+                "distribuidor": "RIGEO / GeoSGB e recorte local BHM",
+                "endereco_acesso": "https://geosgb.sgb.gov.br/ (local: data/raw/Adrielle_Dados/BHM_Area_risco.shp)",
+                "data_aquisicao": "2026-03-15",
+                "data_atualizacao": "2026-04-08",
+                "escala_ou_resolucao": "Escala de setorização de risco municipal (79 polígonos)",
+                "src": "EPSG:4326 (intercâmbio) / EPSG:31980 (cálculos)",
+                "datum_vertical": "Não aplicável",
+                "cobertura_temporal": "Setorização SGB/CPRM Manaus",
+                "licenca": "Dados públicos federais (SGB/CPRM)",
+                "formato": "Shapefile -> GeoJSON",
+                "versao": "1.0",
+                "unidade_contagem": "79 setores de risco (atributos SGB: 29.332 pessoas estimadas; 7.333 edificações estimadas)",
+                "transformacoes": "Recorte espacial para a bacia e associação ao compartimento (Alto/Médio/Baixo Curso).",
+                "qualidade_iso19157": {
+                    "completude": "79 setores com atributos de grau de risco, tipologia, pessoas e edificações.",
+                    "consistencia_geometrica": "Verificada por auditoria automatizada.",
+                    "compatibilidade_tematica": "Conforme Seção 5.6.2, setores de risco de inventários oficiais servem à comparação contextual, sem serem automaticamente tratados como observações independentes de inundação.",
+                    "restricoes_uso": "Não substitui laudo de vistoria da Defesa Civil ou observação direta de evento.",
+                },
+                "auditoria_automatizada": auditorias["areas_risco_cprm"],
+            },
+            {
+                "id": "BHM-EVT-01",
+                "grupo": "6. Setores de risco e registros históricos",
+                "titulo": "Inventário de Registros Históricos de Inundação e Alagamento (Evidências Independentes)",
+                "natureza": "Simulada para Teste",
+                "orgao_produtor": "Protocolo de Avaliação PMI-Mindu (Defesa Civil / Mídia / Ciência Cidadã controlada)",
+                "distribuidor": "Repositório Local (data/products/inventario_eventos_inundacao.json)",
+                "endereco_acesso": "data/products/inventario_eventos_inundacao.json",
+                "data_aquisicao": agora_iso[:10],
+                "data_atualizacao": agora_iso[:10],
+                "escala_ou_resolucao": "Pontual / Setor (precisão de georreferenciamento declarada por registro)",
+                "src": "EPSG:4326",
+                "datum_vertical": "Não aplicável",
+                "cobertura_temporal": "Registros fictícios controlados para teste técnico (Seção 5.7.2)",
+                "licenca": "Uso acadêmico",
+                "formato": "JSON / GeoJSON",
+                "versao": "0.1-teste-controlado",
+                "unidade_contagem": "Eventos individuais (distinguindo extravasamento fluvial, alagamento pluvial e processo indeterminado)",
+                "transformacoes": "Deduplicação, classificação do processo físico e separação entre registros de calibração e avaliação independente (Seção 5.6.2).",
+                "qualidade_iso19157": {
+                    "completude": "Base inicial em modo de teste controlado; insuficiência de polígonos observados independentes registrada como limite explícito da avaliação.",
+                    "consistencia_geometrica": "Coordenadas verificadas dentro da BHM.",
+                    "compatibilidade_tematica": "Permite testar cálculo de proporção de pontos em área indicada e métricas CSI/omissão/comissão quando polígonos observados estiverem disponíveis.",
+                    "restricoes_uso": "Dados de teste controlado não constituem validação científica da modelagem (Seção 5.6.2 e 5.7.2).",
+                },
+                "auditoria_automatizada": {
+                    "status": "DADOS_FICTICIOS_CONTROLADOS_PARA_TESTE",
+                    "arquivo": "data/products/inventario_eventos_inundacao.json",
+                },
+            },
+        ],
+    }
+
+    # Tabela de Linhagem (Seção 5.3)
+    linhagem = {
+        "versao": "1.0",
+        "data_geracao_utc": agora_iso,
+        "descricao": "Tabela de linhagem relacionando cada produto final publicado no PMI-Mindu aos seus insumos originais (data/raw) e rotinas de processamento (analysis/).",
+        "registros": [
+            {
+                "produto_saida": "data/products/bacia_mindu_oficial.geojson",
+                "insumos_originais": ["data/raw/bacia_mindu/Delimitacao_Mindu_sem_buracos.shp"],
+                "rotina_script": "analysis/04_processar_bacia_oficial.py",
+                "transformacoes": "Validação topológica, cálculo métrico em EPSG:31980, exportação em EPSG:4326.",
+                "natureza": "Derivada da Pesquisa",
+            },
+            {
+                "produto_saida": "data/products/cursos_mindu.geojson",
+                "insumos_originais": [
+                    "data/raw/Adrielle_Dados/BHM_Alto_curso.shp",
+                    "data/raw/Adrielle_Dados/BHM_Medio_curso.shp",
+                    "data/raw/Adrielle_Dados/BHM_Baixo_curso.shp",
+                ],
+                "rotina_script": "analysis/06_integrar_acervo_completo.py",
+                "transformacoes": "Fusão dos 3 compartimentos, cálculo de áreas e agregação contextual de setores SGB e domicílios.",
+                "natureza": "Derivada da Pesquisa",
+            },
+            {
+                "produto_saida": "data/products/areas_risco_cprm.geojson",
+                "insumos_originais": ["data/raw/Adrielle_Dados/BHM_Area_risco.shp"],
+                "rotina_script": "analysis/06_integrar_acervo_completo.py",
+                "transformacoes": "Recorte espacial à BHM, padronização de atributos SGB e associação de compartimento.",
+                "natureza": "Oficial",
+            },
+            {
+                "produto_saida": "data/products/rede_drenagem_mindu.geojson",
+                "insumos_originais": ["data/raw/Adrielle_Dados/rede_drenagem.gpkg"],
+                "rotina_script": "analysis/06_integrar_acervo_completo.py",
+                "transformacoes": "Recorte à BHM e cálculo de extensão total (175,27 km em EPSG:31980).",
+                "natureza": "Oficial",
+            },
+            {
+                "produto_saida": "data/products/bairros_ibge2022_mindu.geojson",
+                "insumos_originais": ["data/raw/AM_bairros_CD2022/AM_bairros_CD2022.shp"],
+                "rotina_script": "analysis/06_integrar_acervo_completo.py",
+                "transformacoes": "Interseção com limite oficial da bacia (21 bairros IBGE CD2022).",
+                "natureza": "Oficial",
+            },
+            {
+                "produto_saida": "data/products/catalogo_metadados_iso19115.json",
+                "insumos_originais": ["data/raw/*", "data/processed/*"],
+                "rotina_script": "analysis/09_auditoria_iso19115_e_linhagem.py",
+                "transformacoes": "Auditoria ISO 19157-1 (SRC, validade, duplicidade, campos) e compilação de fichas ISO 19115-1.",
+                "natureza": "Derivada da Pesquisa",
+            },
+            {
+                "produto_saida": "data/products/modelagem_hand_e_prioridades.json",
+                "insumos_originais": [
+                    "data/processed/cursos_mindu.geojson",
+                    "data/processed/areas_risco_cprm.geojson",
+                    "data/processed/hipsometria_curva_mindu.json",
+                ],
+                "rotina_script": "analysis/10_modelagem_hand_ols_prioridades.py",
+                "transformacoes": "Matriz de até 9 configurações HAND, consistência espacial C(x), regressão OLS A(t), 3 cenários exploratórios e matriz de 27 combinações de prioridades.",
+                "natureza": "Simulada para Teste",
+            },
+        ],
+    }
+
+    # Espelha camadas tratadas finais em data/products/ para cumprir estritamente a arquitetura de 3 áreas (5.3)
+    for fname in [
+        "bacia_mindu_oficial.geojson",
+        "cursos_mindu.geojson",
+        "rede_drenagem_mindu.geojson",
+        "bairros_mindu.geojson",
+        "bairros_ibge2022_mindu.geojson",
+        "zonas_adm_mindu.geojson",
+        "areas_risco_cprm.geojson",
+        "estatisticas_oficiais_mindu.json",
+        "hipsometria_curva_mindu.json",
+    ]:
+        src_path = os.path.join(PROCESSED_DIR, fname)
+        if os.path.exists(src_path):
+            shutil.copy2(src_path, os.path.join(PRODUCTS_DIR, fname))
+
+    # Salvar catálogo, linhagem e relatório de auditoria em data/products/ e public/data/
+    outputs = {
+        "catalogo_metadados_iso19115.json": catalogo,
+        "tabela_linhagem.json": linhagem,
+        "relatorio_auditoria_camadas.json": {
+            "data_auditoria_utc": agora_iso,
+            "resumo": {
+                "total_camadas_auditadas": len(auditorias),
+                "conformes": sum(1 for a in auditorias.values() if a["status"] == "CONFORME"),
+                "com_ressalvas": sum(1 for a in auditorias.values() if a["status"] == "COM_RESSALVAS"),
+                "ausentes": sum(1 for a in auditorias.values() if a["status"] == "AUSENTE"),
+            },
+            "detalhes": auditorias,
+        },
+    }
+
+    for fname, payload in outputs.items():
+        for dest_dir in (PRODUCTS_DIR, PUBLIC_DATA_DIR):
+            out_path = os.path.join(dest_dir, fname)
+            with open(out_path, "w", encoding="utf-8") as f:
+                json.dump(payload, f, ensure_ascii=False, indent=2)
+
+    print("Auditoria ISO 19115-1 / 19157-1 e Tabela de Linhagem geradas com sucesso!")
+    for k, v in auditorias.items():
+        print(
+            f"  - {k}: {v['status']} | feicoes={v['feicoes']} | src={v['src_detectado']} "
+            f"| invalidas={v['geometrias_invalidas']} | dup={v['duplicidades_geometricas']}"
+        )
+
+
+if __name__ == "__main__":
+    gerar_catalogo_e_linhagem()
