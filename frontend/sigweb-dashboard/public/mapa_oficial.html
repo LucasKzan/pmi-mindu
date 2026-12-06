@@ -382,12 +382,15 @@
                     lng: lng,
                     bairroDetectado: bairroDetectado,
                     fromPickMode: true
-                }, '*');
+                }, window.location.origin);
             }
         }
 
+        // Cargas que precisam terminar antes de o mapa aceitar comandos do painel (aviso MAP_READY)
+        const camadasBase = [];
+
         // 1. Limite da Bacia
-        fetch('/data/bacia_mindu_oficial.geojson')
+        camadasBase[0] = fetch('/data/bacia_mindu_oficial.geojson')
             .then(r => r.json())
             .then(geojson => {
                 const layer = L.geoJSON(geojson, {
@@ -441,7 +444,7 @@
             }).addTo(grpCursos);
         }
 
-        fetch('/data/cursos_mindu.geojson')
+        camadasBase[1] = fetch('/data/cursos_mindu.geojson')
             .then(r => r.json())
             .then(geojson => {
                 rawCursosGeoJSON = geojson;
@@ -484,7 +487,7 @@
             }).addTo(grpBairros);
         }
 
-        fetch('/data/bairros_mindu.geojson')
+        camadasBase[2] = fetch('/data/bairros_mindu.geojson')
             .then(r => r.json())
             .then(geojson => {
                 rawBairrosGeoJSON = geojson;
@@ -492,7 +495,7 @@
             });
 
         // 4. Bairros IBGE CD2022
-        fetch('/data/bairros_ibge2022_mindu.geojson')
+        camadasBase[3] = fetch('/data/bairros_ibge2022_mindu.geojson')
             .then(r => r.json())
             .then(geojson => {
                 rawBairrosIBGEGeoJSON = geojson;
@@ -594,7 +597,7 @@
             return filteredLayer;
         }
 
-        fetch('/data/areas_risco_cprm.geojson')
+        camadasBase[4] = fetch('/data/areas_risco_cprm.geojson')
             .then(r => r.json())
             .then(geojson => {
                 rawRiscoGeoJSON = geojson;
@@ -618,7 +621,7 @@
             }
         }
 
-        fetch('/data/pontos_inundacao_cota.json')
+        camadasBase[5] = fetch('/data/pontos_inundacao_cota.json')
             .then(r => r.json())
             .then(pts => {
                 rawPontosCota = pts;
@@ -1026,6 +1029,13 @@
             // G) Deslocar controles à direita quando a gaveta flutuante abrir no painel principal
             if (msg.type === 'DRAWER_STATE') {
                 document.body.classList.toggle('drawer-open', Boolean(msg.isOpen));
+            }
+        });
+
+        // Avisa o painel quando as camadas base terminaram de carregar (com ou sem falha)
+        Promise.allSettled(camadasBase).then(() => {
+            if (window.parent !== window) {
+                window.parent.postMessage({ type: 'MAP_READY' }, window.location.origin);
             }
         });
 

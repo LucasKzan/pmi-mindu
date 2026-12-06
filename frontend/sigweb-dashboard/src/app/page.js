@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import BackendStatusBanner from './BackendStatusBanner';
 import { getApiUrl } from './config';
+import { useMapa } from './hooks/useMapa';
 
 export default function Dashboard() {
-  const iframeRef = useRef(null);
   const [analytics, setAnalytics] = useState(null);
 
   // null = Mapa 100% livre (nenhuma gaveta aberta!).
@@ -71,6 +71,31 @@ export default function Dashboard() {
     historico: [],
   });
 
+  const { iframeRef, enviar: sendToMap } = useMapa((ponto) => {
+    setRelatoLat(ponto.lat);
+    setRelatoLng(ponto.lng);
+    if (ponto.bairroDetectado) {
+      setRelatoBairro(ponto.bairroDetectado.toUpperCase());
+    }
+    setPontoMarcadoManualmente(true);
+    setPickingPointOnMap(false);
+    setActiveTab('CIDADAO');
+  });
+
+  // O mapa é criado na primeira vez que se sai da tela inicial e depois fica montado
+  const [mapaIniciado, setMapaIniciado] = useState(false);
+  if (!showIntroPortal && !mapaIniciado) setMapaIniciado(true);
+
+  // Painéis que abrem como gaveta, com o mapa visível ao lado
+  const ehGaveta = activeTab === 'SIMULADOR' || activeTab === 'GERAL' || pickingPointOnMap;
+  const mapaVisivel = !showIntroPortal && (activeTab === null || ehGaveta);
+
+  // Fecha o painel para mostrar no mapa o resultado de uma ação
+  const verNoMapa = (acao) => {
+    setActiveTab(null);
+    acao?.();
+  };
+
   const coordsPorBairro = {
     'CIDADE NOVA': [-3.0355, -59.9625],
     'CIDADE DE DEUS': [-3.0215, -59.9410],
@@ -128,20 +153,6 @@ export default function Dashboard() {
     carregarContagemRelatosPublicos();
     carregarStatusTelegramPublico();
 
-    const handleMessage = (event) => {
-      if (event.data?.type === 'MAP_CLICK_COORDS') {
-        setRelatoLat(event.data.lat);
-        setRelatoLng(event.data.lng);
-        if (event.data.bairroDetectado) {
-          setRelatoBairro(event.data.bairroDetectado.toUpperCase());
-        }
-        setPontoMarcadoManualmente(true);
-        setPickingPointOnMap(false);
-        setActiveTab('CIDADAO');
-      }
-    };
-    window.addEventListener('message', handleMessage);
-
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         setShowSearchModal(false);
@@ -150,7 +161,6 @@ export default function Dashboard() {
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      window.removeEventListener('message', handleMessage);
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
@@ -161,7 +171,7 @@ export default function Dashboard() {
 
   // Avisar o mapa para deslocar suavemente a Legenda e o Seletor de Camadas quando a gaveta direita abrir!
   useEffect(() => {
-    sendToMap({ type: 'DRAWER_STATE', isOpen: Boolean(activeTab) });
+    sendToMap({ type: 'DRAWER_STATE', isOpen: activeTab === 'SIMULADOR' || activeTab === 'GERAL' });
     if (activeTab === 'TELEGRAM') {
       carregarStatusTelegramPublico();
     }
@@ -479,12 +489,6 @@ export default function Dashboard() {
     }, 300000);
     return () => clearInterval(timer);
   }, []);
-
-  const sendToMap = (payload) => {
-    if (iframeRef.current && iframeRef.current.contentWindow) {
-      iframeRef.current.contentWindow.postMessage(payload, '*');
-    }
-  };
 
   useEffect(() => {
     sendToMap({
@@ -957,7 +961,7 @@ export default function Dashboard() {
       {/* ========================================================= */}
       {/* 2. FAIXA DOS 3 KPIs INTEGRADOS (APENAS QUANDO MAPA ABERTO)*/}
       {/* ========================================================= */}
-      {!showIntroPortal && (activeTab === null || activeTab === 'SIMULADOR' || pickingPointOnMap) && (
+      {mapaVisivel && (
       <div className="bg-[#061812] border-b border-[#1b4332] px-3.5 py-2 shrink-0 z-20 shadow-md">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
           {/* CARD 1: PESSOAS EM RISCO (SGB/CPRM) */}
@@ -1321,7 +1325,7 @@ export default function Dashboard() {
         )}
 
         {/* MAPA OCUPANDO 100% DA LARGURA E ALTURA (CARREGADO APENAS QUANDO NECESSÁRIO) */}
-        {!showIntroPortal && (activeTab === null || activeTab === 'SIMULADOR' || pickingPointOnMap) && (
+        {mapaIniciado && (
           <iframe
             ref={iframeRef}
             src={`/mapa_oficial.html?apiUrl=${encodeURIComponent(getApiUrl())}`}
@@ -1588,14 +1592,14 @@ export default function Dashboard() {
         {!showIntroPortal && activeTab && (
           <div
             className={
-              activeTab === 'SIMULADOR' || pickingPointOnMap
+              ehGaveta
                 ? 'absolute top-3 right-3 bottom-3 w-[94vw] sm:w-[460px] md:w-[500px] bg-white/98 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-300 z-30 flex flex-col overflow-hidden animate-drawer-in'
                 : 'absolute inset-0 bg-[#061812] z-30 p-3 sm:p-6 overflow-y-auto flex justify-center items-start'
             }
           >
             <div
               className={
-                activeTab === 'SIMULADOR' || pickingPointOnMap
+                ehGaveta
                   ? 'flex flex-col h-full w-full overflow-hidden'
                   : 'w-full max-w-5xl bg-white rounded-2xl shadow-2xl border border-[#1b4332] flex flex-col overflow-hidden my-auto max-h-full'
               }
@@ -1834,19 +1838,17 @@ export default function Dashboard() {
                   <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between gap-3 shadow-xs">
                     <div>
                       <span className="font-black text-amber-950 uppercase text-xs block">
-                        🚨 Visualização Ativa no Mapa
+                        🚨 Áreas em Alerta
                       </span>
                       <span className="text-xs text-amber-900 font-medium">
-                        O mapa está destacando os setores críticos ativados pela cota e chuva atuais.
+                        Veja no mapa os setores críticos ativados pela cota e chuva em análise.
                       </span>
                     </div>
                     <button
-                      onClick={() => {
-                        focarAlertas();
-                      }}
+                      onClick={() => verNoMapa(focarAlertas)}
                       className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-bold text-xs whitespace-nowrap transition-colors cursor-pointer shadow-xs shrink-0"
                     >
-                      🎯 Re-enquadrar Áreas
+                      🎯 Ver no Mapa
                     </button>
                   </div>
                 )}
@@ -1957,6 +1959,14 @@ export default function Dashboard() {
                       Bacia Hidrográfica do Mindu
                     </h4>
                   </div>
+                  {temFiltroAtivo && (
+                    <button
+                      onClick={() => verNoMapa()}
+                      className="ml-auto mr-2 px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg font-bold text-xs shadow-xs transition-colors cursor-pointer"
+                    >
+                      🎯 Ver filtro no mapa
+                    </button>
+                  )}
                   <button
                     onClick={exportarGraficosPNG}
                     className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
