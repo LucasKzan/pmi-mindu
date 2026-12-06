@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Depends, Query
+from fastapi import FastAPI, HTTPException, Depends, Query, Header, Request
 from fastapi.responses import StreamingResponse, JSONResponse
 from pydantic import BaseModel, Field
 from datetime import datetime, timedelta
@@ -21,6 +21,8 @@ import os
 import time
 import uuid
 import threading
+import hmac
+import secrets
 
 # Carregamento nativo de variáveis de ambiente sem dependência externa
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -42,16 +44,36 @@ def _carregar_arquivo_env(caminho):
 _carregar_arquivo_env(os.path.join(BASE_DIR, "backend", ".env"))
 _carregar_arquivo_env(os.path.join(BASE_DIR, ".env"))
 
-# Configurações de ambiente com fallback seguro para produção
-ADMIN_KEY = os.getenv("SIGWEB_ADMIN_KEY", "123")
-DEFAULT_TG_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "TOKEN_REMOVIDO")
-DEFAULT_TG_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "@alertasigweb")
+# Configurações de ambiente
+# Autenticação do ADM: não existe senha padrão
+ADMIN_KEY = os.getenv("SIGWEB_ADMIN_KEY", "").strip()
+SENHAS_RECUSADAS = {"sua_senha_segura_aqui", "12345678", "password"}
+TAMANHO_MIN_SENHA = 8
+SESSAO_DURACAO_S = 8 * 3600
+LOGIN_MAX_FALHAS = 5
+LOGIN_JANELA_S = 300
+_SESSOES_ADM = {}     # token -> instante de expiração
+_FALHAS_LOGIN = {}    # ip -> instantes das tentativas erradas
 
-def verificar_senha_adm(senha: str | None):
-    """Verifica autenticação do administrador de forma centralizada e segura."""
-    if not senha or str(senha).strip() != str(ADMIN_KEY).strip():
-        raise HTTPException(status_code=403, detail="Acesso não autorizado! Senha de administrador inválida.")
-    return True
+def senha_adm_configurada() -> bool:
+    return len(ADMIN_KEY) >= TAMANHO_MIN_SENHA and ADMIN_KEY not in SENHAS_RECUSADAS
+
+def sessao_adm_valida(authorization: str | None) -> bool:
+    if not isinstance(authorization, str) or not authorization.startswith("Bearer "):
+        return False
+    return _SESSOES_ADM.get(authorization[7:].strip(), 0) > time.time()
+
+def exigir_adm(authorization: str | None = Header(None)):
+    """Dependência das rotas administrativas: exige o token de sessão emitido no login."""
+    if not sessao_adm_valida(authorization):
+        raise HTTPException(status_code=401, detail="Sessão administrativa ausente ou expirada. Faça login novamente.")
+
+if not senha_adm_configurada():
+    print(f"[SIGWEB] ADM desativado: defina SIGWEB_ADMIN_KEY em backend/.env com pelo menos {TAMANHO_MIN_SENHA} caracteres.")
+
+# O token do bot vem somente do ambiente (backend/.env) e nunca é gravado no banco
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+DEFAULT_TG_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "@alertasigweb")
 
 # =========================================================================
 # CONFIGURAÇÃO DO BANCO (SQLite local ou PostgreSQL/Supabase via DATABASE_URL)
@@ -149,16 +171,17 @@ def init_db():
             conn.execute(text("ALTER TABLE config_telegram ADD COLUMN template_alerta TEXT DEFAULT ''"))
 
         conn.execute(text("""
-            INSERT OR IGNORE INTO config_telegram (id, bot_token, chat_id, link_canal, auto_disparo, template_alerta)
-            VALUES (1, :tg_token, :tg_chat, 'https://t.me/alertasigweb', 1, :tpl)
-        """), {"tg_token": DEFAULT_TG_TOKEN, "tg_chat": DEFAULT_TG_CHAT_ID, "tpl": TEMPLATE_PADRAO_TELEGRAM})
+            INSERT OR IGNORE INTO config_telegram (id, chat_id, link_canal, auto_disparo, template_alerta)
+            VALUES (1, :tg_chat, 'https://t.me/alertasigweb', 1, :tpl)
+        """), {"tg_chat": DEFAULT_TG_CHAT_ID, "tpl": TEMPLATE_PADRAO_TELEGRAM})
         conn.execute(text("""
             UPDATE config_telegram
-            SET bot_token = :tg_token,
-                chat_id = :tg_chat,
+            SET chat_id = :tg_chat,
                 link_canal = 'https://t.me/alertasigweb'
-            WHERE id = 1 AND (bot_token IS NULL OR bot_token = '')
-        """), {"tg_token": DEFAULT_TG_TOKEN, "tg_chat": DEFAULT_TG_CHAT_ID})
+            WHERE id = 1 AND (chat_id IS NULL OR chat_id = '')
+        """), {"tg_chat": DEFAULT_TG_CHAT_ID})
+        # Remove tokens gravados no banco por versões anteriores
+        conn.execute(text("UPDATE config_telegram SET bot_token = NULL WHERE bot_token IS NOT NULL"))
         conn.execute(text("""
             UPDATE config_telegram
             SET template_alerta = :tpl
@@ -211,47 +234,60 @@ def carregar_analytics():
 # =========================================================================
 # CONECTORES ONLINE SOB DEMANDA (ANA, OPEN-METEO, INFODENGUE/FIOCRUZ, OSM)
 # =========================================================================
+def _numero(valor, casas: int = 1):
+    """Converte para número; ausência de dado continua sendo None."""
+    try:
+        return None if valor is None or valor == "" else round(float(valor), casas)
+    except (TypeError, ValueError):
+        return None
+
+def _soma_completa(valores: list, esperado: int):
+    """Soma somente séries completas, para não subestimar a chuva."""
+    if len(valores) < esperado or any(v is None for v in valores):
+        return None
+    return round(sum(valores), 1)
+
 def buscar_telemetria_ana_manaus():
+    """Cota do Rio Negro na ANA. Sem leitura real, devolve a cota como None (nunca um valor substituto)."""
     hoje = datetime.now().strftime("%d/%m/%Y")
     ontem = (datetime.now() - timedelta(days=2)).strftime("%d/%m/%Y")
     url_ana = (
         f"http://telemetriaws1.ana.gov.br/ServiceANA.asmx/DadosHidrometeorologicos"
         f"?codEstacao=14990000&dataInicio={ontem}&dataFim={hoje}"
     )
-    try:
-        req = urllib.request.Request(url_ana, headers={"User-Agent": "PMI-MINDU/1.0"})
-        with urllib.request.urlopen(req, timeout=4.0) as resp:
-            xml_data = resp.read()
-            root = ET.fromstring(xml_data)
-            for item in root.iter("DadosHidrometereologicos"):
-                nivel_elem = item.find("Nivel")
-                data_elem = item.find("DataHora")
-                if nivel_elem is not None and nivel_elem.text:
-                    cota_cm = float(nivel_elem.text.strip())
-                    return {
-                        "cota_rio_negro_m": round(cota_cm / 100.0, 2),
-                        "data_leitura": data_elem.text.strip() if data_elem is not None else hoje,
-                        "fonte_cota": "ANA Hidrotelemetria (Estação 14990000 - Porto de Manaus) [ONLINE]",
-                        "natureza": "Observação",
-                        "fuso": "America/Manaus (UTC-4)",
-                        "unidade": "m",
-                        "estacao_codigo": "14990000",
-                        "estacao_nome": "Porto de Manaus (Rio Negro)",
-                        "referencial_vertical": "Zero da régua linimétrica (Porto de Manaus)"
-                    }
-    except Exception:
-        pass
-
-    return {
-        "cota_rio_negro_m": 27.65,
-        "data_leitura": datetime.now().strftime("%Y-%m-%d %H:%M"),
-        "fonte_cota": "SGB/Porto de Manaus (Referência Hidrológica Estação 14990000 — Fallback Offline)",
-        "natureza": "Estimativa / Fallback (WebService ANA indisponível)",
+    estacao = {
         "fuso": "America/Manaus (UTC-4)",
         "unidade": "m",
         "estacao_codigo": "14990000",
         "estacao_nome": "Porto de Manaus (Rio Negro)",
         "referencial_vertical": "Zero da régua linimétrica (Porto de Manaus)"
+    }
+    try:
+        req = urllib.request.Request(url_ana, headers={"User-Agent": "PMI-MINDU/1.0"})
+        with urllib.request.urlopen(req, timeout=4.0) as resp:
+            root = ET.fromstring(resp.read())
+            for item in root.iter("DadosHidrometereologicos"):
+                nivel_elem = item.find("Nivel")
+                data_elem = item.find("DataHora")
+                if nivel_elem is not None and nivel_elem.text and nivel_elem.text.strip():
+                    return {
+                        "online": True,
+                        "cota_rio_negro_m": round(float(nivel_elem.text.strip()) / 100.0, 2),
+                        "data_leitura": data_elem.text.strip() if data_elem is not None and data_elem.text else None,
+                        "fonte_cota": "ANA Hidrotelemetria (Estação 14990000 - Porto de Manaus) [ONLINE]",
+                        "natureza": "Observação",
+                        **estacao
+                    }
+    except Exception:
+        pass
+
+    return {
+        "online": False,
+        "cota_rio_negro_m": None,
+        "data_leitura": None,
+        "fonte_cota": "ANA indisponível: sem leitura da estação 14990000",
+        "natureza": "Sem dados",
+        **estacao
     }
 
 def buscar_meteorologia_tempo_real_manaus():
@@ -271,17 +307,18 @@ def buscar_meteorologia_tempo_real_manaus():
             daily = data.get("daily", {})
             hourly = data.get("hourly", {})
 
-            chuva_atual_mm = float(curr.get("precipitation") or 0.0)
-            temp_c = float(curr.get("temperature_2m") or 30.0)
-            umidade = int(curr.get("relative_humidity_2m") or 78)
+            chuva_atual_mm = _numero(curr.get("precipitation"))
+            temp_c = _numero(curr.get("temperature_2m"))
+            umidade = _numero(curr.get("relative_humidity_2m"))
 
             precip_hourly = hourly.get("precipitation", [])[:24]
             prob_hourly = hourly.get("precipitation_probability", [])[:24]
-            chuva_prox_6h = round(sum(precip_hourly[:6]), 1) if precip_hourly else 0.0
-            chuva_prox_24h = round(sum(precip_hourly[:24]), 1) if precip_hourly else 0.0
-            prob_max_24h = max(prob_hourly) if prob_hourly else 0
+            chuva_prox_6h = _soma_completa(precip_hourly[:6], 6)
+            chuva_prox_24h = _soma_completa(precip_hourly, 24)
+            prob_validas = [v for v in prob_hourly if v is not None]
+            prob_max_24h = max(prob_validas) if prob_validas else None
 
-            daily_sums = daily.get("precipitation_sum", [0, 0, 0])
+            daily_sums = daily.get("precipitation_sum", [])
             daily_dates = daily.get("time", [])
 
             return {
@@ -302,18 +339,22 @@ def buscar_meteorologia_tempo_real_manaus():
     except Exception:
         return {
             "online": False,
-            "fonte_meteo": "Contingência Local (Sem conexão externa momentânea)",
+            "fonte_meteo": "Open-Meteo indisponível: sem dados meteorológicos",
             "horario_consulta": datetime.now().strftime("%Y-%m-%dT%H:%M"),
-            "temperatura_c": 31.2,
-            "umidade_pct": 82,
-            "chuva_momento_mm_h": 0.0,
-            "previsao_6h_mm": 12.5,
-            "previsao_24h_mm": 28.0,
-            "probabilidade_chuva_24h_pct": 75,
+            "temperatura_c": None,
+            "umidade_pct": None,
+            "chuva_momento_mm_h": None,
+            "previsao_6h_mm": None,
+            "previsao_24h_mm": None,
+            "probabilidade_chuva_24h_pct": None,
             "previsao_3_dias": []
         }
 
 def buscar_historico_online_manaus(dias: int = 30):
+    """
+    Série diária de chuva e temperatura do Open-Meteo. Não inclui cota do rio nem domicílios,
+    pois não há série observada dessas grandezas. Sem resposta da fonte, devolve lista vazia.
+    """
     dias = max(7, min(dias, 90))
     url_hist = (
         f"https://api.open-meteo.com/v1/forecast"
@@ -322,74 +363,36 @@ def buscar_historico_online_manaus(dias: int = 30):
         f"&daily=precipitation_sum,rain_sum,temperature_2m_max,precipitation_hours"
         f"&timezone=America%2FManaus"
     )
-    ana = buscar_telemetria_ana_manaus()
-    cota_base = ana["cota_rio_negro_m"]
-    analytics = carregar_analytics()
-    curva = analytics.get("hipsometria", {}).get("curva_cotas", []) if analytics else []
-
     registros = []
     try:
         req = urllib.request.Request(url_hist, headers={"User-Agent": "PMI-MINDU/1.0"})
         with urllib.request.urlopen(req, timeout=5.0) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            daily = data.get("daily", {})
+            daily = json.loads(resp.read().decode("utf-8")).get("daily", {})
             datas = daily.get("time", [])
             precip = daily.get("precipitation_sum", [])
             horas_chuva = daily.get("precipitation_hours", [])
             temp_max = daily.get("temperature_2m_max", [])
 
             for i in range(len(datas)):
-                p_mm = float(precip[i] or 0.0)
-                h_ch = float(horas_chuva[i] or 0.0)
-                t_mx = float(temp_max[i] or 31.0)
-                variacao_sazonal = round((i - len(datas)) * 0.02, 2)
-                sobreelev = round(p_mm * 0.045, 2)
-                cota_efetiva = round(cota_base + variacao_sazonal + sobreelev, 2)
-
-                dom_afetados = 0
-                for item in curva:
-                    if item["DN"] <= cota_efetiva:
-                        dom_afetados = item["domicilios_acumulados"]
-
-                status_dia = "NORMAL"
-                if p_mm >= 40 or cota_efetiva >= 29.5:
-                    status_dia = "EMERGÊNCIA (TRANSBORDAMENTO / DESLIZAMENTO)"
-                elif p_mm >= 15 or cota_efetiva >= 28.0:
-                    status_dia = "ALERTA (REPIQUETE / ALAGAMENTO)"
-
+                p_mm = _numero(precip[i])
+                if p_mm is None:
+                    status_dia, risco = "SEM DADOS", "SEM DADOS"
+                else:
+                    status_dia = "EMERGÊNCIA (CHUVA)" if p_mm >= 40 else ("ALERTA (CHUVA)" if p_mm >= 15 else "SEM GATILHO PLUVIAL")
+                    risco = "MUITO ALTO" if p_mm >= 25 else ("MODERADO" if p_mm >= 10 else "BAIXO")
                 registros.append({
                     "data": datas[i],
-                    "tipo_registro": "PREVISÃO FUTURA" if i >= len(datas) - 3 else "HISTÓRICO OBSERVADO",
-                    "chuva_acumulada_mm": round(p_mm, 1),
-                    "horas_de_chuva": round(h_ch, 1),
-                    "temp_max_c": round(t_mx, 1),
-                    "cota_rio_negro_m": round(cota_base + variacao_sazonal, 2),
-                    "sobreelevacao_mindu_m": sobreelev,
-                    "cota_efetiva_impacto_m": cota_efetiva,
-                    "domicilios_atingidos_estimados": dom_afetados,
-                    "risco_epidemiologico_leptospirose": "MUITO ALTO" if p_mm >= 25 else ("MODERADO" if p_mm >= 10 else "BAIXO"),
+                    "tipo_registro": "PREVISÃO (Open-Meteo)" if i >= len(datas) - 3 else "HISTÓRICO (modelo Open-Meteo)",
+                    "chuva_acumulada_mm": p_mm,
+                    "horas_de_chuva": _numero(horas_chuva[i]),
+                    "temp_max_c": _numero(temp_max[i]),
+                    "risco_epidemiologico_leptospirose": risco,
                     "classificacao_evento": status_dia,
                     "lat_estacao": -3.0599,
                     "lng_estacao": -59.9678
                 })
     except Exception:
-        for i in range(dias):
-            dt = (datetime.now() - timedelta(days=dias - i)).strftime("%Y-%m-%d")
-            registros.append({
-                "data": dt,
-                "tipo_registro": "HISTÓRICO",
-                "chuva_acumulada_mm": 12.4 if i % 3 == 0 else 2.0,
-                "horas_de_chuva": 3.0 if i % 3 == 0 else 0.5,
-                "temp_max_c": 32.1,
-                "cota_rio_negro_m": 27.65,
-                "sobreelevacao_mindu_m": 0.55 if i % 3 == 0 else 0.09,
-                "cota_efetiva_impacto_m": 28.20 if i % 3 == 0 else 27.74,
-                "domicilios_atingidos_estimados": 4210,
-                "risco_epidemiologico_leptospirose": "MODERADO",
-                "classificacao_evento": "ALERTA",
-                "lat_estacao": -3.0599,
-                "lng_estacao": -59.9678
-            })
+        return []
     return registros
 
 def buscar_infodengue_manaus_online():
@@ -398,29 +401,30 @@ def buscar_infodengue_manaus_online():
     Manaus (geocodigo=1302603), trazendo a série epidemiológica semanal e cruzando
     com a vulnerabilidade hídrica da Bacia do Mindu!
     """
-    url = "https://info.dengue.mat.br/api/alertcity?geocode=1302603&disease=dengue&format=json&ew_start=1&ew_end=52&ey_start=2024&ey_end=2025"
+    ano = datetime.now().year
+    url = f"https://info.dengue.mat.br/api/alertcity?geocode=1302603&disease=dengue&format=json&ew_start=1&ew_end=53&ey_start={ano - 1}&ey_end={ano}"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "PMI-MINDU/1.0"})
         with urllib.request.urlopen(req, timeout=5.0) as resp:
             dados = json.loads(resp.read().decode("utf-8"))
             if isinstance(dados, list) and len(dados) > 0:
                 linhas = []
-                for d in dados[:30]:
+                for d in sorted(dados, key=lambda x: x.get("SE") or 0, reverse=True)[:30]:
                     dt_str = datetime.fromtimestamp(d.get("data_iniSE", 0) / 1000.0).strftime("%Y-%m-%d") if d.get("data_iniSE") else str(d.get("SE"))
-                    nivel = int(d.get("nivel") or 1)
+                    nivel = int(d.get("nivel") or 0)
                     mapa_nivel = {1: "VERDE (Baixo)", 2: "AMARELO (Atenção)", 3: "LARANJA (Transmissão)", 4: "VERMELHO (Epidemia)"}
                     linhas.append({
                         "semana_epidemiologica": d.get("SE"),
                         "data_inicio_semana": dt_str,
                         "municipio": "Manaus (Recorte Bacia do Mindu)",
                         "geocodigo_ibge": 1302603,
-                        "casos_notificados_manaus": int(d.get("casos") or 0),
-                        "casos_estimados_nowcast": round(float(d.get("casos_est") or 0), 1),
-                        "estimativa_fracao_bacia_mindu": int(round(float(d.get("casos") or 0) * 0.22)),
-                        "nivel_alerta_fiocruz": mapa_nivel.get(nivel, "VERDE"),
-                        "indice_transmissao_rt": round(float(d.get("Rt") or 1.0), 2),
-                        "temperatura_media_c": round(float(d.get("tempmed") or 28.5), 1),
-                        "umidade_media_pct": round(float(d.get("umidmed") or 80.0), 1),
+                        "casos_notificados_manaus": _numero(d.get("casos"), 0),
+                        "casos_estimados_nowcast": _numero(d.get("casos_est")),
+                        "estimativa_fracao_bacia_mindu": None if d.get("casos") is None else int(round(float(d["casos"]) * 0.22)),
+                        "nivel_alerta_fiocruz": mapa_nivel.get(nivel, "NÃO INFORMADO"),
+                        "indice_transmissao_rt": _numero(d.get("Rt"), 2),
+                        "temperatura_media_c": _numero(d.get("tempmed")),
+                        "umidade_media_pct": _numero(d.get("umidmed")),
                         "fonte_api": "InfoDengue Fiocruz / DATASUS [ONLINE]",
                         "lat": -3.0599,
                         "lng": -59.9678
@@ -429,27 +433,7 @@ def buscar_infodengue_manaus_online():
     except Exception:
         pass
 
-    # Fallback estruturado caso API da Fiocruz oscile
-    linhas = []
-    for s in range(1, 25):
-        casos = 180 + (s * 15 if s < 14 else (30 - s) * 12)
-        linhas.append({
-            "semana_epidemiologica": f"2025{s:02d}",
-            "data_inicio_semana": (datetime.now() - timedelta(weeks=25 - s)).strftime("%Y-%m-%d"),
-            "municipio": "Manaus (Recorte Bacia do Mindu)",
-            "geocodigo_ibge": 1302603,
-            "casos_notificados_manaus": casos,
-            "casos_estimados_nowcast": round(casos * 1.12, 1),
-            "estimativa_fracao_bacia_mindu": int(casos * 0.22),
-            "nivel_alerta_fiocruz": "LARANJA (Transmissão)" if casos > 280 else "AMARELO (Atenção)",
-            "indice_transmissao_rt": 1.18 if casos > 280 else 0.96,
-            "temperatura_media_c": 29.4,
-            "umidade_media_pct": 83.5,
-            "fonte_api": "InfoDengue Fiocruz / SINAN Consolidado",
-            "lat": -3.0599,
-            "lng": -59.9678
-        })
-    return linhas
+    return []
 
 def buscar_infraestrutura_osm_mindu():
     """
@@ -502,17 +486,10 @@ def buscar_infraestrutura_osm_mindu():
     except Exception:
         pass
 
-    # Fallback com equipamentos reais estratégicos na Bacia do Mindu caso Overpass dê timeout
-    return [
-        {"id_osm": 101, "nome_equipamento": "HPS Platão Araújo (Zona Leste)", "categoria": "Hospital / Pronto-Socorro", "bairro": "JORGE TEIXEIRA", "logradouro": "Av. Autaz Mirim", "lat": -3.0632, "lng": -59.9412, "fonte": "Cadastro Urbano Bacia do Mindu"},
-        {"id_osm": 102, "nome_equipamento": "UBS São Raimundo", "categoria": "UBS / Clínica de Saúde", "bairro": "SÃO RAIMUNDO", "logradouro": "Rua Rio Branco", "lat": -3.1165, "lng": -60.0391, "fonte": "Cadastro Urbano Bacia do Mindu"},
-        {"id_osm": 103, "nome_equipamento": "Parque Municipal do Mindu", "categoria": "Área Protegida / Educação Ambiental", "bairro": "PARQUE 10 DE NOVEMBRO", "logradouro": "Rua Perimetral", "lat": -3.0766, "lng": -60.0076, "fonte": "Cadastro Urbano Bacia do Mindu"},
-        {"id_osm": 104, "nome_equipamento": "Escola Estadual Prof. Ruy Araújo", "categoria": "Escola / Unidade de Ensino", "bairro": "CACHOEIRINHA", "logradouro": "Av. Carvalho Leal", "lat": -3.1120, "lng": -60.0110, "fonte": "Cadastro Urbano Bacia do Mindu"},
-        {"id_osm": 105, "nome_equipamento": "UBS Alfredo Campos", "categoria": "UBS / Clínica de Saúde", "bairro": "ZUMBI DOS PALMARES", "logradouro": "Av. Cosme Ferreira", "lat": -3.0715, "lng": -59.9560, "fonte": "Cadastro Urbano Bacia do Mindu"}
-    ]
+    return []
 
 # Cache em memória para focos de calor da NASA FIRMS (evita bater na NASA toda hora)
-_CACHE_QUEIMADAS_NASA = {"timestamp": 0.0, "dados": []}
+_CACHE_QUEIMADAS_NASA = {"timestamp": 0.0, "dados": None}
 
 def buscar_focos_queimadas_nasa(raio_amplo: bool = False):
     """
@@ -522,17 +499,19 @@ def buscar_focos_queimadas_nasa(raio_amplo: bool = False):
     """
     global _CACHE_QUEIMADAS_NASA
     agora_ts = time.time()
-    if _CACHE_QUEIMADAS_NASA["dados"] and (agora_ts - _CACHE_QUEIMADAS_NASA["timestamp"] < 900): # 15 min cache
+    if _CACHE_QUEIMADAS_NASA["dados"] is not None and (agora_ts - _CACHE_QUEIMADAS_NASA["timestamp"] < 900): # 15 min cache
         return _CACHE_QUEIMADAS_NASA["dados"]
 
     url_nasa = "https://firms.modaps.eosdis.nasa.gov/data/active_fire/suomi-npp-viirs-c2/csv/SUOMI_VIIRS_C2_South_America_7d.csv"
     itens = []
+    linhas_lidas = 0
     try:
         req = urllib.request.Request(url_nasa, headers={"User-Agent": "PMI-MINDU/1.0"})
         with urllib.request.urlopen(req, timeout=9.0) as resp:
             content = resp.read().decode("utf-8")
             reader = csv.DictReader(io.StringIO(content))
             for row in reader:
+                linhas_lidas += 1
                 try:
                     lat = float(row.get("latitude", 0))
                     lng = float(row.get("longitude", 0))
@@ -555,41 +534,13 @@ def buscar_focos_queimadas_nasa(raio_amplo: bool = False):
                 except Exception:
                     continue
     except Exception:
-        pass
+        return None
 
-    if itens:
-        _CACHE_QUEIMADAS_NASA = {"timestamp": agora_ts, "dados": itens}
-        return itens
-
-    # Fallback demonstrativo caso timeout internacional da NASA ocorra
-    return [
-        {
-            "satelite": "N",
-            "sensor": "Suomi NPP / VIIRS (375m)",
-            "data_deteccao": datetime.now().strftime("%Y-%m-%d"),
-            "hora_utc": "18:40",
-            "confianca": "nominal",
-            "potencia_frp_mw": 8.4,
-            "periodo": "Dia",
-            "municipio_proximo": "Manaus / Entorno Rio Tarumã",
-            "lat": -2.9642,
-            "lng": -60.0821,
-            "fonte": "NASA FIRMS / INPE BDQueimadas [ONLINE]"
-        },
-        {
-            "satelite": "N",
-            "sensor": "Suomi NPP / VIIRS (375m)",
-            "data_deteccao": datetime.now().strftime("%Y-%m-%d"),
-            "hora_utc": "18:42",
-            "confianca": "high",
-            "potencia_frp_mw": 14.2,
-            "periodo": "Dia",
-            "municipio_proximo": "Iranduba / Margem Rio Negro",
-            "lat": -3.2140,
-            "lng": -60.1530,
-            "fonte": "NASA FIRMS / INPE BDQueimadas [ONLINE]"
-        }
-    ]
+    # Arquivo sem nenhuma detecção em toda a América do Sul indica falha da fonte, não ausência de focos
+    if linhas_lidas == 0:
+        return None
+    _CACHE_QUEIMADAS_NASA = {"timestamp": agora_ts, "dados": itens}
+    return itens
 
 def buscar_qualidade_ar_queimadas_manaus():
     """
@@ -607,9 +558,9 @@ def buscar_qualidade_ar_queimadas_manaus():
         with urllib.request.urlopen(req, timeout=5.0) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             curr = data.get("current", {})
-            pm25 = float(curr.get("pm2_5", 15.0))
-            pm10 = float(curr.get("pm10", 20.0))
-            co = float(curr.get("carbon_monoxide", 400.0))
+            pm25 = float(curr["pm2_5"])   # ausente ou nulo -> tratado como indisponível
+            pm10 = float(curr["pm10"])
+            co = _numero(curr.get("carbon_monoxide"))
 
             # Classificação oficial da qualidade do ar (OMS / CONAMA)
             if pm25 > 50 or pm10 > 100:
@@ -629,21 +580,21 @@ def buscar_qualidade_ar_queimadas_manaus():
                 "pm2_5": pm25,
                 "pm10": pm10,
                 "monoxido_carbono_co": co,
-                "aerossol_aod": curr.get("aerosol_optical_depth", 0.3),
+                "aerossol_aod": curr.get("aerosol_optical_depth"),
                 "horario": curr.get("time", datetime.now().strftime("%Y-%m-%d %H:%M")),
                 "fonte": "CAMS / Copernicus Atmosphere & Open-Meteo Air Quality"
             }
     except Exception:
         return {
             "online": False,
-            "qualidade_ar": "BOA / MODERADA",
-            "cor": "green",
-            "pm2_5": 16.5,
-            "pm10": 21.0,
-            "monoxido_carbono_co": 420.0,
-            "aerossol_aod": 0.28,
+            "qualidade_ar": "INDISPONÍVEL",
+            "cor": "slate",
+            "pm2_5": None,
+            "pm10": None,
+            "monoxido_carbono_co": None,
+            "aerossol_aod": None,
             "horario": datetime.now().strftime("%Y-%m-%d %H:%M"),
-            "fonte": "Estimativa Base Climatológica Manaus"
+            "fonte": "Open-Meteo Air Quality indisponível"
         }
 
 # =========================================================================
@@ -798,20 +749,31 @@ def _carregar_modelo_hand() -> dict:
     return {}
 
 
-def calcular_diagnostico_prognostico(cota_rio_m: float, chuva_mm_h: float, chuva_24h_mm: float):
+def calcular_diagnostico_prognostico(cota_rio_m: float | None, chuva_mm_h: float | None, chuva_24h_mm: float | None):
+    """Valores None significam fonte indisponível: não ativam gatilhos nem permitem declarar normalidade."""
+    tem_cota, tem_chuva, tem_chuva_24h = cota_rio_m is not None, chuva_mm_h is not None, chuva_24h_mm is not None
+    dados_completos = tem_cota and tem_chuva and tem_chuva_24h
+    sem_dados = not (tem_cota or tem_chuva or tem_chuva_24h)
+    txt_cota = f"{cota_rio_m}m" if tem_cota else "indisponível"
+    txt_chuva = f"{chuva_mm_h} mm/h" if tem_chuva else "indisponível"
+    txt_chuva_24h = f"{chuva_24h_mm} mm/24h" if tem_chuva_24h else "indisponível"
+    # Para os gatilhos, dado ausente nunca dispara
+    cota_g = cota_rio_m if tem_cota else float("-inf")
+    chuva_g = chuva_mm_h if tem_chuva else 0.0
+    chuva24_g = chuva_24h_mm if tem_chuva_24h else 0.0
     analytics = carregar_analytics()
     setores = analytics.get("setores_risco", []) if analytics else []
     hipsometria = analytics.get("hipsometria", {}) if analytics else {}
     modelo_hand = _carregar_modelo_hand()
 
-    sobreelevacao_chuva_m = round((chuva_mm_h * 0.065) + (chuva_24h_mm * 0.018), 2)
-    cota_efetiva_impacto_m = round(cota_rio_m + sobreelevacao_chuva_m, 2)
+    sobreelevacao_chuva_m = round((chuva_mm_h * 0.065) + (chuva_24h_mm * 0.018), 2) if tem_chuva and tem_chuva_24h else None
+    cota_efetiva_impacto_m = round(cota_rio_m + sobreelevacao_chuva_m, 2) if tem_cota and sobreelevacao_chuva_m is not None else None
 
     # Seleção da faixa do Modelo HAND (Height Above Nearest Drainage) conforme condição hidrometeorológica
-    if cota_rio_m >= 29.0 or chuva_mm_h >= 40 or chuva_24h_mm >= 60:
+    if cota_g >= 29.0 or chuva_g >= 40 or chuva24_g >= 60:
         config_hand_codigo = "CFG-06-L2-H3"
         corte_hand_ativo_m = 6.0
-    elif cota_rio_m >= 27.5 or chuva_mm_h >= 15 or chuva_24h_mm >= 30:
+    elif cota_g >= 27.5 or chuva_g >= 15 or chuva24_g >= 30:
         config_hand_codigo = "CFG-05-L2-H2"
         corte_hand_ativo_m = 4.0
     else:
@@ -834,7 +796,7 @@ def calcular_diagnostico_prognostico(cota_rio_m: float, chuva_mm_h: float, chuva
             dom_setor_total = int(setores_ref.get(cod_setor, {}).get("domicilios_inundacao_contexto", 0))
             # No Baixo Curso, se a cota do Rio Negro está abaixo da cota de alerta (< 27.5m) e sem chuva forte,
             # a ativação fica restrita à faixa imediata de drenagem (fator 0.35 sobre a proporção topográfica).
-            fator_ativacao = 1.0 if (cod_setor != "baixo_curso" or cota_rio_m >= 27.5 or chuva_mm_h >= 15) else 0.35
+            fator_ativacao = 1.0 if (cod_setor != "baixo_curso" or cota_g >= 27.5 or chuva_g >= 15) else 0.35
             domicilios_atingidos_agora += int(round(dom_setor_total * prop_pct * fator_ativacao))
     else:
         # Fallback caso o JSON HAND não esteja disponível
@@ -855,13 +817,13 @@ def calcular_diagnostico_prognostico(cota_rio_m: float, chuva_mm_h: float, chuva
 
         # Seção 5.6.4: Nível do Rio Negro atua apenas como condicionante de jusante no Baixo Curso,
         # sem aplicação de superfície horizontal uniforme sobre toda a bacia.
-        if eh_baixo_curso and cota_rio_m >= 27.5 and cota_setor <= cota_rio_m:
+        if eh_baixo_curso and cota_g >= 27.5 and cota_setor <= cota_g:
             ativado = True
             motivo = f"Condicionante de jusante no Baixo Curso (nível Rio Negro {cota_rio_m}m; sem modelagem de remanso)"
-        elif ("enchente" in tipo or "inunda" in tipo or "alagamento" in tipo) and (chuva_mm_h >= 15 or chuva_24h_mm >= 35):
+        elif ("enchente" in tipo or "inunda" in tipo or "alagamento" in tipo) and (chuva_g >= 15 or chuva24_g >= 35):
             ativado = True
             motivo = "Condição pluvial elevada em setor SGB com tipologia de inundação/alagamento"
-        elif ("deslizamento" in tipo or "eros" in tipo) and (chuva_mm_h >= 25 or chuva_24h_mm >= 45):
+        elif ("deslizamento" in tipo or "eros" in tipo) and (chuva_g >= 25 or chuva24_g >= 45):
             ativado = True
             motivo = "Acumulado pluvial elevado em setor SGB de encosta/erosão (Alto/Médio Curso)"
 
@@ -872,39 +834,59 @@ def calcular_diagnostico_prognostico(cota_rio_m: float, chuva_mm_h: float, chuva
             pessoas_afetadas_agora += s["pessoas"]
             edificacoes_afetadas_agora += s["edificacoes"]
 
-    if cota_rio_m >= 29.0 or chuva_mm_h >= 40 or chuva_24h_mm >= 60:
+    if cota_g >= 29.0 or chuva_g >= 40 or chuva24_g >= 60:
         nivel_alerta = "EMERGÊNCIA (VERMELHO)"
         cor_alerta = "red"
         diagnostico_texto = (
-            f"Condição crítica hidrometeorológica. Nível do Rio Negro em {cota_rio_m}m (condicionante de jusante "
-            f"no Baixo Curso — Estação ANA 14990000) combinado a precipitação de {chuva_mm_h} mm/h ({chuva_24h_mm} mm/24h). "
+            f"Condição crítica hidrometeorológica. Nível do Rio Negro: {txt_cota} (condicionante de jusante "
+            f"no Baixo Curso — Estação ANA 14990000) | Precipitação: {txt_chuva} ({txt_chuva_24h}). "
             f"Nota (Seção 5.6.4): não se aplica superfície horizontal uniforme do Rio Negro a toda a bacia."
         )
-    elif cota_rio_m >= 27.5 or chuva_mm_h >= 15 or chuva_24h_mm >= 30:
+    elif cota_g >= 27.5 or chuva_g >= 15 or chuva24_g >= 30:
         nivel_alerta = "ALERTA (LARANJA)"
         cor_alerta = "amber"
         diagnostico_texto = (
-            f"Estado de Atenção/Alerta Hidrometeorológico. Nível do Rio Negro em {cota_rio_m}m (condicionante do Baixo Curso) "
-            f"e chuva de {chuva_mm_h} mm/h ({chuva_24h_mm} mm/24h). Indicadores baseados em setores SGB de contexto, "
+            f"Estado de Atenção/Alerta Hidrometeorológico. Nível do Rio Negro: {txt_cota} (condicionante do Baixo Curso) | "
+            f"Chuva: {txt_chuva} ({txt_chuva_24h}). Indicadores baseados em setores SGB de contexto, "
             f"sem equivaler a simulação hidráulica de remanso."
         )
     else:
         nivel_alerta = "MONITORAMENTO (VERDE)"
         cor_alerta = "emerald"
         diagnostico_texto = (
-            f"Condição de monitoramento regular (Rio Negro {cota_rio_m}m na régua Porto de Manaus | Chuva {chuva_mm_h} mm/h). "
+            f"Condição de monitoramento regular (Rio Negro {txt_cota} na régua Porto de Manaus | Chuva {txt_chuva}). "
             f"Sem gatilhos pluviais críticos ativos. Nível de jusante acompanhado apenas como condicionante do Baixo Curso."
         )
 
-    cota_prog_24h = round(cota_rio_m + (chuva_24h_mm * 0.045), 2)
-    dom_prog_24h = int(round(domicilios_atingidos_agora * (1.25 if chuva_24h_mm >= 30 else 1.05)))
+    if sem_dados:
+        nivel_alerta, cor_alerta = "SEM DADOS (FONTES INDISPONÍVEIS)", "slate"
+        diagnostico_texto = "As fontes de cota e chuva não responderam. Não é possível avaliar a situação agora. Consulte a Defesa Civil (199)."
+    elif not dados_completos:
+        if cor_alerta == "emerald":
+            nivel_alerta, cor_alerta = "DADOS INCOMPLETOS", "slate"
+            diagnostico_texto = (
+                f"Não é possível confirmar normalidade: Rio Negro {txt_cota} | Chuva {txt_chuva} ({txt_chuva_24h}). "
+                f"Consulte a Defesa Civil (199)."
+            )
+        else:
+            nivel_alerta += " — DADOS INCOMPLETOS"
+
+    if cor_alerta == "slate":
+        domicilios_atingidos_agora = area_inundada_km2 = corte_hand_ativo_m = config_hand_codigo = None
+        pessoas_afetadas_agora = edificacoes_afetadas_agora = None
+
+    cota_prog_24h = round(cota_rio_m + (chuva_24h_mm * 0.045), 2) if tem_cota and tem_chuva_24h else None
+    dom_prog_24h = (
+        int(round(domicilios_atingidos_agora * (1.25 if chuva_24h_mm >= 30 else 1.05)))
+        if tem_chuva_24h and domicilios_atingidos_agora is not None else None
+    )
 
     prognostico_acoes = [
         {
             "compartimento": "Baixo Curso (São Raimundo, Glória, Aparecida)",
             "fenomeno": "Condicionante de jusante (Rio Negro) + Alagamento pluvial",
             "impacto_previsto": (
-                f"Nível da régua do Porto de Manaus em {cota_rio_m}m atua como condicionante de jusante no Baixo Curso. "
+                f"Nível da régua do Porto de Manaus ({txt_cota}) é condicionante de jusante no Baixo Curso. "
                 f"Limitação explícita (Seção 5.6.4): sem modelagem hidráulica de remanso ou conversão geodésica do zero da régua."
             ),
             "acao_defesa_civil": "Acompanhamento institucional da estação ANA 14990000 e alerta preventivo em áreas ribeirinhas."
@@ -913,8 +895,8 @@ def calcular_diagnostico_prognostico(cota_rio_m: float, chuva_mm_h: float, chuva
             "compartimento": "Médio Curso (Parque 10, N.S. das Graças, Flores, Coroado)",
             "fenomeno": "Escoamento superficial rápido em área construída densa",
             "impacto_previsto": (
-                f"Com previsão de {chuva_24h_mm} mm/24h (natureza: Previsão Open-Meteo), há potencial sobrecarga "
-                f"da drenagem urbana. Preserva-se o termo 'área construída' sem equiparação a impermeabilização integral."
+                f"Chuva prevista: {txt_chuva_24h} (natureza: Previsão Open-Meteo). Acumulados altos podem sobrecarregar "
+                f"a drenagem urbana. Preserva-se o termo 'área construída' sem equiparação a impermeabilização integral."
             ),
             "acao_defesa_civil": "Monitorar drenagem superficial e pontos críticos de obstrução se chuva > 30 mm/h."
         },
@@ -931,12 +913,13 @@ def calcular_diagnostico_prognostico(cota_rio_m: float, chuva_mm_h: float, chuva
 
     return {
         "nivel_alerta": nivel_alerta,
+        "dados_completos": dados_completos,
         "cor_alerta": cor_alerta,
         "cota_rio_negro_m": cota_rio_m,
         "sobreelevacao_chuva_m": sobreelevacao_chuva_m,
         "cota_efetiva_impacto_m": cota_efetiva_impacto_m,
         "domicilios_afetados_cota": domicilios_atingidos_agora,
-        "area_inundada_estimada_km2": round(area_inundada_km2, 2),
+        "area_inundada_estimada_km2": None if area_inundada_km2 is None else round(area_inundada_km2, 2),
         "modelo_hand": {
             "modelo_utilizado": "HAND (Height Above Nearest Drainage — Limiar 10 ha)",
             "config_hand_codigo": config_hand_codigo,
@@ -947,7 +930,7 @@ def calcular_diagnostico_prognostico(cota_rio_m: float, chuva_mm_h: float, chuva
                 "cota_media_m": hipsometria.get("cota_media_m", 48.4),
             },
         },
-        "setores_sgb_criticos_count": len(setores_criticos),
+        "setores_sgb_criticos_count": None if cor_alerta == "slate" else len(setores_criticos),
         "pessoas_expostas_momento": pessoas_afetadas_agora,
         "edificacoes_expostas_momento": edificacoes_afetadas_agora,
         "diagnostico_texto": diagnostico_texto,
@@ -962,8 +945,8 @@ def calcular_diagnostico_prognostico(cota_rio_m: float, chuva_mm_h: float, chuva
         "prognostico_24h": {
             "cota_efetiva_projetada_24h_m": cota_prog_24h,
             "domicilios_projetados_24h": dom_prog_24h,
-            "tendencia": "AGRAVAMENTO (SUBIDA)" if chuva_24h_mm > 10 else "ESTABILIDADE",
-            "matriz_prognostica": prognostico_acoes
+            "tendencia": "INDISPONÍVEL" if not tem_chuva_24h else ("AGRAVAMENTO (SUBIDA)" if chuva_24h_mm > 10 else "ESTABILIDADE"),
+            "matriz_prognostica": [] if sem_dados else prognostico_acoes
         },
         "codigos_setores_criticos": [s["cod_setor"] for s in setores_criticos],
         "top_setores_criticos": setores_criticos[:15],
@@ -982,7 +965,6 @@ class RelatoComunidadePayload(BaseModel):
     latitude: float
     longitude: float
     publicar_direto_adm: bool = False
-    senha_adm: str | None = None
 
 app = FastAPI(
     title="API PMI - MINDU (Hub Multi-Formato de Dados Abertos e Telemetria)",
@@ -1005,15 +987,33 @@ class LoginPayload(BaseModel):
     senha: str
 
 @app.post("/api/adm/auth/login")
-def login_adm(payload: LoginPayload):
-    """Valida a senha de administrador no backend sem expor credenciais no cliente."""
-    if str(payload.senha).strip() == str(ADMIN_KEY).strip():
-        return {
-            "autenticado": True,
-            "mensagem": "Autenticação realizada com sucesso!",
-            "token": ADMIN_KEY # Chave de validação
-        }
-    raise HTTPException(status_code=401, detail="Senha de administrador incorreta!")
+def login_adm(payload: LoginPayload, request: Request):
+    """Valida a senha no backend e devolve um token de sessão temporário."""
+    if not senha_adm_configurada():
+        raise HTTPException(
+            status_code=503,
+            detail=f"ADM desativado: defina SIGWEB_ADMIN_KEY no backend/.env (mínimo {TAMANHO_MIN_SENHA} caracteres) e reinicie a API."
+        )
+    ip = request.client.host if request.client else "?"
+    agora = time.time()
+    falhas = [t for t in _FALHAS_LOGIN.get(ip, []) if agora - t < LOGIN_JANELA_S]
+    _FALHAS_LOGIN[ip] = falhas
+    if len(falhas) >= LOGIN_MAX_FALHAS:
+        raise HTTPException(status_code=429, detail="Muitas tentativas erradas. Aguarde alguns minutos.")
+    if not hmac.compare_digest(payload.senha.strip().encode("utf-8"), ADMIN_KEY.encode("utf-8")):
+        falhas.append(agora)
+        raise HTTPException(status_code=401, detail="Senha de administrador incorreta!")
+    _FALHAS_LOGIN.pop(ip, None)
+    for antigo in [t for t, exp in list(_SESSOES_ADM.items()) if exp <= agora]:
+        _SESSOES_ADM.pop(antigo, None)
+    token = secrets.token_urlsafe(32)
+    _SESSOES_ADM[token] = agora + SESSAO_DURACAO_S
+    return {"autenticado": True, "mensagem": "Autenticação realizada com sucesso!", "token": token}
+
+@app.post("/api/adm/auth/logout", dependencies=[Depends(exigir_adm)])
+def logout_adm(authorization: str | None = Header(None)):
+    _SESSOES_ADM.pop(authorization[7:].strip(), None)
+    return {"mensagem": "Sessão encerrada."}
 
 # Pasta das fotos recebidas pelo Telegram (servidas em /uploads/...)
 from fastapi.staticfiles import StaticFiles
@@ -1038,6 +1038,11 @@ def gerar_streaming_csv(linhas: list[dict], filename: str):
 # =========================================================================
 # ROTAS DO HUB DE EXTRAÇÃO MULTI-FORMATO (DATA HUB)
 # =========================================================================
+
+def _exigir_registros(registros: list, fonte: str) -> list:
+    if not registros:
+        raise HTTPException(status_code=503, detail=f"Fonte {fonte} indisponível no momento. Nenhum dado substituto é gerado.")
+    return registros
 
 def construir_geodataframe_hub(
     dataset: str,
@@ -1114,21 +1119,21 @@ def construir_geodataframe_hub(
 
     # 7. CONECTOR ONLINE: Série Histórica Climática e Hidrológica (Open-Meteo + ANA)
     if dataset == "clima_hidrologia_online":
-        registros = buscar_historico_online_manaus(dias=dias_historico)
+        registros = _exigir_registros(buscar_historico_online_manaus(dias=dias_historico), "Open-Meteo")
         df = pd.DataFrame(registros)
         geom = [Point(r["lng_estacao"], r["lat_estacao"]) for r in registros]
         return gpd.GeoDataFrame(df, geometry=geom, crs="EPSG:4326")
 
     # 8. CONECTOR ONLINE: Vigilância Epidemiológica (InfoDengue Fiocruz / DATASUS Manaus)
     if dataset == "saude_infodengue_online":
-        registros = buscar_infodengue_manaus_online()
+        registros = _exigir_registros(buscar_infodengue_manaus_online(), "InfoDengue")
         df = pd.DataFrame(registros)
         geom = [Point(r["lng"], r["lat"]) for r in registros]
         return gpd.GeoDataFrame(df, geometry=geom, crs="EPSG:4326")
 
     # 9. CONECTOR ONLINE: Equipamentos Públicos Expostos na Bacia (Escolas, UBSs, Hospitais via OpenStreetMap)
     if dataset == "equipamentos_osm_online":
-        registros = buscar_infraestrutura_osm_mindu()
+        registros = _exigir_registros(buscar_infraestrutura_osm_mindu(), "OpenStreetMap Overpass")
         df = pd.DataFrame(registros)
         geom = [Point(r["lng"], r["lat"]) for r in registros]
         return gpd.GeoDataFrame(df, geometry=geom, crs="EPSG:4326")
@@ -1237,7 +1242,8 @@ def obter_monitoramento_tempo_real(
             "meteorologia_manaus": meteo_data,
             "qualidade_ar_queimadas": qualidade_ar,
             "resumo_queimadas_nasa": {
-                "focos_proximos_contagem": len(focos_queimadas),
+                "disponivel": focos_queimadas is not None,
+                "focos_proximos_contagem": None if focos_queimadas is None else len(focos_queimadas),
                 "fonte": "NASA FIRMS (VIIRS 375m) & Copernicus CAMS"
             }
         },
@@ -1250,9 +1256,10 @@ def obter_focos_queimadas_nasa_api():
     focos = buscar_focos_queimadas_nasa()
     ar = buscar_qualidade_ar_queimadas_manaus()
     return {
-        "total": len(focos),
+        "disponivel": focos is not None,
+        "total": None if focos is None else len(focos),
         "qualidade_ar": ar,
-        "focos": focos
+        "focos": focos or []
     }
 
 @app.get("/api/governanca/catalogo-iso")
@@ -1292,7 +1299,7 @@ def exportar_dados_csv_on_demand(
     analytics = carregar_analytics()
 
     if tipo == "historico_online":
-        registros = buscar_historico_online_manaus(dias=dias_historico)
+        registros = _exigir_registros(buscar_historico_online_manaus(dias=dias_historico), "Open-Meteo")
         return gerar_streaming_csv(registros, f"serie_historica_online_mindu_{dias_historico}d_{agora_str}.csv")
 
     if tipo == "simulacao":
@@ -1302,6 +1309,8 @@ def exportar_dados_csv_on_demand(
         chuva_usada = simular_chuva_mm_h if simular_chuva_mm_h is not None else meteo_data["chuva_momento_mm_h"]
         chuva_24h = meteo_data["previsao_24h_mm"] if simular_chuva_mm_h is None else round(simular_chuva_mm_h * 2.5, 1)
 
+        if cota_usada is None and chuva_usada is None and chuva_24h is None:
+            raise HTTPException(status_code=503, detail="Fontes de cota e chuva indisponíveis: não há cenário para exportar.")
         analise = calcular_diagnostico_prognostico(cota_usada, chuva_usada, chuva_24h)
         criticos = analise.get("todos_setores_criticos", [])
 
@@ -1329,13 +1338,13 @@ def exportar_dados_csv_on_demand(
                 })
         else:
             linhas.append({
-                "CENARIO": "ESTABILIDADE",
+                "CENARIO": "ESTABILIDADE" if analise["dados_completos"] else "DADOS INCOMPLETOS",
                 "NIVEL_ALERTA_BACIA": analise["nivel_alerta"],
                 "COTA_RIO_NEGRO_M": cota_usada,
                 "CHUVA_MM_H": chuva_usada,
                 "COTA_EFETIVA_IMPACTO_M": analise["cota_efetiva_impacto_m"],
                 "DOMICILIOS_ATINGIDOS_NA_BACIA": analise["domicilios_afetados_cota"],
-                "OBSERVACAO": "Nenhum setor SGB/CPRM ultrapassou o limiar crítico neste cenário."
+                "OBSERVACAO": "Nenhum setor SGB/CPRM ultrapassou o limiar crítico neste cenário." if analise["dados_completos"] else "Dados incompletos: não é possível descartar setores críticos."
             })
         return gerar_streaming_csv(linhas, f"relatorio_simulacao_prognostico_mindu_{agora_str}.csv")
 
@@ -1387,11 +1396,18 @@ def exportar_dados_csv_on_demand(
     raise HTTPException(status_code=400, detail="Tipo de exportação inválido.")
 
 @app.post("/api/webhook/relato", status_code=201)
-def receber_relato_cidadao(relato: RelatoComunidadePayload, db: Session = Depends(get_db)):
+def receber_relato_cidadao(
+    relato: RelatoComunidadePayload,
+    db: Session = Depends(get_db),
+    authorization: str | None = Header(None)
+):
     """
     Recebe um novo foco informado pela população (entra como PENDENTE para curadoria ADM)
     ou publicado diretamente como APROVADO se autenticado pela Defesa Civil / ADM!
     """
+    if relato.publicar_direto_adm:
+        exigir_adm(authorization)
+
     lat, lng = relato.latitude, relato.longitude
     dentro_bbox = (-3.125 <= lat <= -3.000) and (-60.045 <= lng <= -59.910)
 
@@ -1408,7 +1424,7 @@ def receber_relato_cidadao(relato: RelatoComunidadePayload, db: Session = Depend
             setor_prox = s["cod_setor"]
             cota_est = s.get("cota_m", 35)
 
-    is_adm_direto = bool(relato.publicar_direto_adm and str(relato.senha_adm).strip() == str(ADMIN_KEY).strip())
+    is_adm_direto = relato.publicar_direto_adm
 
     if is_adm_direto:
         status_ini = "APROVADO"
@@ -1474,9 +1490,11 @@ def receber_relato_cidadao(relato: RelatoComunidadePayload, db: Session = Depend
 @app.get("/api/mapa/relatos")
 def listar_relatos_geojson(
     incluir_pendentes: bool = Query(False, description="Se True (modo ADM), retorna também os PENDENTES"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    authorization: str | None = Header(None)
 ):
     if incluir_pendentes:
+        exigir_adm(authorization)
         query = text("SELECT * FROM relatos_comunidade WHERE status_validacao NOT IN ('REJEITADO', 'ENCERRADO') ORDER BY id_relato DESC")
     else:
         query = text("SELECT * FROM relatos_comunidade WHERE status_validacao = 'APROVADO' OR status_validacao IS NULL ORDER BY id_relato DESC")
@@ -1508,7 +1526,7 @@ def listar_relatos_geojson(
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Erro ao buscar relatos: {str(e)}")
 
-@app.get("/api/adm/relatos")
+@app.get("/api/adm/relatos", dependencies=[Depends(exigir_adm)])
 def listar_todos_relatos_adm(db: Session = Depends(get_db)):
     """
     Lista completa de relatos (PENDENTES, APROVADOS e REJEITADOS) para a aba de Curadoria ADM.
@@ -1534,9 +1552,8 @@ def listar_todos_relatos_adm(db: Session = Depends(get_db)):
 
 class ModerarRelatoPayload(BaseModel):
     acao: str = Field(..., description="'APROVADO', 'REJEITADO', 'ENCERRADO' ou 'EXCLUIR'")
-    senha_adm: str = Field(..., description="Senha do administrador")
 
-@app.get("/api/adm/historico")
+@app.get("/api/adm/historico", dependencies=[Depends(exigir_adm)])
 def historico_relatos(dias: int = Query(30, ge=1, le=365), db: Session = Depends(get_db)):
     """Série histórica de relatos por dia, bairro e status no período informado."""
     hoje = datetime.now().date()
@@ -1669,8 +1686,8 @@ def disparar_telegram_broadcast(
     conectados ao @sigweb_mindu_bot usando a API Oficial do Telegram e grava no
     log de auditoria `historico_disparos_telegram`.
     """
-    cfg = db.execute(text("SELECT bot_token, chat_id, link_canal, auto_disparo FROM config_telegram WHERE id = 1")).fetchone()
-    bot_token = (cfg.bot_token or "").strip() if cfg else ""
+    cfg = db.execute(text("SELECT chat_id, link_canal, auto_disparo FROM config_telegram WHERE id = 1")).fetchone()
+    bot_token = TELEGRAM_BOT_TOKEN
     chat_id_principal = (cfg.chat_id or "").strip() if cfg else ""
     auto_disparo = int(cfg.auto_disparo if cfg and cfg.auto_disparo is not None else 1)
 
@@ -1897,8 +1914,7 @@ def _tg_poll_loop():
         try:
             db = SessionLocal()
             try:
-                cfg = db.execute(text("SELECT bot_token FROM config_telegram WHERE id = 1")).fetchone()
-                tk = (cfg.bot_token or "").strip() if cfg else ""
+                tk = TELEGRAM_BOT_TOKEN
                 if tk:
                     payload = {"timeout": 0}
                     if _TG_OFFSET is not None:
@@ -1920,9 +1936,8 @@ def _tg_poll_loop():
 def iniciar_poller_telegram():
     threading.Thread(target=_tg_poll_loop, daemon=True).start()
 
-@app.patch("/api/adm/relatos/{id_relato}")
+@app.patch("/api/adm/relatos/{id_relato}", dependencies=[Depends(exigir_adm)])
 def moderar_relato_adm(id_relato: int, payload: ModerarRelatoPayload, db: Session = Depends(get_db)):
-    verificar_senha_adm(payload.senha_adm)
     acao = payload.acao.upper()
     row = db.execute(text("SELECT * FROM relatos_comunidade WHERE id_relato = :id"), {"id": id_relato}).fetchone()
     if acao == "EXCLUIR":
@@ -1965,9 +1980,8 @@ def moderar_relato_adm(id_relato: int, payload: ModerarRelatoPayload, db: Sessio
             )
         return {"mensagem": f"Relato #{id_relato} atualizado para {acao}!", "telegram": tg_info}
 
-@app.post("/api/adm/aprovar-lote-alta")
-def aprovar_lote_alta_confiabilidade(senha_adm: str = Query(""), db: Session = Depends(get_db)):
-    verificar_senha_adm(senha_adm)
+@app.post("/api/adm/aprovar-lote-alta", dependencies=[Depends(exigir_adm)])
+def aprovar_lote_alta_confiabilidade(db: Session = Depends(get_db)):
     pendentes_alta = db.execute(text("""
         SELECT * FROM relatos_comunidade
         WHERE status_validacao = 'PENDENTE' AND score_veracidade LIKE '%ALTA%'
@@ -1997,78 +2011,71 @@ def aprovar_lote_alta_confiabilidade(senha_adm: str = Query(""), db: Session = D
     return {"mensagem": f"{len(pendentes_alta)} relatos pendentes de ALTA CONFIABILIDADE foram aprovados e transmitidos ao Canal Telegram!"}
 
 class ConfigTelegramPayload(BaseModel):
-    bot_token: str = Field("", description="Token HTTP gerado pelo @BotFather")
     chat_id: str = Field("", description="ID do Canal/Grupo (ex: @alerta_mindu ou -100123456789)")
     link_canal: str = Field("https://t.me/alerta_mindu_sigweb", description="Link público t.me para QR Code")
     auto_disparo: bool = Field(True, description="Disparar automaticamente ao aprovar relatos")
     template_alerta: str = Field("", description="Modelo da mensagem automática de alerta")
-    senha_adm: str = Field("123", description="Senha do administrador")
 
 class DisparoManualTelegramPayload(BaseModel):
     tipo_boletim: str = Field("HIDROLOGICO", description="'HIDROLOGICO' ou 'PERSONALIZADO'")
     bairro_alvo: str = Field("TODA A BACIA DO MINDU", description="Bairro ou recorte")
     mensagem_customizada: str = Field("", description="Texto opcional caso personalizado")
-    senha_adm: str = Field("123", description="Senha do administrador")
+
+def _ler_status_telegram(db: Session) -> dict:
+    cfg = db.execute(text("SELECT chat_id, link_canal, auto_disparo, template_alerta FROM config_telegram WHERE id = 1")).fetchone()
+    rows = db.execute(text("SELECT * FROM historico_disparos_telegram ORDER BY id DESC LIMIT 15")).fetchall()
+    return {
+        "bot_configurado": bool(TELEGRAM_BOT_TOKEN),
+        "bot_username": "@sigweb_mindu_bot",
+        "chat_id": (cfg.chat_id or "").strip() if cfg else "",
+        "link_canal": (cfg.link_canal or "https://t.me/sigweb_mindu_bot").strip() if cfg else "https://t.me/sigweb_mindu_bot",
+        "auto_disparo": bool(cfg.auto_disparo) if cfg and cfg.auto_disparo is not None else True,
+        "template_alerta": (cfg.template_alerta or "").strip() if cfg and cfg.template_alerta else TEMPLATE_PADRAO_TELEGRAM,
+        "template_padrao": TEMPLATE_PADRAO_TELEGRAM,
+        "historico": [
+            {
+                "id": r.id,
+                "tipo_alerta": r.tipo_alerta,
+                "bairro": r.bairro,
+                "mensagem": r.mensagem,
+                "status_envio": r.status_envio,
+                "data_disparo": str(r.data_disparo)
+            }
+            for r in rows
+        ]
+    }
 
 @app.get("/api/telegram/status")
-def obter_status_telegram(incluir_token_adm: bool = Query(False), senha_adm: str = Query(""), db: Session = Depends(get_db)):
-    cfg = db.execute(text("SELECT bot_token, chat_id, link_canal, auto_disparo FROM config_telegram WHERE id = 1")).fetchone()
-    bot_token = (cfg.bot_token or "").strip() if cfg else ""
-    assinantes = sincronizar_assinantes_telegram(db, bot_token) if bot_token else []
-
-    # Re-fetch cfg in case sincronizar_assinantes_telegram filled chat_id
-    cfg = db.execute(text("SELECT bot_token, chat_id, link_canal, auto_disparo FROM config_telegram WHERE id = 1")).fetchone()
-    chat_id = (cfg.chat_id or "").strip() if cfg else ""
-    link_canal = (cfg.link_canal or "https://t.me/sigweb_mindu_bot").strip() if cfg else "https://t.me/sigweb_mindu_bot"
-    auto_disparo = bool(cfg.auto_disparo) if cfg and cfg.auto_disparo is not None else True
-
-    rows = db.execute(text("SELECT * FROM historico_disparos_telegram ORDER BY id DESC LIMIT 15")).fetchall()
-    historico = [
-        {
-            "id": r.id,
-            "tipo_alerta": r.tipo_alerta,
-            "bairro": r.bairro,
-            "mensagem": r.mensagem,
-            "status_envio": r.status_envio,
-            "data_disparo": str(r.data_disparo)
-        }
-        for r in rows
-    ]
-
-    resp = {
-        "bot_configurado": bool(bot_token),
-        "bot_username": "@sigweb_mindu_bot",
-        "chat_id": chat_id,
-        "link_canal": link_canal,
-        "auto_disparo": auto_disparo,
-        "assinantes_ativos": assinantes,
-        "historico": historico,
-        "template_padrao": TEMPLATE_PADRAO_TELEGRAM
+def obter_status_telegram_publico(db: Session = Depends(get_db)):
+    """Dados do canal exibidos à sociedade, sem inscritos, IDs de chat ou detalhes de envio."""
+    st = _ler_status_telegram(db)
+    return {
+        "bot_configurado": st["bot_configurado"],
+        "bot_username": st["bot_username"],
+        "link_canal": st["link_canal"],
+        "historico": [
+            {k: h[k] for k in ("id", "tipo_alerta", "bairro", "mensagem", "data_disparo")}
+            for h in st["historico"]
+        ]
     }
-    tpl_row = db.execute(text("SELECT template_alerta FROM config_telegram WHERE id = 1")).fetchone()
-    resp["template_alerta"] = (tpl_row.template_alerta or "").strip() if tpl_row and tpl_row.template_alerta else TEMPLATE_PADRAO_TELEGRAM
-    if incluir_token_adm:
-        if senha_adm and str(senha_adm).strip() == str(ADMIN_KEY).strip():
-            resp["bot_token"] = bot_token
-        else:
-            resp["bot_token_mascarado"] = "Protegido por Autenticação"
-    else:
-        resp["bot_token_mascarado"] = (bot_token[:9] + "..." + bot_token[-5:]) if len(bot_token) > 15 else ("Configurado" if bot_token else "Não configurado")
-    return resp
 
-@app.post("/api/adm/telegram/config")
+@app.get("/api/adm/telegram/status", dependencies=[Depends(exigir_adm)])
+def obter_status_telegram_adm(db: Session = Depends(get_db)):
+    assinantes = sincronizar_assinantes_telegram(db, TELEGRAM_BOT_TOKEN) if TELEGRAM_BOT_TOKEN else []
+    # Lê depois da sincronização, que pode ter preenchido o chat_id
+    return {**_ler_status_telegram(db), "assinantes_ativos": assinantes}
+
+@app.post("/api/adm/telegram/config", dependencies=[Depends(exigir_adm)])
 def salvar_config_telegram(payload: ConfigTelegramPayload, db: Session = Depends(get_db)):
-    verificar_senha_adm(payload.senha_adm)
     db.execute(
         text("""
             UPDATE config_telegram
-            SET bot_token = :tk, chat_id = :cid, link_canal = :lnk, auto_disparo = :auto,
+            SET chat_id = :cid, link_canal = :lnk, auto_disparo = :auto,
                 template_alerta = :tpl
             WHERE id = 1
         """),
         {
             "tpl": payload.template_alerta.strip() or TEMPLATE_PADRAO_TELEGRAM,
-            "tk": payload.bot_token.strip(),
             "cid": payload.chat_id.strip(),
             "lnk": payload.link_canal.strip() or "https://t.me/alerta_mindu_sigweb",
             "auto": 1 if payload.auto_disparo else 0
@@ -2077,16 +2084,15 @@ def salvar_config_telegram(payload: ConfigTelegramPayload, db: Session = Depends
     db.commit()
     return {"mensagem": "Configuração do Bot e Canal Telegram salva com sucesso!"}
 
-@app.get("/api/adm/telegram/descobrir-chats")
-def descobrir_chats_telegram(bot_token: str = Query(...), senha_adm: str = Query("")):
+@app.get("/api/adm/telegram/descobrir-chats", dependencies=[Depends(exigir_adm)])
+def descobrir_chats_telegram():
     """
     Consulta getUpdates na API Oficial do Telegram para descobrir automaticamente
     o chat_id e o link de qualquer Canal ou Grupo onde o Bot foi adicionado!
     """
-    verificar_senha_adm(senha_adm)
-    tk = bot_token.strip()
+    tk = TELEGRAM_BOT_TOKEN
     if not tk:
-        raise HTTPException(status_code=400, detail="Informe o Bot Token gerado no @BotFather.")
+        raise HTTPException(status_code=400, detail="Defina TELEGRAM_BOT_TOKEN no arquivo backend/.env e reinicie a API.")
     try:
         url = f"https://api.telegram.org/bot{tk}/getUpdates"
         req = urllib.request.Request(url, headers={"User-Agent": "PMI-MINDU/1.0"})
@@ -2115,25 +2121,26 @@ def descobrir_chats_telegram(bot_token: str = Query(...), senha_adm: str = Query
                 "dica": "Se a lista estiver vazia, envie qualquer mensagem de teste ('Oi') dentro do seu Canal ou Grupo do Telegram onde o Bot é Administrador e clique novamente!"
             }
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Não foi possível consultar o Bot no Telegram: {str(e)}")
+        raise HTTPException(status_code=400, detail=f"Não foi possível consultar o Bot no Telegram: {str(e).replace(tk, '***')}")
 
-@app.post("/api/adm/telegram/disparar-boletim")
+@app.post("/api/adm/telegram/disparar-boletim", dependencies=[Depends(exigir_adm)])
 def disparar_boletim_telegram_adm(payload: DisparoManualTelegramPayload, db: Session = Depends(get_db)):
-    verificar_senha_adm(payload.senha_adm)
-
     ana = buscar_telemetria_ana_manaus()
     meteo = buscar_meteorologia_tempo_real_manaus()
     cota_rn = ana["cota_rio_negro_m"]
     chuva_24h = meteo["previsao_24h_mm"]
     temp_c = meteo["temperatura_c"]
     umid = meteo["umidade_pct"]
+    prob = meteo["probabilidade_chuva_24h_pct"]
+    txt_cota = f"{cota_rn:.2f}m" if cota_rn is not None else "indisponível"
+    txt_chuva = f"{chuva_24h}mm" if chuva_24h is not None else "indisponível"
 
     if payload.tipo_boletim.upper() == "PERSONALIZADO" and payload.mensagem_customizada.strip():
         msg_html = (
             f"📢 <b>COMUNICADO OFICIAL DEFESA CIVIL — SIGWEB BACIA DO MINDU</b>\n\n"
             f"📍 <b>Área de Abrangência:</b> {payload.bairro_alvo}\n"
             f"📝 <b>Mensagem:</b> {payload.mensagem_customizada.strip()}\n\n"
-            f"📊 <b>Telemetria Atual:</b> Rio Negro {cota_rn:.2f}m | Previsão Chuva 24h: {chuva_24h}mm\n"
+            f"📊 <b>Telemetria Atual:</b> Rio Negro {txt_cota} | Previsão Chuva 24h: {txt_chuva}\n"
             f"☎️ <b>Emergência:</b> 199 (Defesa Civil) | 193 (Corpo de Bombeiros)"
         )
         res = disparar_telegram_broadcast(
@@ -2146,13 +2153,23 @@ def disparar_boletim_telegram_adm(payload: DisparoManualTelegramPayload, db: Ses
             forcar=True
         )
     else:
+        if cota_rn is None or chuva_24h is None:
+            raise HTTPException(
+                status_code=503,
+                detail="Boletim NÃO enviado: ANA ou Open-Meteo indisponível. Tente mais tarde ou envie um comunicado personalizado."
+            )
+        txt_prob = f" ({prob:.0f}% prob.)" if prob is not None else ""
+        linha_tempo = (
+            f"🌡️ <b>Condição Meteorológica:</b> {temp_c}°C | Umidade {umid:.0f}%\n"
+            if temp_c is not None and umid is not None else ""
+        )
         nivel_str = "🚨 EMERGÊNCIA" if (cota_rn >= 29.0 or chuva_24h >= 35) else ("⚠️ ALERTA PREVENTIVO" if (cota_rn >= 27.5 or chuva_24h >= 15) else "🟢 MONITORAMENTO NORMAL")
         msg_html = (
             f"📡 <b>BOLETIM HIDROLÓGICO EM TEMPO REAL — BACIA DO MINDU</b>\n\n"
             f"🚦 <b>Estágio Operacional:</b> {nivel_str}\n"
             f"🌊 <b>Cota Rio Negro (ANA 14990000):</b> {cota_rn:.2f} m\n"
-            f"🌧️ <b>Previsão de Chuva (Próx. 24h):</b> {chuva_24h} mm ({meteo['probabilidade_chuva_24h_pct']}% prob.)\n"
-            f"🌡️ <b>Condição Meteorológica:</b> {temp_c}°C | Umidade {umid}%\n"
+            f"🌧️ <b>Previsão de Chuva (Próx. 24h):</b> {chuva_24h} mm {txt_prob}\n"
+            f"{linha_tempo}"
             f"📍 <b>Bairros Prioritários (SGB/CPRM):</b> Jorge Teixeira, Parque 10, União, Coroado, São José Operário e Cachoeirinha.\n\n"
             f"🗺️ <i>Acompanhe o mapa interativo e envie relatos georreferenciados pelo portal SIGWEB Mindu.</i>"
         )
@@ -2168,7 +2185,7 @@ def disparar_boletim_telegram_adm(payload: DisparoManualTelegramPayload, db: Ses
 
     return {"mensagem": f"Boletim processado com sucesso ({res['status']})!", "resultado": res}
 
-@app.get("/api/adm/exportar-relatos")
+@app.get("/api/adm/exportar-relatos", dependencies=[Depends(exigir_adm)])
 def exportar_relatos_adm(
     formato: str = Query("csv", description="csv ou geojson"),
     apenas_aprovados: bool = Query(False),
@@ -2223,13 +2240,11 @@ def exportar_relatos_adm(
         linhas = [{"OBSERVACAO": "Nenhum relato encontrado no banco para o filtro selecionado."}]
     return gerar_streaming_csv(linhas, f"relatos_ciencia_cidada_mindu_{agora_str}.csv")
 
-@app.delete("/api/webhook/relatos")
+@app.delete("/api/webhook/relatos", dependencies=[Depends(exigir_adm)])
 def limpar_todos_relatos(
-    senha_adm: str = Query(""),
     apenas_pendentes: bool = Query(False),
     db: Session = Depends(get_db)
 ):
-    verificar_senha_adm(senha_adm)
     try:
         if apenas_pendentes:
             db.execute(text("DELETE FROM relatos_comunidade WHERE status_validacao = 'PENDENTE'"))

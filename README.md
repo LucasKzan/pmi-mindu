@@ -26,7 +26,7 @@ O **SIGWEB / PMI - MINDU** é um ecossistema computacional e científico desenvo
 | Ambiente | Rota / URL | Público-Alvo & Funcionalidades |
 | :--- | :--- | :--- |
 | **Visão Pública da Sociedade** | `http://localhost:3000/` | Interface *Map-First* com 100% ícones vetoriais SVG, barra unificada de telemetria, 4 KPIs clicáveis, dock lateral esquerdo com gavetas sob demanda (Simulador, Prognóstico 72h, Gráficos NDVI/Saneamento, Laudos SGB, Data Hub, Reportar Alagamento e QR Code do Canal Telegram `@alertasigweb`) e emissão de Boletim Oficial em PDF. |
-| **Sala de Curadoria & Comando ADM** | `http://localhost:3000/adm` | Ambiente restrito (Senha: `123`) com Mapa de Auditoria (Pinos Amarelos = Pendentes; Pinos Vermelhos = Aprovados), Fila de Moderação com *Score de Veracidade IA/SIG*, Publicação Direta da Defesa Civil, Painel de Broadcast Telegram (`@sigweb_mindu_bot` $\rightarrow$ `@alertasigweb`) e Gerenciador/Exportador do Banco SQLite. |
+| **Sala de Curadoria & Comando ADM** | `http://localhost:3000/adm` | Ambiente restrito (senha definida em `SIGWEB_ADMIN_KEY`, no `backend/.env`) com Mapa de Auditoria (Pinos Amarelos = Pendentes; Pinos Vermelhos = Aprovados), Fila de Moderação com *Score de Veracidade IA/SIG*, Publicação Direta da Defesa Civil, Painel de Broadcast Telegram (`@sigweb_mindu_bot` $\rightarrow$ `@alertasigweb`) e Gerenciador/Exportador do Banco SQLite. |
 
 ---
 
@@ -51,6 +51,8 @@ O **SIGWEB / PMI - MINDU** é um ecossistema computacional e científico desenvo
 ## 🚀 Como Iniciar Rápido
 
 **Atalho:** duplo clique em `iniciar.bat` (sobe tudo e abre o navegador); `parar.bat` encerra os serviços.
+
+Antes do primeiro uso do `/adm`, defina `SIGWEB_ADMIN_KEY` no `backend/.env` (mínimo 8 caracteres). Não há senha padrão.
 
 Ou manualmente:
 

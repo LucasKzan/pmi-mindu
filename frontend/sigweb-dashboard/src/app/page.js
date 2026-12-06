@@ -218,20 +218,36 @@ export default function Dashboard() {
     }
   };
 
+  // Dado ausente aparece como ausente, nunca como um valor padrão
+  const comUnidade = (v, unidade) => (v === null || v === undefined ? 'indisponível' : `${v}${unidade}`);
+  const numeroBR = (v) => (v === null || v === undefined ? '—' : v.toLocaleString('pt-BR'));
+
+  // Só destaca áreas no mapa quando há avaliação válida
+  const focarAlertas = () => {
+    if (!situacao || situacao.cor_alerta === 'slate') return;
+    sendToMap({
+      type: 'FOCUS_ALERT_AREAS',
+      codigosCriticos: situacao.codigos_setores_criticos || [],
+      nivelAlerta: situacao.nivel_alerta,
+      cota: situacao.cota_efetiva_impacto_m,
+    });
+  };
+
   const emitirBoletimPDF = () => {
     const dataHora = new Date().toLocaleString('pt-BR');
-    const cotaAtual = situacao?.cota_rio_negro_m || 27.65;
-    const cotaEfetiva = situacao?.cota_efetiva_impacto_m || 27.65;
-    const domAfetados = situacao?.domicilios_afetados_cota || 4210;
+    const cotaAtual = comUnidade(situacao?.cota_rio_negro_m, 'm');
+    const cotaEfetiva = comUnidade(situacao?.cota_efetiva_impacto_m, 'm');
+    const domAfetados = numeroBR(situacao?.domicilios_afetados_cota);
     const alertaStr = situacao?.nivel_alerta === 'ATENÇÃO / MONITORAMENTO (VERDE)'
       ? 'MONITORAMENTO (VERDE)'
-      : (situacao?.nivel_alerta || 'MONITORAMENTO (VERDE)');
-    const corAlerta = situacao?.cor_alerta || 'green';
+      : (situacao?.nivel_alerta || 'SEM DADOS');
+    const corAlerta = situacao?.cor_alerta || 'slate';
     
     // Determinar estilo dinâmico do badge conforme a severidade real do alerta
-    let badgeBg = '#dcfce7';
-    let badgeColor = '#166534';
-    let badgeBorder = '#86efac';
+    const semAvaliacao = corAlerta === 'slate';
+    let badgeBg = semAvaliacao ? '#e2e8f0' : '#dcfce7';
+    let badgeColor = semAvaliacao ? '#334155' : '#166534';
+    let badgeBorder = semAvaliacao ? '#94a3b8' : '#86efac';
 
     if (corAlerta === 'red' || alertaStr.includes('VERMELHO') || alertaStr.includes('MÁXIMO') || alertaStr.includes('TRANSBORDAMENTO')) {
       badgeBg = '#fee2e2';
@@ -242,7 +258,7 @@ export default function Dashboard() {
       badgeColor = '#92400e';
       badgeBorder = '#fcd34d';
     }
-    const diagStr = situacao?.diagnostico_texto || '';
+    const diagStr = situacao?.diagnostico_texto || 'Telemetria indisponível no momento da emissão deste boletim.';
     const setoresTop = setoresFiltrados.slice(0, 15);
 
     const win = window.open('', '_blank', 'width=960,height=800');
@@ -303,11 +319,11 @@ export default function Dashboard() {
         <div class="kpi-grid">
           <div class="kpi">
             <span>Cota Rio Negro / Efetiva</span>
-            <strong>${cotaAtual}m / ${cotaEfetiva}m</strong>
+            <strong>${cotaAtual} / ${cotaEfetiva}</strong>
           </div>
           <div class="kpi">
             <span>Domicílios na Cota Atual</span>
-            <strong>${domAfetados.toLocaleString('pt-BR')} / 17.964</strong>
+            <strong>${domAfetados} / 17.964</strong>
           </div>
           <div class="kpi">
             <span>Setores SGB Filtrados</span>
@@ -374,7 +390,7 @@ export default function Dashboard() {
       dias_historico: hubDiasHist,
     });
     fetch(getApiUrl(`/api/hub/preview?${params.toString()}`))
-      .then((r) => r.json())
+      .then((r) => r.json()) // em caso de erro, o corpo traz o motivo em "detail"
       .then((d) => {
         setHubPreview(d);
         setLoadingHub(false);
@@ -419,7 +435,7 @@ export default function Dashboard() {
         setLoadingTelemetria(false);
         setLastUpdated(new Date());
         setTimeAgoText('Agora');
-        if (cotaCustom !== null || chuvaCustom !== null) {
+        if ((cotaCustom !== null || chuvaCustom !== null) && data.analise_situacional.cota_efetiva_impacto_m != null) {
           sendToMap({
             type: 'SIMULATE_COTA',
             cotaEfetiva: data.analise_situacional.cota_efetiva_impacto_m,
@@ -753,15 +769,10 @@ export default function Dashboard() {
             <button
               onClick={() => {
                 setActiveTab('PROGNOSIS');
-                sendToMap({
-                  type: 'FOCUS_ALERT_AREAS',
-                  codigosCriticos: situacao.codigos_setores_criticos || [],
-                  nivelAlerta: situacao.nivel_alerta,
-                  cota: situacao.cota_efetiva_impacto_m,
-                });
+                focarAlertas();
               }}
               className="flex items-center gap-2 px-3.5 h-full cursor-pointer hover:bg-[#133527] transition-colors group text-left"
-              title={`Clique para ver o laudo detalhado e destacar no mapa os ${situacao.setores_sgb_criticos_count || 12} setores sob ${situacao.nivel_alerta}.`}
+              title={`Clique para ver o laudo detalhado e destacar no mapa os ${situacao.setores_sgb_criticos_count ?? '—'} setores sob ${situacao.nivel_alerta}.`}
             >
               <span
                 className={`w-2.5 h-2.5 rounded-full ${
@@ -769,6 +780,8 @@ export default function Dashboard() {
                     ? 'bg-red-500 animate-ping'
                     : situacao.cor_alerta === 'amber'
                     ? 'bg-amber-400'
+                    : situacao.cor_alerta === 'slate'
+                    ? 'bg-slate-400'
                     : 'bg-[#93c02b]'
                 }`}
               />
@@ -778,6 +791,8 @@ export default function Dashboard() {
                     ? 'text-red-400'
                     : situacao.cor_alerta === 'amber'
                     ? 'text-amber-300'
+                    : situacao.cor_alerta === 'slate'
+                    ? 'text-slate-300'
                     : 'text-[#93c02b]'
                 }`}
               >
@@ -797,9 +812,9 @@ export default function Dashboard() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
             </svg>
             <span>
-              {meteo
-                ? `${meteo.temperatura_c}°C • ${meteo.umidade_pct}% • ${meteo.chuva_momento_mm_h} mm/h`
-                : 'Manaus Online'}
+              {meteo?.online
+                ? `${comUnidade(meteo.temperatura_c, '°C')} • ${comUnidade(meteo.umidade_pct, '%')} • ${comUnidade(meteo.chuva_momento_mm_h, ' mm/h')}`
+                : 'Meteorologia indisponível'}
             </span>
           </div>
 
@@ -811,13 +826,13 @@ export default function Dashboard() {
             <svg className="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
             </svg>
-            <span>Rio Negro: {situacao ? `${situacao.cota_rio_negro_m}m` : '27.65m'}</span>
+            <span>Rio Negro: {comUnidade(situacao?.cota_rio_negro_m, 'm')}</span>
           </div>
 
           {/* Qualidade do Ar / Monitoramento de Queimadas e Fumaça */}
           <div
             className="flex items-center gap-1.5 px-3.5 h-full cursor-help hover:bg-[#133527] transition-colors text-xs font-semibold"
-            title={`Qualidade do Ar e Fumaça (Copernicus / Open-Meteo & NASA FIRMS): PM2.5: ${arQueimadas?.pm2_5 || 15} µg/m³ | PM10: ${arQueimadas?.pm10 || 20} µg/m³ | CO: ${arQueimadas?.monoxido_carbono_co || 400} ppb. Padrão de alerta estilo Google/Android para queimadas no Amazonas.`}
+            title={`Qualidade do Ar e Fumaça (Copernicus / Open-Meteo & NASA FIRMS): PM2.5: ${arQueimadas?.pm2_5 ?? '—'} µg/m³ | PM10: ${arQueimadas?.pm10 ?? '—'} µg/m³ | CO: ${arQueimadas?.monoxido_carbono_co ?? '—'} µg/m³. Padrão de alerta estilo Google/Android para queimadas no Amazonas.`}
           >
             <span
               className={`w-2 h-2 rounded-full ${
@@ -825,7 +840,9 @@ export default function Dashboard() {
                   ? 'bg-red-500 animate-ping'
                   : arQueimadas?.cor === 'amber'
                   ? 'bg-amber-400'
-                  : 'bg-[#93c02b]'
+                  : arQueimadas?.cor === 'green'
+                  ? 'bg-[#93c02b]'
+                  : 'bg-slate-400'
               }`}
             />
             <span
@@ -837,7 +854,7 @@ export default function Dashboard() {
                   : 'text-emerald-100'
               }
             >
-              💨 Ar: {arQueimadas ? (arQueimadas.cor === 'red' ? 'Crítico (Fumaça)' : arQueimadas.cor === 'amber' ? 'Moderado' : 'Bom') : 'Bom'} ({arQueimadas?.pm2_5 || 16} µg)
+              💨 Ar: {arQueimadas?.online ? `${arQueimadas.cor === 'red' ? 'Crítico (Fumaça)' : arQueimadas.cor === 'amber' ? 'Moderado' : 'Bom'} (${arQueimadas.pm2_5} µg)` : 'indisponível'}
             </span>
           </div>
 
@@ -983,10 +1000,10 @@ export default function Dashboard() {
           >
             <div>
               <span className="text-emerald-200/75 text-[11px] font-bold uppercase tracking-wider block">
-                2. Modelo HAND ({situacao?.modelo_hand?.corte_hand_ativo_m ? `≤ ${situacao.modelo_hand.corte_hand_ativo_m}m` : '≤ 2,0m'})
+                2. Modelo HAND ({situacao?.modelo_hand?.corte_hand_ativo_m ? `≤ ${situacao.modelo_hand.corte_hand_ativo_m}m` : '—'})
               </span>
               <div className="text-lg font-extrabold text-amber-400 leading-tight mt-0.5">
-                {situacao ? situacao.domicilios_afetados_cota.toLocaleString('pt-BR') : '1.980'}{' '}
+                {numeroBR(situacao?.domicilios_afetados_cota)}{' '}
                 <span className="text-xs font-semibold text-emerald-200/60 hidden sm:inline">
                   est. • Terreno 5–115m
                 </span>
@@ -1006,12 +1023,7 @@ export default function Dashboard() {
               setShowSetoresAtivados(novoEstado);
               if (novoEstado) {
                 setFocusCard('CURSOS');
-                sendToMap({
-                  type: 'FOCUS_ALERT_AREAS',
-                  codigosCriticos: situacao?.codigos_setores_criticos || [],
-                  nivelAlerta: situacao?.nivel_alerta,
-                  cota: situacao?.cota_efetiva_impacto_m,
-                });
+                focarAlertas();
               } else {
                 setFocusCard('TODOS');
                 sendToMap({ type: 'FOCUS_MODE', mode: 'TODOS' });
@@ -1036,9 +1048,9 @@ export default function Dashboard() {
                 </span>
               </div>
               <div className="text-lg font-extrabold text-[#93c02b] leading-tight mt-0.5">
-                {situacao ? situacao.setores_sgb_criticos_count : 12}{' '}
+                {situacao?.setores_sgb_criticos_count ?? '—'}{' '}
                 <span className="text-xs font-semibold text-emerald-200/60">
-                  ({situacao ? situacao.pessoas_expostas_momento.toLocaleString('pt-BR') : '3.420'} hab.)
+                  ({numeroBR(situacao?.pessoas_expostas_momento)} hab.)
                 </span>
               </div>
             </div>
@@ -1063,7 +1075,7 @@ export default function Dashboard() {
                   <span className="w-3 h-3 rounded-full bg-[#93c02b] animate-pulse shrink-0" />
                   <div>
                     <h4 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2 flex-wrap">
-                      📍 Pontos Afetados no Momento — Cota Efetiva: {situacao?.cota_efetiva_impacto_m || 27.65}m
+                      📍 Pontos Afetados no Momento — Cota Efetiva: {comUnidade(situacao?.cota_efetiva_impacto_m, 'm')}
                       <span className="bg-[#589632]/30 text-[#93c02b] border border-[#589632]/60 text-xs px-2.5 py-0.5 rounded-full font-bold">
                         {situacao?.todos_setores_criticos?.length || situacao?.top_setores_criticos?.length || 0} Setores Identificados
                       </span>
@@ -1076,12 +1088,7 @@ export default function Dashboard() {
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     onClick={() => {
-                      sendToMap({
-                        type: 'FOCUS_ALERT_AREAS',
-                        codigosCriticos: situacao?.codigos_setores_criticos || [],
-                        nivelAlerta: situacao?.nivel_alerta,
-                        cota: situacao?.cota_efetiva_impacto_m,
-                      });
+                      focarAlertas();
                     }}
                     className="px-3.5 py-1.5 bg-[#589632] hover:bg-[#93c02b] text-white hover:text-slate-950 rounded-lg font-black text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-md border border-[#93c02b]/60"
                     title="Enquadrar todas as áreas críticas no mapa simultaneamente"
@@ -1670,7 +1677,7 @@ export default function Dashboard() {
                       <span className="font-black text-[#93c02b]">
                         {cotaSimulada !== null
                           ? `${cotaSimulada}m (Simulado)`
-                          : `${situacao?.cota_rio_negro_m || 27.65}m (Real)`}
+                          : situacao?.cota_rio_negro_m != null ? `${situacao.cota_rio_negro_m}m (Real)` : 'indisponível'}
                       </span>
                     </div>
                     <input
@@ -1703,7 +1710,7 @@ export default function Dashboard() {
                       <span className="font-black text-amber-400">
                         {chuvaSimulada !== null
                           ? `${chuvaSimulada} mm/h`
-                          : `${meteo?.chuva_momento_mm_h || 0} mm/h (Real)`}
+                          : meteo?.chuva_momento_mm_h != null ? `${meteo.chuva_momento_mm_h} mm/h (Real)` : 'indisponível'}
                       </span>
                     </div>
                     <input
@@ -1823,29 +1830,26 @@ export default function Dashboard() {
             {activeTab === 'PROGNOSIS' && (
               <div className="p-4 overflow-y-auto space-y-4 flex-1 text-sm">
                 {/* Banner de Ação do Alerta no Mapa */}
-                <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between gap-3 shadow-xs">
-                  <div>
-                    <span className="font-black text-amber-950 uppercase text-xs block">
-                      🚨 Visualização Ativa no Mapa
-                    </span>
-                    <span className="text-xs text-amber-900 font-medium">
-                      O mapa está destacando os setores críticos ativados pela cota e chuva atuais.
-                    </span>
+                {situacao && situacao.cor_alerta !== 'slate' && (
+                  <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between gap-3 shadow-xs">
+                    <div>
+                      <span className="font-black text-amber-950 uppercase text-xs block">
+                        🚨 Visualização Ativa no Mapa
+                      </span>
+                      <span className="text-xs text-amber-900 font-medium">
+                        O mapa está destacando os setores críticos ativados pela cota e chuva atuais.
+                      </span>
+                    </div>
+                    <button
+                      onClick={() => {
+                        focarAlertas();
+                      }}
+                      className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-bold text-xs whitespace-nowrap transition-colors cursor-pointer shadow-xs shrink-0"
+                    >
+                      🎯 Re-enquadrar Áreas
+                    </button>
                   </div>
-                  <button
-                    onClick={() => {
-                      sendToMap({
-                        type: 'FOCUS_ALERT_AREAS',
-                        codigosCriticos: situacao?.codigos_setores_criticos || [],
-                        nivelAlerta: situacao?.nivel_alerta,
-                        cota: situacao?.cota_efetiva_impacto_m,
-                      });
-                    }}
-                    className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-bold text-xs whitespace-nowrap transition-colors cursor-pointer shadow-xs shrink-0"
-                  >
-                    🎯 Re-enquadrar Áreas
-                  </button>
-                </div>
+                )}
 
                 <div className="p-4 rounded-xl bg-[#081c15] text-white border border-[#1b4332] shadow-md">
                   <div className="flex justify-between items-center mb-2">
@@ -1867,7 +1871,7 @@ export default function Dashboard() {
                         Rio Negro (Est. 14990000)
                       </span>
                       <span className="text-base font-black text-cyan-300">
-                        {situacao?.cota_rio_negro_m || 27.65} m
+                        {comUnidade(situacao?.cota_rio_negro_m, ' m')}
                       </span>
                       <span className="block text-[10px] text-emerald-300/70">Porto de Manaus (ANA)</span>
                     </div>
@@ -1876,72 +1880,19 @@ export default function Dashboard() {
                         Igarapé do Mindu (Local)
                       </span>
                       <span className="text-base font-black text-amber-400">
-                        +{situacao?.sobreelevacao_chuva_m || 0.0} m
+                        {situacao?.sobreelevacao_chuva_m != null ? `+${situacao.sobreelevacao_chuva_m} m` : 'indisponível'}
                       </span>
                       <span className="block text-[10px] text-amber-200/70">Sem régua ANA ativa (estim.)</span>
                     </div>
                     <div>
                       <span className="block text-[10px] font-bold text-emerald-200/80 uppercase">Área Inundada Cota</span>
                       <span className="text-base font-black text-rose-400">
-                        {situacao?.area_inundada_estimada_km2 || 6.4} km²
+                        {comUnidade(situacao?.area_inundada_estimada_km2, ' km²')}
                       </span>
                       <span className="block text-[10px] text-emerald-300/70">Contexto hipsométrico</span>
                     </div>
                   </div>
 
-                  {/* MINI-GRÁFICOS INTERATIVOS (SPARKLINES) DE TELEMETRIA */}
-                  <div className="mt-3.5 pt-3.5 border-t border-[#1b4332] grid grid-cols-2 gap-2.5 text-left">
-                    {/* Sparkline 1: Evolução da Cota 7 Dias */}
-                    <div className="bg-[#0b241c] p-2.5 rounded-lg border border-[#1b4332]">
-                      <div className="flex items-center justify-between text-xs mb-1 font-semibold">
-                        <span className="text-emerald-200/80">Cota 7 Dias (ANA)</span>
-                        <span className="text-emerald-400 font-bold">▲ +0.12m</span>
-                      </div>
-                      <div className="h-10 w-full flex items-end">
-                        <svg className="w-full h-8 overflow-visible" viewBox="0 0 100 30" preserveAspectRatio="none">
-                          <polyline
-                            fill="none"
-                            stroke="#38bdf8"
-                            strokeWidth="2.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            points="0,26 16,24 33,21 50,22 66,17 83,12 100,8"
-                          />
-                          <circle cx="100" cy="8" r="3" fill="#38bdf8" className="animate-pulse" />
-                        </svg>
-                      </div>
-                      <div className="flex justify-between text-[11px] text-emerald-200/70 font-medium mt-1">
-                        <span>27.53m</span>
-                        <span>Hoje: {situacao?.cota_rio_negro_m || 27.65}m</span>
-                      </div>
-                    </div>
-
-                    {/* Sparkline 2: Barras de Chuva Horária */}
-                    <div className="bg-[#0b241c] p-2.5 rounded-lg border border-[#1b4332]">
-                      <div className="flex items-center justify-between text-xs mb-1 font-semibold">
-                        <span className="text-emerald-200/80">Chuva Próx. Horas</span>
-                        <span className="text-sky-400 font-bold">{meteo?.chuva_momento_mm_h || 0} mm/h</span>
-                      </div>
-                      <div className="h-10 w-full flex items-end justify-between gap-1 pt-1">
-                        {[
-                          { h: 'Agora', v: meteo?.chuva_momento_mm_h || 0.2, max: 10 },
-                          { h: '+2h', v: 0.8, max: 10 },
-                          { h: '+4h', v: 2.4, max: 10 },
-                          { h: '+6h', v: 1.1, max: 10 },
-                          { h: '+8h', v: 0.0, max: 10 },
-                          { h: '+12h', v: 0.5, max: 10 },
-                        ].map((bar, bi) => (
-                          <div key={bi} className="flex-1 flex flex-col items-center h-full justify-end group cursor-pointer" title={`${bar.h}: ${bar.v} mm`}>
-                            <div
-                              className="w-full bg-sky-500 rounded-t group-hover:bg-sky-400 transition-all"
-                              style={{ height: `${Math.max(15, Math.min(100, (bar.v / 3) * 100))}%` }}
-                            />
-                            <span className="text-[10px] text-emerald-200/70 font-semibold mt-0.5">{bar.h}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
                 </div>
 
                 {meteo?.previsao_3_dias?.length > 0 && (
@@ -1956,7 +1907,7 @@ export default function Dashboard() {
                             {i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : d.data}
                           </div>
                           <div className="text-base font-black text-blue-700 mt-0.5">
-                            {d.chuva_prevista_mm} mm
+                            {comUnidade(d.chuva_prevista_mm, ' mm')}
                           </div>
                         </div>
                       ))}
@@ -1970,7 +1921,7 @@ export default function Dashboard() {
                       3. Prognóstico de Impacto e Protocolo de Resposta
                     </h4>
                     <span className="text-xs font-bold text-red-600">
-                      Tendência 24h: {situacao?.prognostico_24h?.tendencia || 'ESTÁVEL'}
+                      Tendência 24h: {situacao?.prognostico_24h?.tendencia || 'INDISPONÍVEL'}
                     </span>
                   </div>
 
@@ -2565,7 +2516,7 @@ export default function Dashboard() {
                     </div>
                   ) : (
                     <div className="p-4 text-center text-slate-400">
-                      {loadingHub ? 'Buscando e processando dados...' : 'Selecione um conjunto de dados acima.'}
+                      {loadingHub ? 'Buscando e processando dados...' : hubPreview?.detail ? `⚠️ ${hubPreview.detail}` : 'Selecione um conjunto de dados acima.'}
                     </div>
                   )}
                 </div>

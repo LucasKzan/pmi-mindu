@@ -16,7 +16,7 @@ Para garantir usabilidade limpa ao cidadão e rigor de auditoria à Defesa Civil
    * **Interface Map-First (100% Mapa Livre):** Barra superior executiva unificada (`Instrument Cluster` de telemetria + botões padronizados com ícones vetoriais SVG), 4 KPIs clicáveis e mapa interativo ocupando toda a área útil.
    * **Dock Lateral Vetorial SVG & Gavetas Sob Demanda:** Menu vertical esquerdo com botões quadrados fixos (`44x44px`), *tooltips* flutuantes e abertura de gaveta lateral direita sob demanda (quando a gaveta abre, os controles do mapa e a legenda se deslocam automaticamente via `DRAWER_STATE` para nunca haver sobreposição).
    * **Apenas Focos Validados:** Exibe exclusivamente os relatos comunitários e focos oficiais com status `APROVADO` (pinos vermelhos).
-2. **Sala de Curadoria & Comando ADM (`http://localhost:3000/adm` — Senha: `123`):**
+2. **Sala de Curadoria & Comando ADM (`http://localhost:3000/adm` — senha definida em `SIGWEB_ADMIN_KEY`):**
    * **Ambiente Restrito de Gestão:** Autenticação em tela cheia para administradores, pesquisadores e Defesa Civil.
    * **Mapa de Auditoria (`/mapa_oficial.html?modo=adm`):** Exibe simultaneamente os relatos aguardando triagem (`PENDENTE` — pinos amarelos) e os relatos homologados (`APROVADO` — pinos vermelhos), confrontando-os com as manchas do SGB/CPRM e a hipsometria.
    * **4 Módulos Operacionais ADM:**
@@ -74,14 +74,16 @@ Para eliminar a burocracia de cadastro de números de telefone e garantir confor
 | `GET` | `/api/adm/relatos` | Lista completa de relatos (`PENDENTE`, `APROVADO`, `REJEITADO`, `ENCERRADO`), com `foto`, para auditoria no `/adm`. | Uso na Sala de Curadoria |
 | `GET` | `/api/adm/historico` | Série histórica: relatos por dia, top 10 bairros, totais por status e disparos Telegram no período. | `dias` (1–365) |
 | `GET` | `/uploads/{arquivo}` | Serve as fotos de relatos recebidas pelo Telegram. | — |
-| `PATCH` | `/api/adm/relatos/{id}` | Aprova, rejeita, **encerra** ou exclui um relato. Ao aprovar, dispara alerta + pino GPS; ao encerrar, avisa o canal e remove o pino do mapa. | `acao` (`APROVADO`/`REJEITADO`/`ENCERRADO`/`EXCLUIR`), `senha_adm="123"` |
-| `POST` | `/api/adm/aprovar-lote-alta` | Aprova em lote todos os relatos pendentes classificados com Alta Confiabilidade e transmite resumo no Telegram. | `senha_adm="123"` |
+| `PATCH` | `/api/adm/relatos/{id}` | Aprova, rejeita, **encerra** ou exclui um relato. Ao aprovar, dispara alerta + pino GPS; ao encerrar, avisa o canal e remove o pino do mapa. | `acao` (`APROVADO`/`REJEITADO`/`ENCERRADO`/`EXCLUIR`), sessão ADM |
+| `POST` | `/api/adm/aprovar-lote-alta` | Aprova em lote todos os relatos pendentes classificados com Alta Confiabilidade e transmite resumo no Telegram. | sessão ADM |
 | `GET` | `/api/adm/exportar-relatos` | Exporta a base auditada de relatos comunitários em `.CSV` ou `.GeoJSON`. | `formato`, `apenas_aprovados` |
-| `DELETE` | `/api/webhook/relatos` | Limpa apenas relatos pendentes ou zera todos os focos comunitários do banco SQLite. | `senha_adm="123"`, `apenas_pendentes` |
-| `GET` | `/api/telegram/status` | Sincroniza inscritos via `getUpdates` e retorna status do Bot, link do canal (`https://t.me/alertasigweb`) e histórico dos últimos 15 disparos. | `incluir_token_adm`, `senha_adm` |
-| `POST` | `/api/adm/telegram/config` | Atualiza `bot_token`, `chat_id`, `link_canal`, `auto_disparo` e `template_alerta` no banco SQLite. | `ConfigTelegramPayload` (`senha_adm="123"`) |
-| `GET` | `/api/adm/telegram/descobrir-chats` | Consulta `getUpdates` na API do Telegram para detectar automaticamente canais e grupos vinculados ao Bot. | `bot_token`, `senha_adm="123"` |
-| `POST` | `/api/adm/telegram/disparar-boletim` | Dispara imediatamente no Canal Telegram o Boletim Hidrológico em Tempo Real (ANA + INMET) ou Comunicado Personalizado da Defesa Civil. | `DisparoManualTelegramPayload` (`senha_adm="123"`) |
+| `DELETE` | `/api/webhook/relatos` | Limpa apenas relatos pendentes ou zera todos os focos comunitários do banco SQLite. | sessão ADM, `apenas_pendentes` |
+| `GET` | `/api/telegram/status` | Status público do Bot, link do canal e últimos 15 disparos, sem inscritos nem detalhes de envio. | — |
+| `GET` | `/api/adm/telegram/status` | Sincroniza inscritos via `getUpdates` e retorna o status completo. | sessão ADM |
+| `POST` | `/api/adm/auth/login` | Valida a senha e devolve um token de sessão (8 h). Rotas marcadas com "sessão ADM" exigem `Authorization: Bearer <token>`. | `senha` |
+| `POST` | `/api/adm/telegram/config` | Atualiza `chat_id`, `link_canal`, `auto_disparo` e `template_alerta` no banco SQLite. O token do bot vem somente de `TELEGRAM_BOT_TOKEN` em `backend/.env`. | `ConfigTelegramPayload` + sessão ADM |
+| `GET` | `/api/adm/telegram/descobrir-chats` | Consulta `getUpdates` na API do Telegram para detectar automaticamente canais e grupos vinculados ao Bot. | sessão ADM |
+| `POST` | `/api/adm/telegram/disparar-boletim` | Dispara imediatamente no Canal Telegram o Boletim Hidrológico em Tempo Real (ANA + INMET) ou Comunicado Personalizado da Defesa Civil. | `DisparoManualTelegramPayload` + sessão ADM |
 
 ---
 
@@ -115,5 +117,5 @@ Para eliminar a burocracia de cadastro de números de telefone e garantir confor
    ```
 3. **Acessar no Navegador:**
    * **Visão Pública da Sociedade:** `http://localhost:3000/`
-   * **Sala de Curadoria e Comando ADM:** `http://localhost:3000/adm` *(Senha: `123`)*
+   * **Sala de Curadoria e Comando ADM:** `http://localhost:3000/adm` *(senha definida em `SIGWEB_ADMIN_KEY`, no `backend/.env`)*
    * **Documentação Interativa da API (Swagger):** `http://localhost:8000/docs`

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import BackendStatusBanner from '../BackendStatusBanner';
 import { getApiUrl } from '../config';
@@ -36,7 +36,6 @@ export default function AdminCuradoriaPage() {
   const [msgSucesso, setMsgSucesso] = useState('');
 
   // Estados do Motor de Broadcast no Telegram (Zero Cadastro p/ Morador)
-  const [tgBotToken, setTgBotToken] = useState('');
   const [tgChatId, setTgChatId] = useState('');
   const [tgLinkCanal, setTgLinkCanal] = useState('https://t.me/alertasigweb');
   const [tgAutoDisparo, setTgAutoDisparo] = useState(true);
@@ -84,13 +83,54 @@ export default function AdminCuradoriaPage() {
 
   const sendToMap = (payload) => {
     if (iframeRef.current && iframeRef.current.contentWindow) {
-      iframeRef.current.contentWindow.postMessage(payload, '*');
+      iframeRef.current.contentWindow.postMessage(payload, window.location.origin);
+    }
+  };
+
+  const encerrarSessao = useCallback((motivo = '') => {
+    setAutenticado(false);
+    setAdminToken('');
+    setSenhaInput('');
+    setRelatos([]);
+    setHistorico(null);
+    setErroLogin(motivo);
+  }, []);
+
+  // Toda chamada administrativa leva o token de sessão no cabeçalho (nunca na URL)
+  const fetchAdm = useCallback(async (caminho, opcoes = {}) => {
+    const resp = await fetch(getApiUrl(caminho), {
+      ...opcoes,
+      headers: { ...(opcoes.headers || {}), Authorization: `Bearer ${adminToken}` },
+    });
+    if (resp.status === 401) encerrarSessao('Sessão expirada. Faça login novamente.');
+    return resp;
+  }, [adminToken, encerrarSessao]);
+
+  const sair = async () => {
+    try {
+      await fetchAdm('/api/adm/auth/logout', { method: 'POST' });
+    } catch {}
+    encerrarSessao();
+  };
+
+  const baixarRelatos = async (formato, apenasAprovados) => {
+    try {
+      const resp = await fetchAdm(`/api/adm/exportar-relatos?formato=${formato}&apenas_aprovados=${apenasAprovados}`);
+      if (!resp.ok) return;
+      const url = URL.createObjectURL(await resp.blob());
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `relatos_ciencia_cidada_mindu${apenasAprovados ? '_aprovados' : ''}.${formato}`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Erro ao exportar:', err);
     }
   };
 
   const carregarRelatos = () => {
     setLoading(true);
-    fetch(getApiUrl('/api/adm/relatos'))
+    fetchAdm('/api/adm/relatos')
       .then((r) => r.json())
       .then((d) => {
         if (d?.relatos) {
@@ -101,13 +141,11 @@ export default function AdminCuradoriaPage() {
       .catch(() => setLoading(false));
   };
 
-  const carregarTelegramStatus = (tokenAtivo = adminToken) => {
-    const url = getApiUrl(`/api/telegram/status?incluir_token_adm=true&senha_adm=${encodeURIComponent(tokenAtivo || '')}`);
-    fetch(url)
-      .then((r) => r.json())
+  const carregarTelegramStatus = () => {
+    fetchAdm('/api/adm/telegram/status')
+      .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d) {
-          setTgBotToken(d.bot_token || '');
           setTgChatId(d.chat_id || '');
           setTgLinkCanal(d.link_canal || 'https://t.me/alertasigweb');
           setTgAutoDisparo(Boolean(d.auto_disparo));
@@ -123,18 +161,18 @@ export default function AdminCuradoriaPage() {
   useEffect(() => {
     if (autenticado) {
       carregarRelatos();
-      carregarTelegramStatus(adminToken);
+      carregarTelegramStatus();
     }
   }, [autenticado]);
 
   useEffect(() => {
     if (autenticado && abaAdm === 'HISTORICO') {
-      fetch(getApiUrl(`/api/adm/historico?dias=${histDias}`))
-        .then((r) => r.json())
+      fetchAdm(`/api/adm/historico?dias=${histDias}`)
+        .then((r) => (r.ok ? r.json() : null))
         .then((d) => setHistorico(d))
         .catch(() => {});
     }
-  }, [autenticado, abaAdm, histDias, relatos]);
+  }, [autenticado, abaAdm, histDias, relatos, fetchAdm]);
 
   useEffect(() => {
     document.title = 'Curadoria ADM | SIGWEB — Bacia do Mindu';
@@ -167,7 +205,8 @@ export default function AdminCuradoriaPage() {
       });
       const data = await resp.json();
       if (resp.ok && data.autenticado) {
-        setAdminToken(data.token || senhaInput.trim());
+        setAdminToken(data.token);
+        setSenhaInput('');
         setAutenticado(true);
         setErroLogin('');
       } else {
@@ -182,14 +221,14 @@ export default function AdminCuradoriaPage() {
 
   const moderarItem = async (id, acao, lat, lng) => {
     try {
-      const resp = await fetch(getApiUrl(`/api/adm/relatos/${id}`), {
+      const resp = await fetchAdm(`/api/adm/relatos/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ acao, senha_adm: adminToken }),
+        body: JSON.stringify({ acao }),
       });
       if (resp.ok) {
         carregarRelatos();
-        carregarTelegramStatus(adminToken);
+        carregarTelegramStatus();
         sendToMap({
           type: 'RELOAD_RELATOS',
           incluirPendentes: true,
@@ -208,12 +247,12 @@ export default function AdminCuradoriaPage() {
 
   const aprovarLoteAltaConfiabilidade = async () => {
     try {
-      const resp = await fetch(getApiUrl(`/api/adm/aprovar-lote-alta?senha_adm=${encodeURIComponent(adminToken)}`), {
+      const resp = await fetchAdm('/api/adm/aprovar-lote-alta', {
         method: 'POST',
       });
       if (resp.ok) {
         carregarRelatos();
-        carregarTelegramStatus(adminToken);
+        carregarTelegramStatus();
         sendToMap({
           type: 'RELOAD_RELATOS',
           incluirPendentes: true,
@@ -231,13 +270,10 @@ export default function AdminCuradoriaPage() {
       : 'ATENÇÃO: Isso removerá TODOS os focos comunitários (incluindo os aprovados) do mapa público. Confirmar?';
     if (!window.confirm(msg)) return;
     try {
-      const resp = await fetch(
-        getApiUrl(`/api/webhook/relatos?senha_adm=${encodeURIComponent(adminToken)}&apenas_pendentes=${apenasPendentes}`),
-        { method: 'DELETE' }
-      );
+      const resp = await fetchAdm(`/api/webhook/relatos?apenas_pendentes=${apenasPendentes}`, { method: 'DELETE' });
       if (resp.ok) {
         carregarRelatos();
-        carregarTelegramStatus(adminToken);
+        carregarTelegramStatus();
         sendToMap({ type: 'RELOAD_RELATOS', incluirPendentes: true, cleared: true });
       }
     } catch (err) {
@@ -251,7 +287,7 @@ export default function AdminCuradoriaPage() {
     setSalvandoOficial(true);
     setMsgSucesso('');
     try {
-      const resp = await fetch(getApiUrl('/api/webhook/relato'), {
+      const resp = await fetchAdm('/api/webhook/relato', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -263,7 +299,6 @@ export default function AdminCuradoriaPage() {
           latitude: parseFloat(oficialLat),
           longitude: parseFloat(oficialLng),
           publicar_direto_adm: true,
-          senha_adm: adminToken,
         }),
       });
       if (resp.ok) {
@@ -291,22 +326,20 @@ export default function AdminCuradoriaPage() {
     setTgCarregando(true);
     setTgFeedback('');
     try {
-      const resp = await fetch(getApiUrl('/api/adm/telegram/config'), {
+      const resp = await fetchAdm('/api/adm/telegram/config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          bot_token: tgBotToken,
           chat_id: tgChatId,
           link_canal: tgLinkCanal,
           auto_disparo: tgAutoDisparo,
           template_alerta: tgTemplateAlerta,
-          senha_adm: adminToken,
         }),
       });
       const d = await resp.json();
       if (resp.ok) {
         setTgFeedback(`✅ ${d.mensagem}`);
-        carregarTelegramStatus(adminToken);
+        carregarTelegramStatus();
       } else {
         setTgFeedback(`❌ Erro: ${d.detail || 'Falha ao salvar'}`);
       }
@@ -318,18 +351,10 @@ export default function AdminCuradoriaPage() {
   };
 
   const descobrirCanaisTelegram = async () => {
-    if (!tgBotToken.trim()) {
-      setTgFeedback('⚠️ Cole primeiro o Bot Token gerado no @BotFather!');
-      return;
-    }
     setTgCarregando(true);
     setTgFeedback('');
     try {
-      const resp = await fetch(
-        getApiUrl(`/api/adm/telegram/descobrir-chats?bot_token=${encodeURIComponent(
-          tgBotToken.trim()
-        )}&senha_adm=${encodeURIComponent(adminToken)}`)
-      );
+      const resp = await fetchAdm('/api/adm/telegram/descobrir-chats');
       const d = await resp.json();
       if (resp.ok) {
         setTgChatsDescobertos(d.chats || []);
@@ -354,21 +379,20 @@ export default function AdminCuradoriaPage() {
     setTgCarregando(true);
     setTgFeedback('');
     try {
-      const resp = await fetch(getApiUrl('/api/adm/telegram/disparar-boletim'), {
+      const resp = await fetchAdm('/api/adm/telegram/disparar-boletim', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           tipo_boletim: tipo,
           bairro_alvo: tgBairroAlvo,
           mensagem_customizada: tgMensagemCustom,
-          senha_adm: adminToken,
         }),
       });
       const d = await resp.json();
       if (resp.ok) {
         setTgFeedback(`📢 ${d.mensagem}`);
         if (tipo === 'PERSONALIZADO') setTgMensagemCustom('');
-        carregarTelegramStatus(adminToken);
+        carregarTelegramStatus();
       } else {
         setTgFeedback(`❌ ${d.detail || 'Erro ao disparar boletim.'}`);
       }
@@ -589,10 +613,7 @@ export default function AdminCuradoriaPage() {
           </Link>
 
           <button
-            onClick={() => {
-              setAutenticado(false);
-              setSenhaInput('');
-            }}
+            onClick={sair}
             className="h-8 px-2.5 rounded-lg bg-red-500/15 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/40 font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
             title="Encerrar sessão administrativa"
           >
@@ -772,6 +793,7 @@ export default function AdminCuradoriaPage() {
               <iframe
                 ref={iframeRef}
                 src={`/mapa_oficial.html?modo=adm&apiUrl=${encodeURIComponent(getApiUrl())}`}
+                onLoad={() => sendToMap({ type: 'SET_ADM_TOKEN', token: adminToken })}
                 className="w-full h-full border-0"
                 title="Mapa de Auditoria ADM"
               />
@@ -1406,22 +1428,15 @@ export default function AdminCuradoriaPage() {
 
                   <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[10px] text-slate-600 space-y-1">
                     <p>
-                      <b>Como criar em 1 minuto no Telegram:</b> 1) Abra <b>@BotFather</b> no Telegram e envie <code>/newbot</code> para pegar o <b>Token</b>. 2) Crie um <b>Canal Público</b> (ex: <code>t.me/alerta_mindu_sigweb</code>) ou Grupo e adicione seu Bot como <b>Administrador</b>. 3) Clique em <b>🔍 Detectar Canal</b> abaixo!
+                      <b>Como criar em 1 minuto no Telegram:</b> 1) Abra <b>@BotFather</b> no Telegram, envie <code>/newbot</code> e salve o <b>Token</b> em <code>TELEGRAM_BOT_TOKEN</code> no arquivo <code>backend/.env</code>. 2) Crie um <b>Canal Público</b> (ex: <code>t.me/alerta_mindu_sigweb</code>) ou Grupo e adicione seu Bot como <b>Administrador</b>. 3) Clique em <b>🔍 Detectar Canal</b> abaixo!
                     </p>
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-700 mb-0.5">
-                      Bot Token HTTP (fornecido pelo @BotFather):
-                    </label>
+                    <span className="block text-[10px] font-bold text-slate-700 mb-0.5">
+                      Bot Token: definido no servidor (backend/.env) — {tgBotConfigurado ? 'configurado ✅' : 'não configurado ⚠️'}
+                    </span>
                     <div className="flex gap-1.5">
-                      <input
-                        type="text"
-                        value={tgBotToken}
-                        onChange={(e) => setTgBotToken(e.target.value)}
-                        placeholder="Ex: 7123456789:AAHxyz..."
-                        className="flex-1 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono text-[11px]"
-                      />
                       <button
                         type="button"
                         onClick={descobrirCanaisTelegram}
@@ -1588,18 +1603,20 @@ export default function AdminCuradoriaPage() {
                     </div>
 
                     <div className="flex gap-2">
-                      <a
-                        href={getApiUrl('/api/adm/exportar-relatos?formato=csv&apenas_aprovados=false')}
-                        className="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold text-[11px] hover:bg-slate-700"
+                      <button
+                        type="button"
+                        onClick={() => baixarRelatos('csv', false)}
+                        className="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold text-[11px] hover:bg-slate-700 cursor-pointer"
                       >
                         ⬇ Exportar relatos (CSV)
-                      </a>
-                      <a
-                        href={getApiUrl('/api/adm/exportar-relatos?formato=geojson&apenas_aprovados=false')}
-                        className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-[11px] hover:bg-slate-100"
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => baixarRelatos('geojson', false)}
+                        className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-[11px] hover:bg-slate-100 cursor-pointer"
                       >
                         ⬇ GeoJSON
-                      </a>
+                      </button>
                     </div>
                   </>
                 )}
@@ -1623,38 +1640,34 @@ export default function AdminCuradoriaPage() {
                     📥 1. Exportar Base de Relatos Comunitários
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <a
-                      href={getApiUrl('/api/adm/exportar-relatos?formato=csv&apenas_aprovados=false')}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-lg shadow-sm transition-colors"
+                    <button
+                      type="button"
+                      onClick={() => baixarRelatos('csv', false)}
+                      className="flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-lg shadow-sm transition-colors cursor-pointer"
                     >
                       📊 Baixar Auditoria Completa (.CSV)
-                    </a>
-                    <a
-                      href={getApiUrl('/api/adm/exportar-relatos?formato=geojson&apenas_aprovados=false')}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-3 rounded-lg shadow-sm transition-colors"
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => baixarRelatos('geojson', false)}
+                      className="flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-3 rounded-lg shadow-sm transition-colors cursor-pointer"
                     >
                       🌍 Baixar Tudo p/ QGIS (.GeoJSON)
-                    </a>
-                    <a
-                      href={getApiUrl('/api/adm/exportar-relatos?formato=csv&apenas_aprovados=true')}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center justify-center bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 px-3 rounded-lg transition-colors"
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => baixarRelatos('csv', true)}
+                      className="flex items-center justify-center bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 px-3 rounded-lg transition-colors cursor-pointer"
                     >
                       ✅ Apenas Focos Aprovados (.CSV)
-                    </a>
-                    <a
-                      href={getApiUrl('/api/adm/exportar-relatos?formato=geojson&apenas_aprovados=true')}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center justify-center bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 px-3 rounded-lg transition-colors"
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => baixarRelatos('geojson', true)}
+                      className="flex items-center justify-center bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 px-3 rounded-lg transition-colors cursor-pointer"
                     >
                       🗺️ Apenas Focos Aprovados (.GeoJSON)
-                    </a>
+                    </button>
                   </div>
                 </div>
 

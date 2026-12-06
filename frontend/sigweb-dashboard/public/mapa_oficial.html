@@ -633,13 +633,28 @@
                 : 'http://localhost:8000'
         );
 
+        API_URL = API_URL.replace(/\/+$/, ''); // evita "//api/..." (404)
+
         let mostrarPendentesAdm = false;
+        let tokenAdm = null; // recebido do painel ADM via postMessage
+        let cargaRelatos = 0;
+        // Texto enviado por usuários nunca entra no HTML sem escape
+        const escaparHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
         function carregarRelatosCienciaCidada(incluirPendentes = mostrarPendentesAdm) {
             mostrarPendentesAdm = incluirPendentes;
+            const carga = ++cargaRelatos;
+            const comPendentes = Boolean(incluirPendentes && tokenAdm);
             grpCienciaCidada.clearLayers();
-            fetch(`${API_URL}/api/mapa/relatos?incluir_pendentes=${incluirPendentes}`)
-                .then(r => r.json())
+            fetch(`${API_URL}/api/mapa/relatos?incluir_pendentes=${comPendentes}`,
+                comPendentes ? { headers: { Authorization: `Bearer ${tokenAdm}` } } : undefined)
+                .then(r => {
+                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                    return r.json();
+                })
                 .then(data => {
+                    if (carga !== cargaRelatos) return; // resposta antiga
                     const iconAprovado = L.divIcon({
                         className: 'sigweb-div-icon',
                         html: `
@@ -674,7 +689,9 @@
                             });
                         },
                         onEachFeature: (feat, l) => {
-                            const props = feat.properties;
+                            const props = Object.fromEntries(
+                                Object.entries(feat.properties).map(([k, v]) => [k, v == null ? v : escaparHtml(v)])
+                            );
                             const isPend = props.status === 'PENDENTE';
                             l.bindPopup(`
                                 <div class="sig-popup-card" style="min-width: 240px; max-width: 280px;">
@@ -778,8 +795,14 @@
         // COMUNICAÇÃO BIDIRECIONAL COM O PAINEL REACT (postMessage)
         // =========================================================================
         window.addEventListener('message', (event) => {
+            if (event.origin !== window.location.origin) return;
             const msg = event.data;
             if (!msg || !msg.type) return;
+
+            if (msg.type === 'SET_ADM_TOKEN') {
+                tokenAdm = msg.token || null;
+                carregarRelatosCienciaCidada(Boolean(tokenAdm));
+            }
 
             // Configuração dinâmica da URL da API vinda do React
             if (msg.type === 'SET_API_URL' && msg.apiUrl) {
