@@ -1026,6 +1026,13 @@
                 badge.style.display = 'block';
             }
 
+            // F.1) Desistência da marcação: o próximo clique volta a abrir os popups
+            if (msg.type === 'CANCEL_PICK_POINT' && pickingModeActive) {
+                pickingModeActive = false;
+                document.getElementById('map').style.cursor = '';
+                badge.style.display = 'none';
+            }
+
             // G) Deslocar controles à direita quando a gaveta flutuante abrir no painel principal
             if (msg.type === 'DRAWER_STATE') {
                 document.body.classList.toggle('drawer-open', Boolean(msg.isOpen));

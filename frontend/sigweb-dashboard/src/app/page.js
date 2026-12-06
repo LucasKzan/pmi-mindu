@@ -21,6 +21,7 @@ import { getApiUrl } from './config';
 import { useHubDados } from './hooks/useHubDados';
 import { useMapa } from './hooks/useMapa';
 import { useRelato } from './hooks/useRelato';
+import { useTelaNaUrl } from './hooks/useTelaNaUrl';
 import { useTelemetria } from './hooks/useTelemetria';
 import { coordsPorBairro } from './lib/bairros';
 import { emitirBoletimPDF } from './lib/boletim';
@@ -29,9 +30,10 @@ import { exportarGraficosPNG } from './lib/exportarGraficos';
 export default function Dashboard() {
   const [analytics, setAnalytics] = useState(null);
 
-  // null = mapa livre. Com painel: 'PROGNOSIS' | 'SIMULADOR' | 'GRAFICOS' | 'GERAL' | 'DATAHUB' | 'CIDADAO' | 'TELEGRAM'
-  const [activeTab, setActiveTab] = useState(null);
-  const [showIntroPortal, setShowIntroPortal] = useState(true);
+  // A tela vem do endereço: null = introdução, 'MAPA' = mapa livre, demais = painel aberto
+  const { tela, irPara } = useTelaNaUrl();
+  const showIntroPortal = tela === null;
+  const activeTab = tela === 'MAPA' ? null : tela;
   const [focusCard, setFocusCard] = useState('TODOS');
   const [showHelpModal, setShowHelpModal] = useState(false);
   const [showSetoresAtivados, setShowSetoresAtivados] = useState(false);
@@ -93,8 +95,8 @@ export default function Dashboard() {
       .catch(() => {});
   };
 
-  const abrirFormulario = useCallback(() => setActiveTab('CIDADAO'), []);
-  const fecharPaineis = useCallback(() => setActiveTab(null), []);
+  const abrirFormulario = useCallback(() => irPara('CIDADAO'), [irPara]);
+  const fecharPaineis = useCallback(() => irPara('MAPA'), [irPara]);
 
   const relato = useRelato({
     enviarAoMapa: sendToMap,
@@ -102,6 +104,7 @@ export default function Dashboard() {
     abrirFormulario,
     fecharPaineis,
     aoEnviar: carregarContagemRelatosPublicos,
+    noMapaLivre: tela === 'MAPA',
   });
   const { pickingPointOnMap } = relato;
 
@@ -207,11 +210,11 @@ export default function Dashboard() {
     cotaSimulada !== null ||
     chuvaSimulada !== null;
 
-  const toggleDrawer = (tela) => setActiveTab((anterior) => (anterior === tela ? null : tela));
+  const toggleDrawer = (destino) => irPara(activeTab === destino ? 'MAPA' : destino);
 
   // Fecha o painel para mostrar no mapa o resultado de uma ação
   const verNoMapa = (acao) => {
-    setActiveTab(null);
+    fecharPaineis();
     acao?.();
   };
 
@@ -261,9 +264,9 @@ export default function Dashboard() {
 
       <Cabecalho
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        abrirPainel={irPara}
         showIntroPortal={showIntroPortal}
-        setShowIntroPortal={setShowIntroPortal}
+        irParaInicio={() => irPara(null)}
         relatosCount={relatosCount}
         loadingTelemetria={loadingTelemetria}
         emSimulacao={emSimulacao}
@@ -301,7 +304,7 @@ export default function Dashboard() {
       )}
 
       <main className="flex-1 relative w-full overflow-hidden">
-        {showIntroPortal && <TelaInicial setActiveTab={setActiveTab} setShowIntroPortal={setShowIntroPortal} />}
+        {showIntroPortal && <TelaInicial abrirTela={irPara} />}
 
         {mapaIniciado && (
           <iframe
@@ -336,7 +339,7 @@ export default function Dashboard() {
           temFiltroAtivo={temFiltroAtivo}
         />
 
-        {!showIntroPortal && activeTab && (
+        {activeTab && (
           <Painel
             tela={activeTab}
             comoGaveta={ehGaveta}

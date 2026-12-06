@@ -5,9 +5,9 @@ import { comUnidade } from '../lib/formatar';
 /** Barra superior: identidade, telemetria e ações principais */
 export default function Cabecalho({
   activeTab,
-  setActiveTab,
+  abrirPainel,
   showIntroPortal,
-  setShowIntroPortal,
+  irParaInicio,
   relatosCount,
   loadingTelemetria,
   emSimulacao,
@@ -41,7 +41,7 @@ export default function Cabecalho({
           </div>
         </div>
         <button
-          onClick={() => setShowIntroPortal(true)}
+          onClick={irParaInicio}
           title="Voltar para a tela inicial de introdução do SIGWEB"
           className="ml-2 px-2.5 py-1 rounded-md bg-[#0e2c22] hover:bg-[#163f31] text-emerald-200 hover:text-[#93c02b] border border-[#1b4332] text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
         >
@@ -55,7 +55,7 @@ export default function Cabecalho({
         {situacao && (
           <button
             onClick={() => {
-              setActiveTab('PROGNOSIS');
+              abrirPainel('PROGNOSIS');
               focarAlertas();
             }}
             className="flex items-center gap-2 px-3.5 h-full cursor-pointer hover:bg-[#133527] transition-colors group text-left"

@@ -7,7 +7,7 @@ import { getApiUrl } from '../config';
  * Estado do formulário de relato. Fica fora do painel porque o painel
  * é fechado enquanto o ponto é marcado no mapa.
  */
-export function useRelato({ enviarAoMapa, ouvirPonto, abrirFormulario, fecharPaineis, aoEnviar }) {
+export function useRelato({ enviarAoMapa, ouvirPonto, abrirFormulario, fecharPaineis, aoEnviar, noMapaLivre }) {
   const [pickingPointOnMap, setPickingPointOnMap] = useState(false);
   const [pontoMarcadoManualmente, setPontoMarcadoManualmente] = useState(false);
   const [relatoBairro, setRelatoBairro] = useState('CIDADE NOVA');
@@ -18,6 +18,17 @@ export function useRelato({ enviarAoMapa, ouvirPonto, abrirFormulario, fecharPai
   const [relatoLng, setRelatoLng] = useState(-59.9625);
   const [enviandoRelato, setEnviandoRelato] = useState(false);
   const [feedbackCidadao, setFeedbackCidadao] = useState(null);
+
+  // Sair do mapa (voltar do navegador, outro painel) encerra a marcação
+  const [estavaNoMapa, setEstavaNoMapa] = useState(noMapaLivre);
+  if (estavaNoMapa !== noMapaLivre) {
+    setEstavaNoMapa(noMapaLivre);
+    if (!noMapaLivre) setPickingPointOnMap(false);
+  }
+
+  useEffect(() => {
+    if (!pickingPointOnMap) enviarAoMapa({ type: 'CANCEL_PICK_POINT' });
+  }, [pickingPointOnMap, enviarAoMapa]);
 
   useEffect(
     () =>

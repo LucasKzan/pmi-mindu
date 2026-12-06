@@ -1,10 +1,7 @@
 "use client";
 
 /** Tela de introdução com os módulos */
-export default function TelaInicial({
-  setActiveTab,
-  setShowIntroPortal,
-}) {
+export default function TelaInicial({ abrirTela }) {
   return (
     <div className="absolute inset-0 z-40 bg-[#061812]/92 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
       <div className="max-w-5xl w-full space-y-6 my-auto">
@@ -26,8 +23,7 @@ export default function TelaInicial({
               titulo: 'Mapa Interativo & Camadas',
               desc: 'Visualize a bacia, drenagem oficial, setores Alto/Médio/Baixo Curso, bairros e áreas de risco SGB.',
               acao: () => {
-                setShowIntroPortal(false);
-                setActiveTab(null);
+                abrirTela('MAPA');
               },
               cor: 'hover:border-[#93c02b]',
               icone: (
@@ -40,8 +36,7 @@ export default function TelaInicial({
               titulo: 'Telemetria & Prognóstico',
               desc: 'Acompanhe o nível do Rio Negro (Estação ANA 14990000), chuva local e previsão para 72h.',
               acao: () => {
-                setShowIntroPortal(false);
-                setActiveTab('PROGNOSIS');
+                abrirTela('PROGNOSIS');
               },
               cor: 'hover:border-cyan-400',
               icone: (
@@ -54,8 +49,7 @@ export default function TelaInicial({
               titulo: 'Simulador de Cenários',
               desc: 'Simule elevação de cota e intensidade de chuva para observar os setores ativados no mapa.',
               acao: () => {
-                setShowIntroPortal(false);
-                setActiveTab('SIMULADOR');
+                abrirTela('SIMULADOR');
               },
               cor: 'hover:border-amber-400',
               icone: (
@@ -68,8 +62,7 @@ export default function TelaInicial({
               titulo: 'Estatísticas & Setores',
               desc: 'Explore gráficos por setor (Alto, Médio e Baixo Curso), bairros atingidos e séries históricas.',
               acao: () => {
-                setShowIntroPortal(false);
-                setActiveTab('GRAFICOS');
+                abrirTela('GRAFICOS');
               },
               cor: 'hover:border-emerald-400',
               icone: (
@@ -82,8 +75,7 @@ export default function TelaInicial({
               titulo: 'Hub de Dados (Download)',
               desc: 'Baixe camadas recortadas do Mindu em CSV (com Latitude/Longitude), GeoJSON, GPKG, SHP ou KML.',
               acao: () => {
-                setShowIntroPortal(false);
-                setActiveTab('DATAHUB');
+                abrirTela('DATAHUB');
               },
               cor: 'hover:border-sky-400',
               icone: (
@@ -96,8 +88,7 @@ export default function TelaInicial({
               titulo: 'Ciência Cidadã & Alertas',
               desc: 'Reporte alagamentos em campo e acesse o canal oficial de alertas no Telegram (@alertasigweb).',
               acao: () => {
-                setShowIntroPortal(false);
-                setActiveTab('CIDADAO');
+                abrirTela('CIDADAO');
               },
               cor: 'hover:border-rose-400',
               icone: (
@@ -130,8 +121,7 @@ export default function TelaInicial({
         <div className="flex justify-center pt-1">
           <button
             onClick={() => {
-              setShowIntroPortal(false);
-              setActiveTab(null);
+              abrirTela('MAPA');
             }}
             className="px-6 py-2.5 rounded-xl bg-[#589632] hover:bg-[#93c02b] text-white hover:text-slate-950 font-black text-sm transition-colors cursor-pointer shadow-xl"
           >
