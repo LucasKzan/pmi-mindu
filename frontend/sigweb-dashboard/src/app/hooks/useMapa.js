@@ -6,15 +6,11 @@ import { useCallback, useEffect, useRef } from 'react';
  * Conversa com o mapa (public/mapa_oficial.html) por postMessage.
  * Enquanto o mapa não avisa que carregou (MAP_READY), os comandos ficam em fila.
  */
-export function useMapa(aoMarcarPonto) {
+export function useMapa() {
   const iframeRef = useRef(null);
   const prontoRef = useRef(false);
   const filaRef = useRef([]);
-  const aoMarcarRef = useRef(aoMarcarPonto);
-
-  useEffect(() => {
-    aoMarcarRef.current = aoMarcarPonto;
-  });
+  const ouvinteDoPontoRef = useRef(null);
 
   const publicar = useCallback((msg) => {
     iframeRef.current?.contentWindow?.postMessage(msg, window.location.origin);
@@ -28,6 +24,14 @@ export function useMapa(aoMarcarPonto) {
     [publicar]
   );
 
+  /** Registra quem recebe o ponto marcado no mapa; devolve a função que cancela o registro. */
+  const ouvirPonto = useCallback((ouvinte) => {
+    ouvinteDoPontoRef.current = ouvinte;
+    return () => {
+      ouvinteDoPontoRef.current = null;
+    };
+  }, []);
+
   useEffect(() => {
     const ouvir = (event) => {
       if (event.origin !== window.location.origin) return;
@@ -36,12 +40,12 @@ export function useMapa(aoMarcarPonto) {
         prontoRef.current = true;
         filaRef.current.splice(0).forEach(publicar);
       } else if (event.data?.type === 'MAP_CLICK_COORDS') {
-        aoMarcarRef.current?.(event.data);
+        ouvinteDoPontoRef.current?.(event.data);
       }
     };
     window.addEventListener('message', ouvir);
     return () => window.removeEventListener('message', ouvir);
   }, [publicar]);
 
-  return { iframeRef, enviar };
+  return { iframeRef, enviar, ouvirPonto };
 }

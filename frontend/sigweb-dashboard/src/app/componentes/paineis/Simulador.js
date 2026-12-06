@@ -1,0 +1,203 @@
+"use client";
+
+/** Simulador de cota e chuva e filtros do mapa */
+export default function Simulador({
+  filtroCurso,
+  setFiltroCurso,
+  filtroGrau,
+  setFiltroGrau,
+  filtroTipologia,
+  setFiltroTipologia,
+  filtroBairro,
+  setFiltroBairro,
+  cotaSimulada,
+  chuvaSimulada,
+  simular,
+  voltarAoTempoReal,
+  limparFiltros,
+  listaBairros,
+  situacao,
+  meteo,
+  temFiltroAtivo,
+}) {
+  return (
+    <div className="p-4 overflow-y-auto space-y-4 flex-1 text-sm">
+      <div className="p-4 rounded-xl bg-[#081c15] text-white border border-[#1b4332] space-y-3.5 shadow-md">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-black uppercase tracking-wider text-[#93c02b]">
+            🌊 1. Simulador de Cota &amp; Chuva Torrencial
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => {
+                simular(30.02, 50, 0);
+              }}
+              className="text-xs font-black bg-gradient-to-r from-red-600 to-amber-600 text-white px-2.5 py-1 rounded shadow-sm hover:brightness-110 cursor-pointer flex items-center gap-1"
+              title="Modo Apresentação / Banca: pré-carrega de imediato o cenário recorde da grande cheia de 2021 (30,02 m) com tempestade de 50 mm/h"
+            >
+              <span>🏛️ Cheia Recorde 2021</span>
+            </button>
+            {(cotaSimulada !== null || chuvaSimulada !== null) && (
+              <button
+                onClick={() => {
+                  voltarAoTempoReal();
+                }}
+                className="text-xs bg-[#589632] hover:bg-[#93c02b] text-white hover:text-slate-950 font-bold px-2.5 py-1 rounded cursor-pointer transition-colors"
+              >
+                Tempo Real
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div>
+          <div className="flex justify-between text-sm mb-1.5 font-medium">
+            <span className="text-slate-300">Cota Altimétrica / Nível do Rio:</span>
+            <span className="font-black text-[#93c02b]">
+              {cotaSimulada !== null
+                ? `${cotaSimulada}m (Simulado)`
+                : situacao?.cota_rio_negro_m != null ? `${situacao.cota_rio_negro_m}m (Real)` : 'indisponível'}
+            </span>
+          </div>
+          <input
+            type="range"
+            min="15"
+            max="60"
+            step="0.01"
+            value={
+              cotaSimulada !== null
+                ? cotaSimulada
+                : situacao?.cota_rio_negro_m ?? 28
+            }
+            onChange={(e) => {
+              simular(parseFloat(e.target.value), chuvaSimulada);
+            }}
+            className="w-full accent-blue-500 cursor-pointer h-2 bg-[#1b4332] rounded-lg"
+          />
+          <div className="flex justify-between text-xs text-emerald-200/80 font-medium mt-1">
+            <span>15m (Vazante)</span>
+            <span>30m (Cheia Histórica)</span>
+            <span>60m (Encostas)</span>
+          </div>
+        </div>
+
+        <div>
+          <div className="flex justify-between text-sm mb-1.5 font-medium">
+            <span className="text-slate-300">Chuva Torrencial na Bacia:</span>
+            <span className="font-black text-amber-400">
+              {chuvaSimulada !== null
+                ? `${chuvaSimulada} mm/h`
+                : meteo?.chuva_momento_mm_h != null ? `${meteo.chuva_momento_mm_h} mm/h (Real)` : 'indisponível'}
+            </span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="80"
+            step="5"
+            value={
+              chuvaSimulada !== null
+                ? chuvaSimulada
+                : Math.round(meteo?.chuva_momento_mm_h || 0)
+            }
+            onChange={(e) => {
+              simular(cotaSimulada, parseFloat(e.target.value));
+            }}
+            className="w-full accent-amber-500 cursor-pointer h-2 bg-[#1b4332] rounded-lg"
+          />
+          <div className="flex justify-between text-xs text-emerald-200/80 font-medium mt-1">
+            <span>0 mm/h</span>
+            <span>30 mm/h (Alerta)</span>
+            <span>80 mm/h (Extremo)</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Filtros Espaciais do Mapa */}
+      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3.5 shadow-sm">
+        <div className="flex items-center justify-between">
+          <span className="font-black uppercase tracking-wider text-slate-800 text-xs">
+            🔍 2. Filtrar Camadas do Mapa
+          </span>
+          {temFiltroAtivo && (
+            <button
+              onClick={limparFiltros}
+              className="text-xs text-blue-600 font-bold hover:underline cursor-pointer"
+            >
+              Limpar Tudo
+            </button>
+          )}
+        </div>
+
+        <div className="space-y-3">
+          <div>
+            <label className="block font-bold text-slate-700 text-xs mb-1">
+              Setor da Bacia:
+            </label>
+            <select
+              value={filtroCurso}
+              onChange={(e) => setFiltroCurso(e.target.value)}
+              className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:border-blue-600"
+            >
+              <option value="TODOS">Todos os Cursos (Bacia Inteira)</option>
+              <option value="alto_curso">Alto Curso (Nascentes / Zona Leste-Norte)</option>
+              <option value="medio_curso">Médio Curso (Corredor / Centro-Sul)</option>
+              <option value="baixo_curso">Baixo Curso (Foz / Repiquete São Raimundo)</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block font-bold text-slate-700 text-xs mb-1">
+              Grau de Risco (SGB/CPRM):
+            </label>
+            <select
+              value={filtroGrau}
+              onChange={(e) => setFiltroGrau(e.target.value)}
+              className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:border-blue-600"
+            >
+              <option value="TODOS">Grau de Risco: Todos (79 setores)</option>
+              <option value="Muito alto">🔴 Risco Muito Alto (11 setores)</option>
+              <option value="Alto">🟠 Risco Alto (68 setores)</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block font-bold text-slate-700 text-xs mb-1">
+              Tipologia do Processo:
+            </label>
+            <select
+              value={filtroTipologia}
+              onChange={(e) => setFiltroTipologia(e.target.value)}
+              className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:border-blue-600"
+            >
+              <option value="TODOS">Tipologia: Todas</option>
+              <option value="Deslizamento">⛰️ Deslizamento (59)</option>
+              <option value="Enchente">🌊 Enchente (8)</option>
+              <option value="Alagamento">🌧️ Alagamento (5)</option>
+              <option value="Erosão">🏜️ Erosão / Ravina (4)</option>
+              <option value="Inundação">💧 Inundação (3)</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block font-bold text-slate-700 text-xs mb-1">
+              Bairro Específico:
+            </label>
+            <select
+              value={filtroBairro}
+              onChange={(e) => setFiltroBairro(e.target.value)}
+              className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:border-blue-600"
+            >
+              <option value="TODOS">Bairro: Todos</option>
+              {listaBairros.map((b) => (
+                <option key={b} value={b}>
+                  {b}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
