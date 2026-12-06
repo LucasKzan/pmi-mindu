@@ -1458,7 +1458,7 @@ def receber_relato_cidadao(
         )
     """)
     try:
-        db.execute(query, {
+        inserido = db.execute(query, {
             "telefone": relato.telefone_anonimizado,
             "bairro": relato.bairro_relatado,
             "nivel": relato.nivel_agua_estimado,
@@ -1469,6 +1469,7 @@ def receber_relato_cidadao(
             "status_ini": status_ini,
             "score": score
         })
+        id_relato = inserido.lastrowid
         db.commit()
         telegram_res = None
         if is_adm_direto:
@@ -1486,6 +1487,7 @@ def receber_relato_cidadao(
             )
         return {
             "mensagem": "Foco oficial publicado diretamente no mapa e transmitido ao Canal Telegram!" if is_adm_direto else "Relato enviado para análise da Curadoria ADM!",
+            "id_relato": id_relato,
             "status": status_ini,
             "score_veracidade": score,
             "telegram": telegram_res

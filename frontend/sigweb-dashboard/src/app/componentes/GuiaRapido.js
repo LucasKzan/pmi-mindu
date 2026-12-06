@@ -65,7 +65,7 @@ export default function GuiaRapido({ aoFechar }) {
                 2. Ciência Cidadã (Reportar Alagamento)
               </h4>
               <p className="text-slate-200 leading-relaxed font-normal">
-                Clique no botão vermelho <b>&ldquo;Reportar Alagamento&rdquo;</b> no topo ou no ícone de localização na barra lateral esquerda. Você pode enviar a foto e o relato da rua alagada pelo navegador ou direto pelo nosso canal oficial do Telegram!
+                Clique no botão vermelho <b>&ldquo;Reportar Alagamento&rdquo;</b> no topo ou no ícone de localização na barra lateral esquerda. No navegador, marque o ponto no mapa e descreva a situação; para enviar foto, use o bot do Telegram.
               </p>
               <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-400">
                 🛡️ <b>Auditoria:</b> Todos os relatos passam por validação geoespacial antes de serem publicados no mapa.

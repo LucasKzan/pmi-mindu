@@ -6,7 +6,10 @@ import { coordsPorBairro } from '../../lib/bairros';
 export default function Cidadao({
   pontoMarcadoManualmente,
   relatoBairro,
-  setRelatoBairro,
+  escolherBairro,
+  usarCentroBairro,
+  confirmarCentroBairro,
+  erroRelato,
   relatoNivel,
   setRelatoNivel,
   relatoDesc,
@@ -38,7 +41,7 @@ export default function Cidadao({
         <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 space-y-1.5 shadow-xs">
           <div className="flex justify-between items-center">
             <span className="font-black text-sm">
-              ✅ Relato Recebido! Protocolo #{feedbackCidadao.protocolo}
+              ✅ Relato Recebido!{feedbackCidadao.protocolo ? ` Protocolo #${feedbackCidadao.protocolo}` : ''}
             </span>
             <button aria-label="Fechar aviso"
               onClick={() => setFeedbackCidadao(null)}
@@ -118,14 +121,7 @@ export default function Cidadao({
             </label>
             <select
               value={relatoBairro}
-              onChange={(e) => {
-                const b = e.target.value;
-                setRelatoBairro(b);
-                if (!pontoMarcadoManualmente && coordsPorBairro[b]) {
-                  setRelatoLat(coordsPorBairro[b][0]);
-                  setRelatoLng(coordsPorBairro[b][1]);
-                }
-              }}
+              onChange={(e) => escolherBairro(e.target.value)}
               className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold text-slate-800"
             >
               {Object.keys(coordsPorBairro).map((b) => (
@@ -177,6 +173,26 @@ export default function Cidadao({
             className="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-800 focus:outline-none focus:border-red-600"
           />
         </div>
+
+        {pontoMarcadoManualmente ? (
+          <p className="text-xs font-bold text-emerald-800">✓ Ponto informado: {relatoLat}, {relatoLng}</p>
+        ) : (
+          <label className="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={usarCentroBairro}
+              onChange={(e) => confirmarCentroBairro(e.target.checked)}
+              className="mt-0.5"
+            />
+            <span>Não marquei no mapa: usar o centro do bairro <b>{relatoBairro}</b> como local aproximado.</span>
+          </label>
+        )}
+
+        {erroRelato && (
+          <p role="alert" className="text-xs font-bold text-red-800 bg-red-50 border border-red-300 rounded-lg px-3 py-2">
+            {erroRelato}
+          </p>
+        )}
 
         <button
           type="submit"

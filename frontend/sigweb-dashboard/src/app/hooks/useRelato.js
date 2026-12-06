@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { getApiUrl } from '../config';
+import { coordsPorBairro } from '../lib/bairros';
 
 /**
  * Estado do formulário de relato. Fica fora do painel porque o painel
@@ -18,6 +19,8 @@ export function useRelato({ enviarAoMapa, ouvirPonto, abrirFormulario, fecharPai
   const [relatoLng, setRelatoLng] = useState(-59.9625);
   const [enviandoRelato, setEnviandoRelato] = useState(false);
   const [feedbackCidadao, setFeedbackCidadao] = useState(null);
+  const [usarCentroBairro, setUsarCentroBairro] = useState(false);
+  const [erroRelato, setErroRelato] = useState('');
 
   // Sair do mapa (voltar do navegador, outro painel) encerra a marcação
   const [estavaNoMapa, setEstavaNoMapa] = useState(noMapaLivre);
@@ -39,6 +42,8 @@ export function useRelato({ enviarAoMapa, ouvirPonto, abrirFormulario, fecharPai
           setRelatoBairro(ponto.bairroDetectado.toUpperCase());
         }
         setPontoMarcadoManualmente(true);
+        setUsarCentroBairro(false);
+        setErroRelato('');
         setPickingPointOnMap(false);
         abrirFormulario();
       }),
@@ -57,11 +62,47 @@ export function useRelato({ enviarAoMapa, ouvirPonto, abrirFormulario, fecharPai
     abrirFormulario();
   };
 
+  // Trocar o bairro só move a coordenada se o ponto não foi marcado
+  const escolherBairro = (bairro) => {
+    setRelatoBairro(bairro);
+    if (!pontoMarcadoManualmente && coordsPorBairro[bairro]) {
+      setRelatoLat(coordsPorBairro[bairro][0]);
+      setRelatoLng(coordsPorBairro[bairro][1]);
+    }
+  };
+
+  const confirmarCentroBairro = (marcado) => {
+    setUsarCentroBairro(marcado);
+    setErroRelato('');
+    if (marcado && coordsPorBairro[relatoBairro]) {
+      setRelatoLat(coordsPorBairro[relatoBairro][0]);
+      setRelatoLng(coordsPorBairro[relatoBairro][1]);
+    }
+  };
+
+  // Coordenada digitada à mão vale como ponto informado
+  const digitarCoordenada = (definir) => (valor) => {
+    definir(valor);
+    setPontoMarcadoManualmente(true);
+    setUsarCentroBairro(false);
+  };
+
   const enviarNovoRelato = async (e) => {
     e.preventDefault();
     if (!relatoDesc.trim()) return;
-    setEnviandoRelato(true);
     setFeedbackCidadao(null);
+    if (!pontoMarcadoManualmente && !usarCentroBairro) {
+      setErroRelato('Marque o ponto no mapa ou confirme que o centro do bairro representa o local.');
+      return;
+    }
+    const lat = parseFloat(relatoLat);
+    const lng = parseFloat(relatoLng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      setErroRelato('Latitude e longitude precisam ser números.');
+      return;
+    }
+    setErroRelato('');
+    setEnviandoRelato(true);
     try {
       const resp = await fetch(getApiUrl('/api/webhook/relato'), {
         method: 'POST',
@@ -71,31 +112,31 @@ export function useRelato({ enviarAoMapa, ouvirPonto, abrirFormulario, fecharPai
           bairro_relatado: relatoBairro,
           nivel_agua_estimado: relatoNivel,
           descricao: relatoDesc.trim(),
-          url_foto: 'https://imgur.com/relato_comunitario.jpg',
-          latitude: parseFloat(relatoLat),
-          longitude: parseFloat(relatoLng),
+          latitude: lat,
+          longitude: lng,
         }),
       });
-      if (resp.ok) {
-        const dataResp = await resp.json();
-        setRelatoDesc('');
-        setPontoMarcadoManualmente(false);
-        aoEnviar();
-        setFeedbackCidadao({
-          protocolo: Math.floor(100000 + Math.random() * 900000),
-          bairro: relatoBairro,
-          score: dataResp.score_veracidade,
-        });
-        enviarAoMapa({
-          type: 'RELOAD_RELATOS',
-          incluirPendentes: false,
-          lat: parseFloat(relatoLat),
-          lng: parseFloat(relatoLng),
-          customText: `⏳ Relato registrado (${relatoBairro}) e enviado para Curadoria ADM!`,
-        });
-      }
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const dataResp = await resp.json();
+      setRelatoDesc('');
+      setPontoMarcadoManualmente(false);
+      setUsarCentroBairro(false);
+      aoEnviar();
+      setFeedbackCidadao({
+        protocolo: dataResp.id_relato,
+        bairro: relatoBairro,
+        score: dataResp.score_veracidade,
+      });
+      enviarAoMapa({
+        type: 'RELOAD_RELATOS',
+        incluirPendentes: false,
+        lat,
+        lng,
+        customText: `⏳ Relato registrado (${relatoBairro}) e enviado para Curadoria ADM!`,
+      });
     } catch (err) {
-      console.error('Erro ao enviar relato:', err);
+      console.warn('Erro ao enviar relato:', err?.message || err);
+      setErroRelato('Não foi possível enviar o relato. Seu texto foi mantido: confira a conexão e tente de novo.');
     } finally {
       setEnviandoRelato(false);
     }
@@ -105,7 +146,10 @@ export function useRelato({ enviarAoMapa, ouvirPonto, abrirFormulario, fecharPai
     pickingPointOnMap,
     pontoMarcadoManualmente,
     relatoBairro,
-    setRelatoBairro,
+    escolherBairro,
+    usarCentroBairro,
+    confirmarCentroBairro,
+    erroRelato,
     relatoNivel,
     setRelatoNivel,
     relatoDesc,
@@ -113,9 +157,9 @@ export function useRelato({ enviarAoMapa, ouvirPonto, abrirFormulario, fecharPai
     relatoTel,
     setRelatoTel,
     relatoLat,
-    setRelatoLat,
+    setRelatoLat: digitarCoordenada(setRelatoLat),
     relatoLng,
-    setRelatoLng,
+    setRelatoLng: digitarCoordenada(setRelatoLng),
     enviandoRelato,
     feedbackCidadao,
     setFeedbackCidadao,

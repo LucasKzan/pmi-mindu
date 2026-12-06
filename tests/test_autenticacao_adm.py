@@ -154,6 +154,16 @@ class TestAutenticacaoADM(BaseAPI):
         for campo in ("assinantes_ativos", "chat_id", "template_alerta", "status_envio"):
             self.assertNotIn(campo, texto)
 
+    def test_relato_devolve_o_numero_gravado_como_protocolo(self):
+        ids = [json.loads(chamar("POST", "/api/webhook/relato", RELATO)[1])["id_relato"] for _ in range(2)]
+        self.assertEqual(ids[1], ids[0] + 1)
+        gravados = json.loads(chamar("GET", "/api/adm/relatos", token=self.entrar())[1])
+        self.assertIn(str(ids[1]), json.dumps(gravados))
+        linhas = main.SessionLocal()
+        self.addCleanup(linhas.close)
+        foto = linhas.execute(main.text("SELECT url_foto FROM relatos_comunidade WHERE id_relato = :i"), {"i": ids[1]}).scalar()
+        self.assertIsNone(foto)
+
     def test_publicacao_direta_exige_sessao(self):
         oficial = {**RELATO, "publicar_direto_adm": True}
         self.assertEqual(chamar("POST", "/api/webhook/relato", oficial)[0], 401)
