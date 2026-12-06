@@ -32,7 +32,7 @@ export default function Laudos({
                 {setorSelecionado.local} ({setorSelecionado.bairro} — Cota {setorSelecionado.cota_m}m)
               </span>
             </div>
-            <button
+            <button aria-label="Fechar laudo"
               onClick={() => setSetorSelecionado(null)}
               className="text-slate-400 hover:text-white text-xs px-1 font-bold"
             >

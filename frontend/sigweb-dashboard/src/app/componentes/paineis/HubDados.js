@@ -1,7 +1,9 @@
 "use client";
 
+import { numeroBR } from '../../lib/formatar';
 /** Download de dados */
 export default function HubDados({
+  resumo,
   hubDataset,
   setHubDataset,
   hubCotaMax,
@@ -46,10 +48,10 @@ export default function HubDados({
             </optgroup>
             <optgroup label="🗺️ Acervo Geoespacial Oficial da Bacia do Mindu">
               <option value="areas_risco_sgb">
-                ⚠️ Polígonos e Laudos de Risco Geológico/Hidrológico (SGB/CPRM — 79 áreas)
+                ⚠️ Polígonos e Laudos de Risco Geológico/Hidrológico (SGB/CPRM — {resumo?.total_setores_risco ?? '—'} áreas)
               </option>
               <option value="domicilios_inundacao">
-                🏠 Pontos de Domicílios Afetados por Inundação + Cota Hipsométrica (17.964 pts)
+                🏠 Pontos de Domicílios Afetados por Inundação + Cota Hipsométrica ({numeroBR(resumo?.total_domicilios_inundacao)} pts)
               </option>
               <option value="setores_censitarios_ibge">
                 📊 Malha de Setores Censitários IBGE recortados na Bacia (875 polígonos)
@@ -68,13 +70,13 @@ export default function HubDados({
         </div>
 
         {hubDataset === 'areas_risco_sgb' && (
-          <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-snug">
+          <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-snug">
             <b>Nota Metodológica (SGB):</b> Os setores de risco (Revisita 2019) e a carta de suscetibilidade (2024, 1:95.000) são produtos técnicos distintos. Nenhum deles equivale automaticamente à delimitação de uma inundação observada em campo.
           </div>
         )}
 
         {hubDataset === 'clima_hidrologia_online' && (
-          <div className="p-2.5 rounded-lg bg-sky-50 border border-sky-200 text-[11px] text-sky-900 leading-snug">
+          <div className="p-2.5 rounded-lg bg-sky-50 border border-sky-200 text-xs text-sky-900 leading-snug">
             <b>Nota Metodológica (Chuva &amp; Nível):</b> Séries pluviométricas (CEMADEN/INMET/Open-Meteo) e fluviométricas (ANA Est. 14990000 - Rio Negro) alimentam gráficos e indicadores; não constituem polígonos de inundação. Registros CEMADEN originais são em UTC.
           </div>
         )}

@@ -1,7 +1,7 @@
 import { comUnidade, numeroBR } from './formatar';
 
 /** Abre o boletim situacional para impressão em PDF */
-export function emitirBoletimPDF({ situacao, setoresFiltrados, totaisFiltrados, emSimulacao, descricaoCenario }) {
+export function emitirBoletimPDF({ resumo, situacao, setoresFiltrados, totaisFiltrados, emSimulacao, descricaoCenario }) {
   const dataHora = new Date().toLocaleString('pt-BR');
   const cotaAtual = comUnidade(situacao?.cota_rio_negro_m, 'm');
   const cotaEfetiva = comUnidade(situacao?.cota_efetiva_impacto_m, 'm');
@@ -92,11 +92,11 @@ export function emitirBoletimPDF({ situacao, setoresFiltrados, totaisFiltrados, 
         </div>
         <div class="kpi">
           <span>Domicílios na Cota Atual</span>
-          <strong>${domAfetados} / 17.964</strong>
+          <strong>${domAfetados} / ${numeroBR(resumo?.total_domicilios_inundacao)}</strong>
         </div>
         <div class="kpi">
           <span>Setores SGB Filtrados</span>
-          <strong>${totaisFiltrados.setores} de 79 áreas</strong>
+          <strong>${totaisFiltrados.setores} de ${resumo?.total_setores_risco ?? '—'} áreas</strong>
         </div>
         <div class="kpi">
           <span>Moradores em Risco (Filtro)</span>

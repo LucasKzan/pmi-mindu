@@ -48,29 +48,29 @@ export default function Prognostico({
         </p>
         <div className="grid grid-cols-3 gap-2.5 mt-3.5 pt-3 border-t border-[#1b4332] text-center">
           <div>
-            <span className="block text-[10px] font-bold text-emerald-200/80 uppercase">
+            <span className="block text-xs font-bold text-emerald-200/80 uppercase">
               Rio Negro (Est. 14990000)
             </span>
             <span className="text-base font-black text-cyan-300">
               {comUnidade(situacao?.cota_rio_negro_m, ' m')}
             </span>
-            <span className="block text-[10px] text-emerald-300/70">Porto de Manaus (ANA)</span>
+            <span className="block text-xs text-emerald-200/90">Porto de Manaus (ANA)</span>
           </div>
           <div>
-            <span className="block text-[10px] font-bold text-emerald-200/80 uppercase">
+            <span className="block text-xs font-bold text-emerald-200/80 uppercase">
               Igarapé do Mindu (Local)
             </span>
             <span className="text-base font-black text-amber-400">
               {situacao?.sobreelevacao_chuva_m != null ? `+${situacao.sobreelevacao_chuva_m} m` : 'indisponível'}
             </span>
-            <span className="block text-[10px] text-amber-200/70">Sem régua ANA ativa (estim.)</span>
+            <span className="block text-xs text-amber-200">Sem régua ANA ativa (estim.)</span>
           </div>
           <div>
-            <span className="block text-[10px] font-bold text-emerald-200/80 uppercase">Área Inundada Cota</span>
+            <span className="block text-xs font-bold text-emerald-200/80 uppercase">Área Inundada Cota</span>
             <span className="text-base font-black text-rose-400">
               {comUnidade(situacao?.area_inundada_estimada_km2, ' km²')}
             </span>
-            <span className="block text-[10px] text-emerald-300/70">Contexto hipsométrico</span>
+            <span className="block text-xs text-emerald-200/90">Contexto hipsométrico</span>
           </div>
         </div>
 

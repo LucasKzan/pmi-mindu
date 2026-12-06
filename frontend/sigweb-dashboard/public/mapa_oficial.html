@@ -363,7 +363,7 @@
                         ${bairroDetectado ? `<div class="sig-popup-row"><span>Bairro:</span><strong>${bairroDetectado}</strong></div>` : ''}
                         <div class="sig-popup-row"><span>Latitude:</span><code>${lat}</code></div>
                         <div class="sig-popup-row"><span>Longitude:</span><code>${lng}</code></div>
-                        <div style="font-size:10px; color:#16a34a; font-weight:600; margin-top:6px; text-align:center;">
+                        <div style="font-size:12px; color:#16a34a; font-weight:600; margin-top:6px; text-align:center;">
                             ✓ Localização capturada para envio do relato!
                         </div>
                     </div>
@@ -585,7 +585,7 @@
                             <div class="sig-popup-row"><span>Pessoas Expostas:</span><strong style="color:#dc2626;">${p.NUM_PESS} hab. (${p.NUM_EDIF} edif.)</strong></div>
                             <div class="sig-popup-row"><span>Código SGB:</span><code>${p.NUM_SETOR}</code></div>
                             <hr style="margin:6px 0; border:0; border-top:1px solid #f1f5f9;">
-                            <div style="font-size:11px; color:#475569; max-height:100px; overflow-y:auto; padding-right:2px; line-height:1.4;">
+                            <div style="font-size:12px; color:#475569; max-height:100px; overflow-y:auto; padding-right:2px; line-height:1.4;">
                                 <b>Diagnóstico:</b> ${p.DESCRICAO || ''}<br><br>
                                 <b>Intervenção:</b> <span style="color:#047857;">${p.SUG_INTERV || ''}</span>
                             </div>
@@ -703,7 +703,7 @@
                                     </div>
                                     <div class="sig-popup-row"><span>Bairro:</span><strong>${props.bairro}</strong></div>
                                     <div class="sig-popup-row"><span>Nível da Água:</span><strong style="color:#dc2626;">${props.nivel_agua}</strong></div>
-                                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:6px 8px; margin:6px 0; font-size:11px; color:#334155; font-style:italic;">
+                                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:6px 8px; margin:6px 0; font-size:12px; color:#334155; font-style:italic;">
                                         &ldquo;${props.descricao}&rdquo;
                                     </div>
                                     ${props.foto && String(props.foto).startsWith('/uploads/') ? `
@@ -711,12 +711,12 @@
                                             <a href="${API_URL}${props.foto}" target="_blank" title="Clique para ampliar a imagem">
                                                 <img src="${API_URL}${props.foto}" style="width:100%; max-height:140px; object-fit:cover; border-radius:8px; border:1px solid #e2e8f0; display:block; transition:transform 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
                                             </a>
-                                            <span style="font-size:9.5px; color:#64748b; text-align:center; display:block; margin-top:2px;">🔍 Clique na foto para ampliar</span>
+                                            <span style="font-size:12px; color:#64748b; text-align:center; display:block; margin-top:2px;">🔍 Clique na foto para ampliar</span>
                                         </div>
                                     ` : ''}
                                     <div class="sig-popup-row" style="margin-top:4px;">
                                         <span>Triagem IA/SIG:</span>
-                                        <span style="font-size:10.5px; font-weight:600; color:#0f766e;">${props.score_veracidade || 'Validado'}</span>
+                                        <span style="font-size:12px; font-weight:600; color:#0f766e;">${props.score_veracidade || 'Validado'}</span>
                                     </div>
                                 </div>
                             `);
@@ -764,7 +764,7 @@
                                 <div class="sig-popup-row"><span>Potência Térmica (FRP):</span><strong style="color:#b91c1c;">${f.potencia_frp_mw} MW</strong></div>
                                 <div class="sig-popup-row"><span>Período:</span><strong>${f.periodo} (${f.confianca})</strong></div>
                                 <div class="sig-popup-row"><span>Coordenadas:</span><code>${f.lat}, ${f.lng}</code></div>
-                                <div style="font-size:10px; color:#64748b; margin-top:6px; border-top:1px solid #f1f5f9; padding-top:4px;">
+                                <div style="font-size:12px; color:#64748b; margin-top:6px; border-top:1px solid #f1f5f9; padding-top:4px;">
                                     Fonte: NASA FIRMS (Fire Information for Resource Management)
                                 </div>
                             </div>
@@ -830,12 +830,14 @@
                 } else if (mode === 'RISCO_CPRM') {
                     map.addLayer(grpRiscoCPRM);
                     map.addLayer(grpCursos);
-                    badge.innerText = '🎯 Foco: 79 Setores de Risco SGB/CPRM (29.332 pessoas)';
+                    const feicoes = rawRiscoGeoJSON?.features || [];
+                    const pessoas = feicoes.reduce((total, f) => total + Number(f.properties.NUM_PESS || 0), 0);
+                    badge.innerText = `🎯 Foco: ${feicoes.length} Setores de Risco SGB/CPRM (${pessoas.toLocaleString('pt-BR')} pessoas)`;
                     badge.style.display = 'block';
                 } else if (mode === 'INUNDACAO') {
                     map.addLayer(grpHeatInundacao);
                     map.addLayer(grpBairros);
-                    badge.innerText = '🔥 Foco: 17.964 Domicílios Afetados por Inundação';
+                    badge.innerText = `🔥 Foco: ${rawPontosCota.length.toLocaleString('pt-BR')} Domicílios Afetados por Inundação`;
                     badge.style.display = 'block';
                 } else if (mode === 'HIDROGRAFIA') {
                     map.addLayer(grpDrenagem);
@@ -989,7 +991,7 @@
                         boundsCriticos = lCrit.getBounds();
                     }
                 }
-                badge.innerText = `${isVerde ? '🛡️' : '🚨'} ${nivelAlerta || 'ALERTA'}: Exibindo ${codigosCriticos?.length || 79} setores sob acompanhamento`;
+                badge.innerText = `${isVerde ? '🛡️' : '🚨'} ${nivelAlerta || 'ALERTA'}: Exibindo ${codigosCriticos?.length || rawRiscoGeoJSON?.features.length || 0} setores sob acompanhamento`;
                 badge.style.display = 'block';
                 if (boundsCriticos) {
                     map.fitBounds(boundsCriticos, { padding: [35, 35], maxZoom: 15 });
@@ -1062,7 +1064,7 @@
             div.innerHTML = `
                 <div id="legend-header" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer; gap:12px;">
                     <strong style="margin:0; border:0; padding:0;">🧭 N▲ | Legenda Cartográfica</strong>
-                    <span id="legend-toggle-btn" style="font-size:11px; font-weight:700; background:#1b4332; padding:2px 8px; border-radius:6px; border:1px solid #589632; color:#bbf7d0;">▼ Recolher</span>
+                    <span id="legend-toggle-btn" style="font-size:12px; font-weight:700; background:#1b4332; padding:2px 8px; border-radius:6px; border:1px solid #589632; color:#bbf7d0;">▼ Recolher</span>
                 </div>
                 <div id="legend-body" style="margin-top:8px; padding-top:8px; border-top:1px solid #1b4332;">
                     <i style="border: 2px dashed #f8fafc; background: transparent;"></i> Limite da Bacia (64,85 km²)<br>

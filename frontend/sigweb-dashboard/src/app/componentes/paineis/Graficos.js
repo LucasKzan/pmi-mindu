@@ -53,7 +53,7 @@ export default function Graficos({
           {analytics.graficos.por_tipologia
             .sort((a, b) => b.pessoas - a.pessoas)
             .map((item) => {
-              const pct = Math.round((item.pessoas / 29332) * 100);
+              const pct = Math.round((item.pessoas / analytics.resumo.total_pessoas_risco) * 100);
               return (
                 <div
                   key={item.tipologia_principal}

@@ -12,6 +12,9 @@ export default function GuiaRapido({ aoFechar }) {
       onClick={() => aoFechar()}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Como usar o SIGWEB Mindu"
         className="w-full max-w-md bg-slate-900 text-white rounded-2xl border border-slate-700 shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
@@ -26,6 +29,7 @@ export default function GuiaRapido({ aoFechar }) {
             </span>
           </div>
           <button
+            autoFocus
             onClick={() => aoFechar()}
             className="text-slate-400 hover:text-white text-xs px-2 py-1 rounded bg-slate-800 hover:bg-slate-700"
           >
@@ -94,6 +98,7 @@ export default function GuiaRapido({ aoFechar }) {
               {[1, 2, 3].map((step) => (
                 <button
                   key={step}
+                  aria-label={`Ir para o passo ${step}`}
                   onClick={() => setHelpStep(step)}
                   className={`w-2.5 h-2.5 rounded-full transition-all ${
                     helpStep === step ? 'bg-[#93c02b] w-6' : 'bg-slate-700 hover:bg-slate-600'

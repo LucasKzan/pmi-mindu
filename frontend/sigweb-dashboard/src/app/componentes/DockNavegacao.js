@@ -12,7 +12,7 @@ export default function DockNavegacao({
 }) {
   return (
     <>
-      <div className="absolute left-3 top-1/2 -translate-y-1/2 z-20 bg-[#081c15]/92 backdrop-blur-md p-1.5 rounded-2xl border border-[#1b4332] shadow-2xl flex flex-col items-center gap-2">
+      <div className="absolute left-3 top-1/2 -translate-y-1/2 z-20 bg-[#081c15]/92 backdrop-blur-md p-1.5 rounded-2xl border border-[#1b4332] shadow-2xl flex flex-col items-center gap-2 [@media(max-height:700px)]:gap-1">
         {[
           {
             id: 'SIMULADOR',
@@ -105,7 +105,9 @@ export default function DockNavegacao({
             <button
               key={btn.id}
               onClick={() => toggleDrawer(btn.id)}
-              className={`group relative w-11 h-11 flex items-center justify-center rounded-xl border transition-all cursor-pointer ${
+              aria-label={btn.label}
+              aria-pressed={isOpen}
+              className={`group relative w-11 h-11 [@media(max-height:700px)]:w-9 [@media(max-height:700px)]:h-9 flex items-center justify-center rounded-xl border transition-all cursor-pointer ${
                 isOpen
                   ? `${btn.activeClass} shadow-lg scale-105`
                   : 'bg-[#0b241c]/90 text-emerald-200/80 border-[#1b4332] hover:bg-[#133527] hover:text-[#93c02b] hover:border-[#589632]'
@@ -116,14 +118,14 @@ export default function DockNavegacao({
               {/* Badge compacto no canto superior direito do botão */}
               {btn.badge !== null && (
                 <span
-                  className={`absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-extrabold rounded-full shadow border border-slate-950 ${btn.badgeColor}`}
+                  className={`absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-xs font-extrabold rounded-full shadow border border-slate-950 ${btn.badgeColor}`}
                 >
                   {btn.badge}
                 </span>
               )}
 
               {/* Tooltip flutuante externo (não deforma a largura dos botões!) */}
-              <span className="pointer-events-none absolute left-14 px-2.5 py-1.5 rounded-lg bg-slate-950 text-white text-xs font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-xl border border-slate-700 z-50">
+              <span aria-hidden="true" className={`pointer-events-none absolute left-14 px-2.5 py-1.5 rounded-lg bg-slate-950 text-white text-xs font-semibold whitespace-nowrap transition-opacity shadow-xl border border-slate-700 z-50 group-hover:opacity-100 group-focus-visible:opacity-100 ${isOpen ? 'opacity-100' : 'opacity-0'}`}>
                 {btn.label}
               </span>
             </button>
@@ -145,6 +147,7 @@ export default function DockNavegacao({
           <a
             href="/adm"
             title="Acesso Restrito: Sala de Curadoria ADM"
+            aria-label="Acesso restrito: painel ADM"
             className="text-emerald-400/80 hover:text-amber-300 transition-colors"
           >
             🔒
@@ -155,6 +158,7 @@ export default function DockNavegacao({
         <button
           onClick={abrirGuia}
           title="Dúvidas de navegação? Clique para abrir o Guia Rápido de Ajuda."
+          aria-label="Abrir o guia rápido de ajuda"
           className="w-8 h-8 rounded-full bg-[#589632] hover:bg-[#93c02b] text-white hover:text-slate-950 font-black text-sm flex items-center justify-center shadow-lg border border-[#93c02b]/60 transition-all hover:scale-110 active:scale-95 cursor-pointer"
         >
           ?

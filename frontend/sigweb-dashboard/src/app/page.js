@@ -155,6 +155,18 @@ export default function Dashboard() {
     });
   }, [filtroCurso, filtroGrau, filtroTipologia, filtroBairro, sendToMap]);
 
+  // Esc fecha, nesta ordem: guia, marcação de ponto, painel
+  useEffect(() => {
+    const aoTeclar = (e) => {
+      if (e.key !== 'Escape') return;
+      if (showHelpModal) setShowHelpModal(false);
+      else if (pickingPointOnMap) relato.cancelarMarcacao();
+      else if (activeTab) fecharPaineis();
+    };
+    window.addEventListener('keydown', aoTeclar);
+    return () => window.removeEventListener('keydown', aoTeclar);
+  });
+
   const situacao = telemetria?.analise_situacional;
   const meteo = telemetria?.telemetria_tempo_real?.meteorologia_manaus;
   const ana = telemetria?.telemetria_tempo_real?.ana_hidrologia;
@@ -276,7 +288,7 @@ export default function Dashboard() {
         toggleDrawer={toggleDrawer}
         focarAlertas={focarAlertas}
         emitirBoletimPDF={() =>
-          emitirBoletimPDF({ situacao, setoresFiltrados, totaisFiltrados, emSimulacao, descricaoCenario })
+          emitirBoletimPDF({ resumo: analytics?.resumo, situacao, setoresFiltrados, totaisFiltrados, emSimulacao, descricaoCenario })
         }
         limparFiltros={limparFiltros}
         situacao={situacao}
@@ -348,6 +360,7 @@ export default function Dashboard() {
           >
             {activeTab === 'SIMULADOR' && (
               <Simulador
+                setores={analytics?.setores_risco}
                 filtroCurso={filtroCurso}
                 setFiltroCurso={setFiltroCurso}
                 filtroGrau={filtroGrau}
@@ -398,7 +411,7 @@ export default function Dashboard() {
               />
             )}
 
-            {activeTab === 'DATAHUB' && <HubDados {...hub} />}
+            {activeTab === 'DATAHUB' && <HubDados resumo={analytics?.resumo} {...hub} />}
 
             {activeTab === 'CIDADAO' && <Cidadao {...relato} />}
 

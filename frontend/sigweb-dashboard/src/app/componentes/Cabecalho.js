@@ -24,7 +24,7 @@ export default function Cabecalho({
   temFiltroAtivo,
 }) {
   return (
-    <header className="h-14 bg-[#081c15] text-white border-b border-[#1b4332] flex items-center justify-between px-4 shrink-0 z-30 shadow-lg relative">
+    <header className="min-h-14 py-2 flex-wrap gap-x-3 gap-y-1.5 bg-[#081c15] text-white border-b border-[#1b4332] flex items-center justify-between px-4 shrink-0 z-30 shadow-lg relative">
       {/* Linha superior de destaque em Verde QGIS */}
       <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#589632] via-[#93c02b] to-[#00a88f]" />
 
@@ -50,7 +50,7 @@ export default function Cabecalho({
       </div>
 
       {/* Painel Central Unificado de Telemetria (Estilo Painel QGIS Hidrológico) */}
-      <div className="hidden xl:flex items-center h-9 bg-[#0b241c] border border-[#1b4332] rounded-lg divide-x divide-[#1b4332] text-xs shadow-inner whitespace-nowrap">
+      <div className="hidden md:flex order-last w-full justify-start lg:justify-center overflow-x-auto 2xl:order-none 2xl:w-auto items-center h-9 shrink-0 bg-[#0b241c] border border-[#1b4332] rounded-lg divide-x divide-[#1b4332] text-xs shadow-inner whitespace-nowrap">
         {/* Estágio Operacional (Clicável para Diagnóstico + Destaque no Mapa) */}
         {situacao && (
           <button

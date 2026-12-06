@@ -40,7 +40,7 @@ export default function Cidadao({
             <span className="font-black text-sm">
               ✅ Relato Recebido! Protocolo #{feedbackCidadao.protocolo}
             </span>
-            <button
+            <button aria-label="Fechar aviso"
               onClick={() => setFeedbackCidadao(null)}
               className="text-emerald-700 font-bold text-xs px-1"
             >

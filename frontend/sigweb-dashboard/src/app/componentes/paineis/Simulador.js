@@ -1,7 +1,9 @@
 "use client";
 
+import { contarPor } from '../../lib/totais';
 /** Simulador de cota e chuva e filtros do mapa */
 export default function Simulador({
+  setores,
   filtroCurso,
   setFiltroCurso,
   filtroGrau,
@@ -155,9 +157,9 @@ export default function Simulador({
               onChange={(e) => setFiltroGrau(e.target.value)}
               className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:border-blue-600"
             >
-              <option value="TODOS">Grau de Risco: Todos (79 setores)</option>
-              <option value="Muito alto">🔴 Risco Muito Alto (11 setores)</option>
-              <option value="Alto">🟠 Risco Alto (68 setores)</option>
+              <option value="TODOS">Grau de Risco: Todos ({setores?.length ?? '—'} setores)</option>
+              <option value="Muito alto">🔴 Risco Muito Alto ({contarPor(setores, 'grau_risco', 'Muito alto')} setores)</option>
+              <option value="Alto">🟠 Risco Alto ({contarPor(setores, 'grau_risco', 'Alto')} setores)</option>
             </select>
           </div>
 
@@ -171,11 +173,11 @@ export default function Simulador({
               className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:border-blue-600"
             >
               <option value="TODOS">Tipologia: Todas</option>
-              <option value="Deslizamento">⛰️ Deslizamento (59)</option>
-              <option value="Enchente">🌊 Enchente (8)</option>
-              <option value="Alagamento">🌧️ Alagamento (5)</option>
-              <option value="Erosão">🏜️ Erosão / Ravina (4)</option>
-              <option value="Inundação">💧 Inundação (3)</option>
+              <option value="Deslizamento">⛰️ Deslizamento ({contarPor(setores, 'tipologia_principal', 'Deslizamento')})</option>
+              <option value="Enchente">🌊 Enchente ({contarPor(setores, 'tipologia_principal', 'Enchente')})</option>
+              <option value="Alagamento">🌧️ Alagamento ({contarPor(setores, 'tipologia_principal', 'Alagamento')})</option>
+              <option value="Erosão">🏜️ Erosão / Ravina ({contarPor(setores, 'tipologia_principal', 'Erosão')})</option>
+              <option value="Inundação">💧 Inundação ({contarPor(setores, 'tipologia_principal', 'Inundação')})</option>
             </select>
           </div>
 
