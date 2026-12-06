@@ -35,6 +35,28 @@ class TestFontesIndisponiveis(BaseAPI):
         self.assertEqual(main.buscar_infodengue_manaus_online(), [])
         self.assertEqual(main.buscar_infraestrutura_osm_mindu(), [])
 
+    def test_previsao_conta_as_proximas_horas_e_nao_desde_a_meia_noite(self):
+        horas = [f"2026-01-{dia:02d}T{h:02d}:00" for dia in (1, 2, 3) for h in range(24)]
+        # 10 mm por hora até 18h de hoje (passado), 1 mm por hora dali em diante
+        chuva = [10.0 if i <= 18 else 1.0 for i in range(len(horas))]
+        prob = [99 if i <= 18 else 40 for i in range(len(horas))]
+
+        def consultar(agora, serie):
+            resposta = {
+                "current": {"time": agora},
+                "hourly": {"time": horas, "precipitation": serie, "precipitation_probability": prob},
+            }
+            with mock.patch("urllib.request.urlopen", return_value=io.BytesIO(json.dumps(resposta).encode())):
+                return main.buscar_meteorologia_tempo_real_manaus()
+
+        meteo = consultar("2026-01-01T18:45", chuva)
+        self.assertEqual(meteo["previsao_6h_mm"], 6.0)
+        self.assertEqual(meteo["previsao_24h_mm"], 24.0)
+        self.assertEqual(meteo["probabilidade_chuva_24h_pct"], 40)
+        # Sem horário atual, ou sem 24 horas à frente, não há total
+        self.assertIsNone(consultar(None, chuva)["previsao_24h_mm"])
+        self.assertIsNone(consultar("2026-01-03T12:00", chuva)["previsao_24h_mm"])
+
     def test_tempo_real_nao_declara_alerta_nem_normalidade(self):
         status, texto = chamar("GET", "/api/hidrologia/tempo-real")
         self.assertEqual(status, 200)

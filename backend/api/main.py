@@ -311,8 +311,15 @@ def buscar_meteorologia_tempo_real_manaus():
             temp_c = _numero(curr.get("temperature_2m"))
             umidade = _numero(curr.get("relative_humidity_2m"))
 
-            precip_hourly = hourly.get("precipitation", [])[:24]
-            prob_hourly = hourly.get("precipitation_probability", [])[:24]
+            # A série horária começa à meia-noite: a janela parte da primeira hora posterior ao horário atual
+            agora_local = curr.get("time")
+            inicio = next(
+                (i for i, hora in enumerate(hourly.get("time", [])) if agora_local and hora > agora_local),
+                None
+            )
+            janela = slice(0, 0) if inicio is None else slice(inicio, inicio + 24)
+            precip_hourly = hourly.get("precipitation", [])[janela]
+            prob_hourly = hourly.get("precipitation_probability", [])[janela]
             chuva_prox_6h = _soma_completa(precip_hourly[:6], 6)
             chuva_prox_24h = _soma_completa(precip_hourly, 24)
             prob_validas = [v for v in prob_hourly if v is not None]
