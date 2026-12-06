@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import BackendStatusBanner from './BackendStatusBanner';
 import { getApiUrl } from './config';
 import { useMapa } from './hooks/useMapa';
+import { useTelemetria } from './hooks/useTelemetria';
 
 export default function Dashboard() {
   const [analytics, setAnalytics] = useState(null);
@@ -13,14 +14,6 @@ export default function Dashboard() {
   const [activeTab, setActiveTab] = useState(null);
   const [showIntroPortal, setShowIntroPortal] = useState(true);
   const [focusCard, setFocusCard] = useState('TODOS');
-
-  // Estados de Telemetria em Tempo Real, Diagnóstico e Prognóstico
-  const [telemetria, setTelemetria] = useState(null);
-  const [cotaSimulada, setCotaSimulada] = useState(null);
-  const [chuvaSimulada, setChuvaSimulada] = useState(null);
-  const [loadingTelemetria, setLoadingTelemetria] = useState(false);
-  const [lastUpdated, setLastUpdated] = useState(null);
-  const [timeAgoText, setTimeAgoText] = useState('Ao Vivo');
 
   // Command Palette (Busca Rápida de Bairros / Setores no Mapa)
   const [showSearchModal, setShowSearchModal] = useState(false);
@@ -81,6 +74,19 @@ export default function Dashboard() {
     setPickingPointOnMap(false);
     setActiveTab('CIDADAO');
   });
+
+  const {
+    telemetria,
+    cotaSimulada,
+    chuvaSimulada,
+    carregando: loadingTelemetria,
+    emSimulacao,
+    aoVivo,
+    rotuloStatus,
+    atualizar: atualizarTelemetria,
+    simular,
+    voltarAoTempoReal,
+  } = useTelemetria(sendToMap);
 
   // O mapa é criado na primeira vez que se sai da tela inicial e depois fica montado
   const [mapaIniciado, setMapaIniciado] = useState(false);
@@ -315,6 +321,7 @@ export default function Dashboard() {
         </style>
       </head>
       <body>
+        ${emSimulacao ? `<div style="background:#fbbf24; color:#0f172a; border:2px solid #92400e; padding:8px 12px; margin-bottom:14px; font-weight:800; text-align:center; text-transform:uppercase; -webkit-print-color-adjust:exact; print-color-adjust:exact;">Cenário simulado (${descricaoCenario}) — não representa a situação real</div>` : ''}
         <div class="header">
           <div>
             <h1 class="title">SIGWEB — BOLETIM HIDROLÓGICO E DE RISCO</h1>
@@ -345,7 +352,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div class="section-title">1. Diagnóstico Hidrometeorológico Atual</div>
+        <div class="section-title">1. Diagnóstico Hidrometeorológico ${emSimulacao ? 'do Cenário Simulado' : 'Atual'}</div>
         <div class="diag-box">
           ${diagStr}
         </div>
@@ -429,67 +436,6 @@ export default function Dashboard() {
       .catch((err) => console.warn('Dados analíticos locais não carregados:', err));
   }, []);
 
-  const carregarTelemetria = (cotaCustom = null, chuvaCustom = null) => {
-    setLoadingTelemetria(true);
-    const params = new URLSearchParams();
-    if (cotaCustom !== null) params.append('simular_cota_m', cotaCustom);
-    if (chuvaCustom !== null) params.append('simular_chuva_mm_h', chuvaCustom);
-
-    fetch(getApiUrl(`/api/hidrologia/tempo-real?${params.toString()}`))
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then((data) => {
-        setTelemetria(data);
-        setLoadingTelemetria(false);
-        setLastUpdated(new Date());
-        setTimeAgoText('Agora');
-        if ((cotaCustom !== null || chuvaCustom !== null) && data.analise_situacional.cota_efetiva_impacto_m != null) {
-          sendToMap({
-            type: 'SIMULATE_COTA',
-            cotaEfetiva: data.analise_situacional.cota_efetiva_impacto_m,
-            codigosCriticos: data.analise_situacional.codigos_setores_criticos,
-            reset: false,
-          });
-        }
-      })
-      .catch((err) => {
-        console.warn('API de telemetria indisponível no momento (backend offline):', err?.message || err);
-        setLoadingTelemetria(false);
-      });
-  };
-
-  // Atualização em tempo relativo para sensação de monitoramento vivo
-  useEffect(() => {
-    const calcTimeAgo = () => {
-      if (!lastUpdated) return;
-      const diffSec = Math.floor((new Date() - lastUpdated) / 1000);
-      if (diffSec < 45) {
-        setTimeAgoText('Agora');
-      } else if (diffSec < 90) {
-        setTimeAgoText('há 1 min');
-      } else {
-        const mins = Math.floor(diffSec / 60);
-        setTimeAgoText(`há ${mins} min`);
-      }
-    };
-
-    calcTimeAgo();
-    const interval = setInterval(calcTimeAgo, 15000);
-    return () => clearInterval(interval);
-  }, [lastUpdated]);
-
-  useEffect(() => {
-    carregarTelemetria(null, null);
-    const timer = setInterval(() => {
-      if (cotaSimulada === null && chuvaSimulada === null) {
-        carregarTelemetria(null, null);
-      }
-    }, 300000);
-    return () => clearInterval(timer);
-  }, []);
-
   useEffect(() => {
     sendToMap({
       type: 'APPLY_FILTERS',
@@ -515,10 +461,7 @@ export default function Dashboard() {
     setFiltroBairro('TODOS');
     setBuscaTexto('');
     setFocusCard('TODOS');
-    setCotaSimulada(null);
-    setChuvaSimulada(null);
-    carregarTelemetria(null, null);
-    sendToMap({ type: 'SIMULATE_COTA', reset: true });
+    voltarAoTempoReal();
     sendToMap({ type: 'FOCUS_MODE', mode: 'TODOS' });
   };
 
@@ -726,6 +669,11 @@ export default function Dashboard() {
   const ana = telemetria?.telemetria_tempo_real?.ana_hidrologia;
   const arQueimadas = telemetria?.telemetria_tempo_real?.qualidade_ar_queimadas;
 
+  const descricaoCenario = [
+    cotaSimulada !== null ? `cota de ${cotaSimulada.toLocaleString('pt-BR')} m` : null,
+    chuvaSimulada !== null ? `chuva de ${chuvaSimulada} mm/h` : null,
+  ].filter(Boolean).join(' e ') || 'valores informados no simulador';
+
   const temFiltroAtivo =
     filtroCurso !== 'TODOS' ||
     filtroGrau !== 'TODOS' ||
@@ -864,17 +812,17 @@ export default function Dashboard() {
 
           {/* Feedback Ao Vivo (Live Status Indicator + Botão de Recarregar Manual) */}
           <button
-            onClick={() => carregarTelemetria(cotaSimulada, chuvaSimulada)}
+            onClick={() => atualizarTelemetria()}
             disabled={loadingTelemetria}
             className="flex items-center gap-1.5 px-3 h-full text-emerald-200 hover:text-[#93c02b] hover:bg-[#133527] transition-all cursor-pointer group text-xs"
-            title="Telemetria em tempo real contínua. Clique para forçar uma nova sincronização com a ANA e Open-Meteo agora."
+            title="Clique para forçar uma nova sincronização com a ANA e Open-Meteo agora."
           >
             <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#93c02b] opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#589632]"></span>
+              {aoVivo && <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#93c02b] opacity-75"></span>}
+              <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${aoVivo ? 'bg-[#589632]' : emSimulacao ? 'bg-amber-400' : 'bg-slate-400'}`}></span>
             </span>
             <span className="font-semibold tracking-tight group-hover:text-[#93c02b] text-emerald-100">
-              {loadingTelemetria ? 'Sincronizando...' : `Ao Vivo • ${timeAgoText}`}
+              {rotuloStatus}
             </span>
             <svg
               className={`w-3.5 h-3.5 text-emerald-300 group-hover:text-[#93c02b] transition-transform ${
@@ -957,6 +905,19 @@ export default function Dashboard() {
           )}
         </div>
       </header>
+
+      {emSimulacao && (
+        <div role="status" className="bg-amber-400 text-slate-950 px-3 py-1.5 shrink-0 z-30 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-bold">
+          <span className="uppercase tracking-wider font-black">⚠️ Cenário simulado</span>
+          <span>{descricaoCenario}. Não é a situação real.</span>
+          <button
+            onClick={voltarAoTempoReal}
+            className="bg-slate-950 text-white px-2.5 py-1 rounded-md cursor-pointer hover:bg-slate-800"
+          >
+            Voltar ao tempo real
+          </button>
+        </div>
+      )}
 
       {/* ========================================================= */}
       {/* 2. FAIXA DOS 3 KPIs INTEGRADOS (APENAS QUANDO MAPA ABERTO)*/}
@@ -1650,9 +1611,7 @@ export default function Dashboard() {
                     <div className="flex items-center gap-1.5">
                       <button
                         onClick={() => {
-                          setCotaSimulada(30.02);
-                          setChuvaSimulada(50);
-                          carregarTelemetria(30.02, 50);
+                          simular(30.02, 50, 0);
                         }}
                         className="text-xs font-black bg-gradient-to-r from-red-600 to-amber-600 text-white px-2.5 py-1 rounded shadow-sm hover:brightness-110 cursor-pointer flex items-center gap-1"
                         title="Modo Apresentação / Banca: pré-carrega de imediato o cenário recorde da grande cheia de 2021 (30,02 m) com tempestade de 50 mm/h"
@@ -1662,10 +1621,7 @@ export default function Dashboard() {
                       {(cotaSimulada !== null || chuvaSimulada !== null) && (
                         <button
                           onClick={() => {
-                            setCotaSimulada(null);
-                            setChuvaSimulada(null);
-                            carregarTelemetria(null, null);
-                            sendToMap({ type: 'SIMULATE_COTA', reset: true });
+                            voltarAoTempoReal();
                           }}
                           className="text-xs bg-[#589632] hover:bg-[#93c02b] text-white hover:text-slate-950 font-bold px-2.5 py-1 rounded cursor-pointer transition-colors"
                         >
@@ -1688,16 +1644,14 @@ export default function Dashboard() {
                       type="range"
                       min="15"
                       max="60"
-                      step="1"
+                      step="0.01"
                       value={
                         cotaSimulada !== null
                           ? cotaSimulada
-                          : Math.round(situacao?.cota_rio_negro_m || 28)
+                          : situacao?.cota_rio_negro_m ?? 28
                       }
                       onChange={(e) => {
-                        const val = parseFloat(e.target.value);
-                        setCotaSimulada(val);
-                        carregarTelemetria(val, chuvaSimulada);
+                        simular(parseFloat(e.target.value), chuvaSimulada);
                       }}
                       className="w-full accent-blue-500 cursor-pointer h-2 bg-[#1b4332] rounded-lg"
                     />
@@ -1728,9 +1682,7 @@ export default function Dashboard() {
                           : Math.round(meteo?.chuva_momento_mm_h || 0)
                       }
                       onChange={(e) => {
-                        const val = parseFloat(e.target.value);
-                        setChuvaSimulada(val);
-                        carregarTelemetria(cotaSimulada, val);
+                        simular(cotaSimulada, parseFloat(e.target.value));
                       }}
                       className="w-full accent-amber-500 cursor-pointer h-2 bg-[#1b4332] rounded-lg"
                     />
