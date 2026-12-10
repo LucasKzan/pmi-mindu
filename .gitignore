@@ -38,3 +38,7 @@ data/raw/Adrielle_Dados/*.sbx
 .DS_Store
 Thumbs.db
 *.db-journal
+
+# Bancos locais e fotos enviadas por moradores (dados pessoais: nunca versionar)
+*.db
+backend/uploads/
