@@ -266,11 +266,11 @@ export default function AdminCuradoriaPage() {
 
   const limparBancoRelatos = async (apenasPendentes) => {
     const msg = apenasPendentes
-      ? 'Confirma a limpeza de todos os relatos PENDENTES da fila?'
-      : 'ATENÇÃO: Isso removerá TODOS os focos comunitários (incluindo os aprovados) do mapa público. Confirmar?';
+      ? 'Arquivar todos os relatos PENDENTES da fila?'
+      : 'ATENÇÃO: isso arquiva TODOS os focos comunitários (inclusive os aprovados) e os retira do mapa público. Confirmar?';
     if (!window.confirm(msg)) return;
     try {
-      const resp = await fetchAdm(`/api/webhook/relatos?apenas_pendentes=${apenasPendentes}`, { method: 'DELETE' });
+      const resp = await fetchAdm(`/api/webhook/relatos?apenas_pendentes=${apenasPendentes}&confirmar=ARQUIVAR`, { method: 'DELETE' });
       if (resp.ok) {
         carregarRelatos();
         carregarTelegramStatus();
@@ -295,7 +295,6 @@ export default function AdminCuradoriaPage() {
           bairro_relatado: oficialBairro,
           nivel_agua_estimado: oficialNivel,
           descricao: `[OFICIAL DEFESA CIVIL] ${oficialDesc.trim()}`,
-          url_foto: 'https://imgur.com/defesa_civil.jpg',
           latitude: parseFloat(oficialLat),
           longitude: parseFloat(oficialLng),
           publicar_direto_adm: true,
@@ -1036,9 +1035,9 @@ export default function AdminCuradoriaPage() {
                             </button>
                           )}
                           <button
-                            onClick={() => moderarItem(r.id, 'EXCLUIR', r.lat, r.lng)}
+                            onClick={() => window.confirm(`Arquivar o relato #${r.id}?`) && moderarItem(r.id, 'EXCLUIR', r.lat, r.lng)}
                             className="bg-slate-200 hover:bg-red-600 text-slate-700 hover:text-white font-bold px-2 py-1 rounded-lg text-[11px] transition-colors flex items-center justify-center cursor-pointer"
-                            title="Apagar definitivamente do banco SQLite"
+                            title="Arquivar: sai do mapa e da fila, mas continua na exportação" aria-label="Arquivar relato"
                           >
                             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -1674,7 +1673,7 @@ export default function AdminCuradoriaPage() {
                 {/* Bloco de Manutenção / Expurgo do Banco */}
                 <div className="p-4 rounded-xl bg-red-50/70 border border-red-200 space-y-3">
                   <h4 className="font-bold text-red-900 text-xs uppercase">
-                    ⚠️ 2. Operações de Limpeza e Reset do Mapa
+                    ⚠️ 2. Operações de Arquivamento de Relatos
                   </h4>
                   <p className="text-[11px] text-red-800">
                     Utilize os controles abaixo após o encerramento de um evento chuvoso ou para descartar filas de teste:
@@ -1684,13 +1683,13 @@ export default function AdminCuradoriaPage() {
                       onClick={() => limparBancoRelatos(true)}
                       className="w-full py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold shadow-sm transition-colors cursor-pointer"
                     >
-                      🧹 Limpar Apenas Relatos PENDENTES ({kpis.pendentes} registros)
+                      🧹 Arquivar Apenas Relatos PENDENTES ({kpis.pendentes} registros)
                     </button>
                     <button
                       onClick={() => limparBancoRelatos(false)}
                       className="w-full py-2.5 px-4 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold shadow-sm transition-colors cursor-pointer"
                     >
-                      🗑️ Zerar TODOS os Focos Comunitários do Mapa ({kpis.total} registros)
+                      🗑️ Arquivar TODOS os Focos Comunitários do Mapa ({kpis.total} registros)
                     </button>
                   </div>
                 </div>

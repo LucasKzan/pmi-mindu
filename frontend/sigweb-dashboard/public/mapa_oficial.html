@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mapa Oficial Multicamadas - PMI MINDU</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
     <style>
         html, body, #map {
             height: 100%;
@@ -244,8 +244,8 @@
 <body>
     <div id="filter-indicator" class="filter-badge">Filtro Ativo</div>
     <div id="map"></div>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+    <script src="/vendor/leaflet/leaflet.js"></script>
+    <script src="/vendor/leaflet/leaflet-heat.js"></script>
     <script>
         const map = L.map('map').setView([-3.059891, -59.967774], 12);
 
@@ -347,6 +347,15 @@
             return CheckGeoJSON(rawBairrosGeoJSON, 'NOME') || CheckGeoJSON(rawBairrosIBGEGeoJSON, 'NM_BAIRRO') || null;
         }
 
+        // Nenhum texto de dados (usuários, arquivos ou serviços externos) entra no HTML sem escape
+        const escaparHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+        // Escapa só os textos; números seguem numéricos para a formatação
+        const escaparProps = (o) => Object.fromEntries(
+            Object.entries(o || {}).map(([k, v]) => [k, typeof v === 'string' ? escaparHtml(v) : v])
+        );
+
         // Função centralizada: quando o Modo Mira está ativo, qualquer clique captura o ponto exato E detecta o Bairro automaticamente!
         function registrarPontoMira(latlng) {
             const lat = parseFloat(latlng.lat.toFixed(6));
@@ -360,7 +369,7 @@
                         <div class="sig-popup-header" style="background:#dbeafe; color:#1e40af;">
                             🎯 Ponto Marcado no Mapa
                         </div>
-                        ${bairroDetectado ? `<div class="sig-popup-row"><span>Bairro:</span><strong>${bairroDetectado}</strong></div>` : ''}
+                        ${bairroDetectado ? `<div class="sig-popup-row"><span>Bairro:</span><strong>${escaparHtml(bairroDetectado)}</strong></div>` : ''}
                         <div class="sig-popup-row"><span>Latitude:</span><code>${lat}</code></div>
                         <div class="sig-popup-row"><span>Longitude:</span><code>${lng}</code></div>
                         <div style="font-size:12px; color:#16a34a; font-weight:600; margin-top:6px; text-align:center;">
@@ -426,7 +435,7 @@
                     };
                 },
                 onEachFeature: (f, l) => {
-                    const p = f.properties;
+                    const p = escaparProps(f.properties);
                     l.bindPopup(`
                         <div class="sig-popup-card" style="min-width: 250px;">
                             <div class="sig-popup-header" style="background:#e0e7ff; color:#3730a3;">
@@ -472,7 +481,7 @@
                     };
                 },
                 onEachFeature: (f, l) => {
-                    const p = f.properties;
+                    const p = escaparProps(f.properties);
                     l.bindPopup(`
                         <div class="sig-popup-card" style="min-width: 230px;">
                             <div class="sig-popup-header" style="background:#fef3c7; color:#92400e;">
@@ -508,7 +517,7 @@
                         fillOpacity: 0.1
                     },
                     onEachFeature: (f, l) => {
-                        const p = f.properties;
+                        const p = escaparProps(f.properties);
                         l.bindPopup(`
                             <div class="sig-popup-card" style="min-width: 220px;">
                                 <div class="sig-popup-header" style="background:#ede9fe; color:#4338ca;">
@@ -567,7 +576,7 @@
                     };
                 },
                 onEachFeature: (f, l) => {
-                    const p = f.properties;
+                    const p = escaparProps(f.properties);
                     if (p.NUM_SETOR) {
                         sectorLayersByCod[p.NUM_SETOR] = l;
                     }
@@ -630,21 +639,25 @@
 
         // 8. Relatos Ciência Cidadã (API FastAPI - Dinâmico para localhost, Vercel ou Render)
         const urlParams = new URLSearchParams(window.location.search);
-        let API_URL = urlParams.get('apiUrl') || (
-            (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1')
-                ? 'https://pmi-mindu-backend.onrender.com'
-                : 'http://localhost:8000'
+        // A API só pode ser uma das conhecidas: um link forjado não troca o servidor do mapa
+        const API_PUBLICADA = 'https://pmi-mindu-backend.onrender.com';
+        const APIS_PERMITIDAS = new Set([
+            API_PUBLICADA,
+            'http://localhost:8000',
+            'http://127.0.0.1:8000',
+            `${window.location.protocol}//${window.location.hostname}:8000`
+        ]);
+        const apiPermitida = (url) => {
+            const limpa = String(url || '').replace(/\/+$/, ''); // evita "//api/..." (404)
+            return APIS_PERMITIDAS.has(limpa) ? limpa : null;
+        };
+        let API_URL = apiPermitida(urlParams.get('apiUrl')) || (
+            ['localhost', '127.0.0.1'].includes(window.location.hostname) ? 'http://localhost:8000' : API_PUBLICADA
         );
-
-        API_URL = API_URL.replace(/\/+$/, ''); // evita "//api/..." (404)
 
         let mostrarPendentesAdm = false;
         let tokenAdm = null; // recebido do painel ADM via postMessage
         let cargaRelatos = 0;
-        // Texto enviado por usuários nunca entra no HTML sem escape
-        const escaparHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[c]));
         function carregarRelatosCienciaCidada(incluirPendentes = mostrarPendentesAdm) {
             mostrarPendentesAdm = incluirPendentes;
             const carga = ++cargaRelatos;
@@ -742,7 +755,8 @@
                 .then(r => r.json())
                 .then(data => {
                     if (!data || !data.focos || !data.focos.length) return;
-                    data.focos.forEach(f => {
+                    data.focos.forEach(foco => {
+                        const f = escaparProps(foco);
                         // Ícone ou círculo estilizado para foco de queimada
                         const circle = L.circleMarker([f.lat, f.lng], {
                             radius: 8,
@@ -808,8 +822,8 @@
             }
 
             // Configuração dinâmica da URL da API vinda do React
-            if (msg.type === 'SET_API_URL' && msg.apiUrl) {
-                API_URL = msg.apiUrl;
+            if (msg.type === 'SET_API_URL' && apiPermitida(msg.apiUrl)) {
+                API_URL = apiPermitida(msg.apiUrl);
                 carregarRelatosCienciaCidada();
                 carregarFocosQueimadasNASA();
             }
@@ -926,7 +940,7 @@
                             fillOpacity: 0.8
                         },
                         onEachFeature: (f, l) => {
-                            const p = f.properties;
+                            const p = escaparProps(f.properties);
                             l.bindPopup(`
                                 <div class="sig-popup-card" style="min-width: 230px;">
                                     <div class="sig-popup-header" style="background:#fee2e2; color:#991b1b;">
@@ -966,14 +980,14 @@
                             fillOpacity: 0.65
                         },
                         onEachFeature: (f, l) => {
-                            const p = f.properties;
+                            const p = escaparProps(f.properties);
                             const isVerde = (nivelAlerta || '').toUpperCase().includes('VERDE');
                             const bgHeader = isVerde ? '#059669' : '#dc2626';
                             const iconHeader = isVerde ? '🛡️' : '🚨';
                             l.bindPopup(`
                                 <div class="sig-popup-card">
                                     <div class="sig-popup-header" style="background:${bgHeader}; color:#ffffff;">
-                                        ${iconHeader} Área sob ${nivelAlerta || 'ALERTA'}
+                                        ${iconHeader} Área sob ${escaparHtml(nivelAlerta || 'ALERTA')}
                                     </div>
                                     <div class="sig-popup-row"><span>Setor SGB:</span><code>${p.NUM_SETOR}</code></div>
                                     <div class="sig-popup-row"><span>Local:</span><strong>${p.LOCAL}</strong></div>
