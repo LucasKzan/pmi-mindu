@@ -118,4 +118,4 @@ Para eliminar a burocracia de cadastro de números de telefone e garantir confor
 3. **Acessar no Navegador:**
    * **Visão Pública da Sociedade:** `http://localhost:3000/`
    * **Sala de Curadoria e Comando ADM:** `http://localhost:3000/adm` *(senha definida em `SIGWEB_ADMIN_KEY`, no `backend/.env`)*
-   * **Documentação Interativa da API (Swagger):** `http://localhost:8000/docs`
+   * **Documentação Interativa da API (Swagger):** `http://localhost:8000/docs` (somente com `SIGWEB_DOCS=1` no `backend/.env`)

@@ -5,7 +5,7 @@ import { getApiUrl } from './config';
 
 /**
  * Faixa de aviso exibida quando o backend (API FastAPI) não responde.
- * Verifica a cada 15 s com um endpoint leve (/openapi.json).
+ * Verifica a cada 15 s com um endpoint leve (/api/saude).
  */
 export default function BackendStatusBanner() {
   const [offline, setOffline] = useState(false);
@@ -16,8 +16,8 @@ export default function BackendStatusBanner() {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 4000);
       try {
-        const r = await fetch(getApiUrl('/openapi.json'), { signal: ctrl.signal, cache: 'no-store' });
-        if (ativo) setOffline(!r.ok);
+        const r = await fetch(getApiUrl('/api/saude'), { signal: ctrl.signal, cache: 'no-store' });
+        if (ativo) setOffline(r.status >= 500); // 404 = API de versão anterior, ainda no ar
       } catch {
         if (ativo) setOffline(true);
       } finally {

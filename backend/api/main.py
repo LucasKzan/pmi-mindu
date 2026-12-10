@@ -23,6 +23,17 @@ import uuid
 import threading
 import hmac
 import secrets
+import html
+import logging
+import re
+
+from seguranca import (
+    CabecalhosSeguranca, LimitePorChave, NOME_FOTO, REGEX_ORIGEM_LOCAL, TAMANHO_MAX_FOTO,
+    assinar_foto, assinatura_valida, escapar_tg, ip_do_cliente, neutralizar_formula,
+    origens_permitidas, salvar_imagem_limpa,
+)
+
+registro = logging.getLogger("sigweb")
 
 # Carregamento nativo de variáveis de ambiente sem dependência externa
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -54,6 +65,7 @@ LOGIN_MAX_FALHAS = 5
 LOGIN_JANELA_S = 300
 _SESSOES_ADM = {}     # token -> instante de expiração
 _FALHAS_LOGIN = {}    # ip -> instantes das tentativas erradas
+_LIMITE_RELATO = LimitePorChave(maximo=10, janela_s=600)  # envios anônimos por IP
 
 def senha_adm_configurada() -> bool:
     return len(ADMIN_KEY) >= TAMANHO_MIN_SENHA and ADMIN_KEY not in SENHAS_RECUSADAS
@@ -120,12 +132,12 @@ def formatar_template_alerta(db, bairro, nivel_agua, descricao, lat, lng, score)
     except Exception:
         coord_lat, coord_lng = str(lat), str(lng)
     valores = {
-        "{bairro}": str(bairro or ""),
-        "{nivel_agua}": str(nivel_agua or ""),
-        "{descricao}": str(descricao or ""),
-        "{lat}": coord_lat,
-        "{lng}": coord_lng,
-        "{score}": str(score or ""),
+        "{bairro}": escapar_tg(bairro or ""),
+        "{nivel_agua}": escapar_tg(nivel_agua or ""),
+        "{descricao}": escapar_tg(descricao or ""),
+        "{lat}": escapar_tg(coord_lat),
+        "{lng}": escapar_tg(coord_lng),
+        "{score}": escapar_tg(score or ""),
     }
     for chave, valor in valores.items():
         tpl = tpl.replace(chave, valor)
@@ -205,9 +217,25 @@ def init_db():
                 data_disparo DATETIME DEFAULT CURRENT_TIMESTAMP
             )
         """))
+        conn.execute(text("""
+            CREATE TABLE IF NOT EXISTS auditoria_adm (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                acao TEXT,
+                detalhe TEXT,
+                ip TEXT,
+                data DATETIME DEFAULT CURRENT_TIMESTAMP
+            )
+        """))
         conn.commit()
 
 init_db()
+
+def registrar_auditoria(db: Session, acao: str, detalhe: str = "", ip: str = ""):
+    """Guarda quem fez o quê no ADM. O commit fica a cargo de quem chama."""
+    db.execute(
+        text("INSERT INTO auditoria_adm (acao, detalhe, ip) VALUES (:a, :d, :ip)"),
+        {"a": acao, "d": detalhe[:300], "ip": ip}
+    )
 
 # BASE_DIR já carregado com os .env no topo
 RAW_ADRIELLE_DIR = os.path.join(BASE_DIR, "data", "raw", "Adrielle_Dados")
@@ -964,44 +992,52 @@ def calcular_diagnostico_prognostico(cota_rio_m: float | None, chuva_mm_h: float
 # MODELOS DE DADOS E INICIALIZAÇÃO FASTAPI
 # =========================================================================
 class RelatoComunidadePayload(BaseModel):
-    telefone_anonimizado: str = Field(..., description="Últimos 4 dígitos para controle anônimo")
-    bairro_relatado: str
-    nivel_agua_estimado: str = Field(..., description="Ex: No tornozelo, Na cintura, No teto")
-    descricao: str
-    url_foto: str | None = None
-    latitude: float
-    longitude: float
+    telefone_anonimizado: str = Field(..., max_length=20, description="Últimos 4 dígitos para controle anônimo")
+    bairro_relatado: str = Field(..., min_length=1, max_length=120)
+    nivel_agua_estimado: str = Field(..., max_length=120, description="Ex: No tornozelo, Na cintura, No teto")
+    descricao: str = Field(..., max_length=1000)
+    url_foto: str | None = Field(None, max_length=300, description="Ignorado: fotos entram somente pelo bot")
+    latitude: float = Field(..., ge=-3.4, le=-2.7)    # região de Manaus
+    longitude: float = Field(..., ge=-60.3, le=-59.7)
     publicar_direto_adm: bool = False
 
+# A documentação interativa fica desligada, salvo com SIGWEB_DOCS=1
+_COM_DOCS = os.getenv("SIGWEB_DOCS", "") == "1"
 app = FastAPI(
     title="API PMI - MINDU (Hub Multi-Formato de Dados Abertos e Telemetria)",
-    description="IDE e Hub de Extração Geoespacial (.CSV, .GeoJSON, .SHP.zip, .GPKG, .KML) + Conectores Online"
+    description="IDE e Hub de Extração Geoespacial (.CSV, .GeoJSON, .SHP.zip, .GPKG, .KML) + Conectores Online",
+    docs_url="/docs" if _COM_DOCS else None,
+    redoc_url="/redoc" if _COM_DOCS else None,
+    openapi_url="/openapi.json" if _COM_DOCS else None
 )
 
-cors_env = os.getenv("ALLOWED_ORIGINS", "*")
-origins = [o.strip() for o in cors_env.split(",") if o.strip()] if cors_env != "*" else ["*"]
-
+app.add_middleware(CabecalhosSeguranca)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins if origins else ["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=origens_permitidas(os.getenv("ALLOWED_ORIGINS", "")),
+    allow_origin_regex=REGEX_ORIGEM_LOCAL,
+    allow_credentials=False,  # a sessão vai no cabeçalho Authorization, não em cookie
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
 )
+
+@app.get("/api/saude")
+def saude():
+    return {"status": "ok"}
 
 # Endpoint de Login e Autenticação Segura para o ADM
 class LoginPayload(BaseModel):
-    senha: str
+    senha: str = Field(..., max_length=200)
 
 @app.post("/api/adm/auth/login")
-def login_adm(payload: LoginPayload, request: Request):
+def login_adm(payload: LoginPayload, request: Request, db: Session = Depends(get_db)):
     """Valida a senha no backend e devolve um token de sessão temporário."""
     if not senha_adm_configurada():
         raise HTTPException(
             status_code=503,
             detail=f"ADM desativado: defina SIGWEB_ADMIN_KEY no backend/.env (mínimo {TAMANHO_MIN_SENHA} caracteres) e reinicie a API."
         )
-    ip = request.client.host if request.client else "?"
+    ip = ip_do_cliente(request)
     agora = time.time()
     falhas = [t for t in _FALHAS_LOGIN.get(ip, []) if agora - t < LOGIN_JANELA_S]
     _FALHAS_LOGIN[ip] = falhas
@@ -1009,12 +1045,16 @@ def login_adm(payload: LoginPayload, request: Request):
         raise HTTPException(status_code=429, detail="Muitas tentativas erradas. Aguarde alguns minutos.")
     if not hmac.compare_digest(payload.senha.strip().encode("utf-8"), ADMIN_KEY.encode("utf-8")):
         falhas.append(agora)
+        registrar_auditoria(db, "LOGIN_RECUSADO", "", ip)
+        db.commit()
         raise HTTPException(status_code=401, detail="Senha de administrador incorreta!")
     _FALHAS_LOGIN.pop(ip, None)
     for antigo in [t for t, exp in list(_SESSOES_ADM.items()) if exp <= agora]:
         _SESSOES_ADM.pop(antigo, None)
     token = secrets.token_urlsafe(32)
     _SESSOES_ADM[token] = agora + SESSAO_DURACAO_S
+    registrar_auditoria(db, "LOGIN", "", ip)
+    db.commit()
     return {"autenticado": True, "mensagem": "Autenticação realizada com sucesso!", "token": token}
 
 @app.post("/api/adm/auth/logout", dependencies=[Depends(exigir_adm)])
@@ -1022,11 +1062,33 @@ def logout_adm(authorization: str | None = Header(None)):
     _SESSOES_ADM.pop(authorization[7:].strip(), None)
     return {"mensagem": "Sessão encerrada."}
 
-# Pasta das fotos recebidas pelo Telegram (servidas em /uploads/...)
-from fastapi.staticfiles import StaticFiles
+# Pasta das fotos recebidas pelo Telegram (entregues por /uploads/..., ver servir_foto)
+from fastapi.responses import FileResponse
 UPLOADS_DIR = os.path.join(BASE_DIR, "backend", "uploads")
 os.makedirs(UPLOADS_DIR, exist_ok=True)
-app.mount("/uploads", StaticFiles(directory=UPLOADS_DIR), name="uploads")
+
+@app.get("/uploads/{nome}")
+def servir_foto(
+    nome: str,
+    t: str = Query(""),
+    db: Session = Depends(get_db),
+    authorization: str | None = Header(None)
+):
+    """Foto aprovada é pública; as demais exigem sessão ADM ou link assinado."""
+    inexistente = HTTPException(status_code=404, detail="Foto não encontrada.")
+    if not NOME_FOTO.fullmatch(nome):
+        raise inexistente
+    publica = db.execute(
+        text("SELECT 1 FROM relatos_comunidade WHERE url_foto = :u AND (status_validacao = 'APROVADO' OR status_validacao IS NULL)"),
+        {"u": f"/uploads/{nome}"}
+    ).fetchone() is not None
+    if not publica and not assinatura_valida(nome, t) and not sessao_adm_valida(authorization):
+        raise inexistente
+    caminho = os.path.join(UPLOADS_DIR, nome)
+    if not os.path.isfile(caminho):
+        raise inexistente
+    return FileResponse(caminho, headers={"Cache-Control": "public, max-age=300" if publica else "no-store"})
+
 
 def gerar_streaming_csv(linhas: list[dict], filename: str):
     output = io.StringIO()
@@ -1034,7 +1096,7 @@ def gerar_streaming_csv(linhas: list[dict], filename: str):
     if linhas:
         writer = csv.DictWriter(output, fieldnames=list(linhas[0].keys()), delimiter=";")
         writer.writeheader()
-        writer.writerows(linhas)
+        writer.writerows([{k: neutralizar_formula(v) for k, v in linha.items()} for linha in linhas])
     output.seek(0)
     return StreamingResponse(
         iter([output.getvalue()]),
@@ -1403,18 +1465,23 @@ def exportar_dados_csv_on_demand(
     raise HTTPException(status_code=400, detail="Tipo de exportação inválido.")
 
 @app.post("/api/webhook/relato", status_code=201)
-def receber_relato_cidadao(
+def rota_relato_publico(
     relato: RelatoComunidadePayload,
+    request: Request,
     db: Session = Depends(get_db),
     authorization: str | None = Header(None)
 ):
+    if relato.publicar_direto_adm:
+        exigir_adm(authorization)
+    elif not _LIMITE_RELATO.permitir(ip_do_cliente(request)):
+        raise HTTPException(status_code=429, detail="Muitos relatos em pouco tempo. Aguarde alguns minutos.")
+    return receber_relato_cidadao(relato, db)
+
+def receber_relato_cidadao(relato: RelatoComunidadePayload, db: Session, foto: str | None = None):
     """
     Recebe um novo foco informado pela população (entra como PENDENTE para curadoria ADM)
     ou publicado diretamente como APROVADO se autenticado pela Defesa Civil / ADM!
     """
-    if relato.publicar_direto_adm:
-        exigir_adm(authorization)
-
     lat, lng = relato.latitude, relato.longitude
     dentro_bbox = (-3.125 <= lat <= -3.000) and (-60.045 <= lng <= -59.910)
 
@@ -1463,13 +1530,15 @@ def receber_relato_cidadao(
             "bairro": relato.bairro_relatado,
             "nivel": relato.nivel_agua_estimado,
             "desc": relato.descricao,
-            "foto": relato.url_foto,
+            "foto": foto,
             "lng": relato.longitude,
             "lat": relato.latitude,
             "status_ini": status_ini,
             "score": score
         })
         id_relato = inserido.lastrowid
+        if is_adm_direto:
+            registrar_auditoria(db, "PUBLICACAO_DIRETA", f"relato {id_relato}")
         db.commit()
         telegram_res = None
         if is_adm_direto:
@@ -1492,9 +1561,10 @@ def receber_relato_cidadao(
             "score_veracidade": score,
             "telegram": telegram_res
         }
-    except Exception as e:
+    except Exception:
         db.rollback()
-        raise HTTPException(status_code=500, detail=f"Erro ao salvar relato: {str(e)}")
+        registro.exception("Falha ao salvar relato")
+        raise HTTPException(status_code=500, detail="Não foi possível salvar o relato.")
 
 @app.get("/api/mapa/relatos")
 def listar_relatos_geojson(
@@ -1504,7 +1574,7 @@ def listar_relatos_geojson(
 ):
     if incluir_pendentes:
         exigir_adm(authorization)
-        query = text("SELECT * FROM relatos_comunidade WHERE status_validacao NOT IN ('REJEITADO', 'ENCERRADO') ORDER BY id_relato DESC")
+        query = text("SELECT * FROM relatos_comunidade WHERE status_validacao NOT IN ('REJEITADO', 'ENCERRADO', 'ARQUIVADO') ORDER BY id_relato DESC")
     else:
         query = text("SELECT * FROM relatos_comunidade WHERE status_validacao = 'APROVADO' OR status_validacao IS NULL ORDER BY id_relato DESC")
     try:
@@ -1525,22 +1595,23 @@ def listar_relatos_geojson(
                     "bairro": row.bairro_relatado,
                     "nivel_agua": row.nivel_agua_estimado,
                     "descricao": row.descricao,
-                    "foto": row.url_foto,
+                    "foto": assinar_foto(row.url_foto, SESSAO_DURACAO_S) if incluir_pendentes else row.url_foto,
                     "status": st,
                     "score_veracidade": sc,
                     "data_relato": str(dt)
                 }
             })
         return {"type": "FeatureCollection", "features": features}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Erro ao buscar relatos: {str(e)}")
+    except Exception:
+        registro.exception("Falha ao listar relatos")
+        raise HTTPException(status_code=500, detail="Não foi possível buscar os relatos.")
 
 @app.get("/api/adm/relatos", dependencies=[Depends(exigir_adm)])
 def listar_todos_relatos_adm(db: Session = Depends(get_db)):
     """
     Lista completa de relatos (PENDENTES, APROVADOS e REJEITADOS) para a aba de Curadoria ADM.
     """
-    query = text("SELECT * FROM relatos_comunidade ORDER BY id_relato DESC")
+    query = text("SELECT * FROM relatos_comunidade WHERE COALESCE(status_validacao, '') <> 'ARQUIVADO' ORDER BY id_relato DESC")
     rows = db.execute(query).fetchall()
     itens = []
     for r in rows:
@@ -1550,7 +1621,7 @@ def listar_todos_relatos_adm(db: Session = Depends(get_db)):
             "bairro": r.bairro_relatado,
             "nivel_agua": r.nivel_agua_estimado,
             "descricao": r.descricao,
-            "foto": r.url_foto,
+            "foto": assinar_foto(r.url_foto, SESSAO_DURACAO_S),
             "lat": r.latitude,
             "lng": r.longitude,
             "status": getattr(r, "status_validacao", None) or "APROVADO",
@@ -1568,7 +1639,7 @@ def historico_relatos(dias: int = Query(30, ge=1, le=365), db: Session = Depends
     hoje = datetime.now().date()
     inicio = hoje - timedelta(days=dias - 1)
     rows = db.execute(
-        text("SELECT date(data_relato) AS dia, status_validacao AS st, bairro_relatado AS bairro FROM relatos_comunidade WHERE date(data_relato) >= :d"),
+        text("SELECT date(data_relato) AS dia, status_validacao AS st, bairro_relatado AS bairro FROM relatos_comunidade WHERE date(data_relato) >= :d AND COALESCE(status_validacao, '') <> 'ARQUIVADO'"),
         {"d": inicio.isoformat()}
     ).fetchall()
     por_dia = {(inicio + timedelta(days=i)).isoformat(): 0 for i in range(dias)}
@@ -1645,7 +1716,7 @@ def sincronizar_assinantes_telegram(db: Session, bot_token: str, updates: list |
                             try:
                                 welcome_html = (
                                     f"✅ <b>CONECTADO AO SIGWEB — BACIA DO MINDU (MANAUS/AM)</b>\n\n"
-                                    f"Olá, <b>{title}</b>! Você agora faz parte da rede de <b>Broadcast Oficial de Alertas Hidrológicos e Defesa Civil</b> da Sub-Bacia do Igarapé do Mindu.\n\n"
+                                    f"Olá, <b>{escapar_tg(title)}</b>! Você agora faz parte da rede de <b>Broadcast Oficial de Alertas Hidrológicos e Defesa Civil</b> da Sub-Bacia do Igarapé do Mindu.\n\n"
                                     f"📡 Sempre que um novo foco de inundação for validado pela Curadoria ou houver mudança no nível de alerta (ANA / INMET / SGB), você receberá o aviso e o pino de localização GPS automaticamente aqui!"
                                 )
                                 w_payload = json.dumps({
@@ -1765,8 +1836,7 @@ def disparar_telegram_broadcast(
             status_envio = f"FALHA NO CANAL ({erros_canal[0]} -> Adicione @sigweb_mindu_bot como Administrador do canal @alertasigweb!)"
 
     # Limpa tags HTML simples para salvar versão legível no feed público da interface web
-    import re
-    texto_limpo = re.sub(r"<[^>]+>", "", texto_html).strip()
+    texto_limpo = html.unescape(re.sub(r"<[^>]+>", "", texto_html)).strip()
 
     db.execute(
         text("""
@@ -1822,19 +1892,12 @@ def _tg_baixar_foto(tk: str, file_id: str) -> str:
     caminho = res.get("file_path", "")
     tamanho = res.get("file_size", 0)
     
-    # Validação de segurança: tamanho máximo 5MB
-    if tamanho > 5 * 1024 * 1024:
+    if tamanho > TAMANHO_MAX_FOTO:
         raise ValueError("Foto excede o limite máximo permitido de 5MB")
-        
-    ext = os.path.splitext(caminho)[1].lower() or ".jpg"
-    if ext not in [".jpg", ".jpeg", ".png", ".webp"]:
-        ext = ".jpg"
-        
-    nome = f"tg_{int(time.time())}_{uuid.uuid4().hex[:6]}{ext}"
-    with urllib.request.urlopen(f"https://api.telegram.org/file/bot{tk}/{caminho}", timeout=20) as r, \
-            open(os.path.join(UPLOADS_DIR, nome), "wb") as f:
-        shutil.copyfileobj(r, f)
-    return f"/uploads/{nome}"
+
+    with urllib.request.urlopen(f"https://api.telegram.org/file/bot{tk}/{caminho}", timeout=20) as r:
+        dados = r.read(TAMANHO_MAX_FOTO + 1)
+    return f"/uploads/{salvar_imagem_limpa(dados, UPLOADS_DIR)}"
 
 def _detectar_bairro(lat: float, lng: float) -> str:
     global _BAIRROS_GDF
@@ -1893,12 +1956,12 @@ def _tg_processar_mensagem(tk: str, msg: dict):
                     telefone_anonimizado=f"TG-{cid[-4:]}",
                     bairro_relatado=_detectar_bairro(lat, lng),
                     nivel_agua_estimado="Não informado (via Telegram)",
-                    descricao=(pend["desc"] if pend and pend["desc"] else "Relato enviado pelo Telegram"),
-                    url_foto=pend["foto"] if pend else None,
+                    descricao=(pend["desc"][:1000] if pend and pend["desc"] else "Relato enviado pelo Telegram"),
                     latitude=lat,
                     longitude=lng
                 ),
-                db
+                db,
+                foto=pend["foto"] if pend else None
             )
             _TG_ULTIMO_RELATO[cid] = agora
             _tg_responder(tk, cid, "✅ <b>Relato recebido!</b> Ele será analisado pela Curadoria do SIGWEB. Obrigado por colaborar!")
@@ -1948,17 +2011,21 @@ def iniciar_poller_telegram():
 @app.patch("/api/adm/relatos/{id_relato}", dependencies=[Depends(exigir_adm)])
 def moderar_relato_adm(id_relato: int, payload: ModerarRelatoPayload, db: Session = Depends(get_db)):
     acao = payload.acao.upper()
+    if acao not in ("APROVADO", "REJEITADO", "ENCERRADO", "PENDENTE", "EXCLUIR"):
+        raise HTTPException(status_code=422, detail="Ação de moderação inválida.")
     row = db.execute(text("SELECT * FROM relatos_comunidade WHERE id_relato = :id"), {"id": id_relato}).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Relato não encontrado.")
+    novo = "ARQUIVADO" if acao == "EXCLUIR" else acao
+    db.execute(
+        text("UPDATE relatos_comunidade SET status_validacao = :st WHERE id_relato = :id"),
+        {"st": novo, "id": id_relato}
+    )
+    registrar_auditoria(db, f"RELATO_{novo}", f"relato {id_relato} (antes: {row.status_validacao})")
+    db.commit()
     if acao == "EXCLUIR":
-        db.execute(text("DELETE FROM relatos_comunidade WHERE id_relato = :id"), {"id": id_relato})
-        db.commit()
-        return {"mensagem": f"Relato #{id_relato} excluído permanentemente!"}
+        return {"mensagem": f"Relato #{id_relato} arquivado: saiu do mapa e da fila."}
     else:
-        db.execute(
-            text("UPDATE relatos_comunidade SET status_validacao = :st WHERE id_relato = :id"),
-            {"st": acao, "id": id_relato}
-        )
-        db.commit()
         tg_info = None
         if acao == "APROVADO" and row:
             msg_tg = formatar_template_alerta(
@@ -1977,8 +2044,8 @@ def moderar_relato_adm(id_relato: int, payload: ModerarRelatoPayload, db: Sessio
         if acao == "ENCERRADO" and row:
             msg_enc = (
                 f"✅ <b>ALAGAMENTO ENCERRADO — SIGWEB BACIA DO MINDU</b>\n\n"
-                f"📍 <b>Bairro:</b> {row.bairro_relatado}\n"
-                f"🌊 A situação reportada em <b>{row.bairro_relatado}</b> foi normalizada e o ponto foi removido do mapa público.\n\n"
+                f"📍 <b>Bairro:</b> {escapar_tg(row.bairro_relatado)}\n"
+                f"🌊 A situação reportada em <b>{escapar_tg(row.bairro_relatado)}</b> foi normalizada e o ponto foi removido do mapa público.\n\n"
                 f"🙏 Obrigado por colaborar com o monitoramento."
             )
             tg_info = disparar_telegram_broadcast(
@@ -2000,12 +2067,13 @@ def aprovar_lote_alta_confiabilidade(db: Session = Depends(get_db)):
         SET status_validacao = 'APROVADO'
         WHERE status_validacao = 'PENDENTE' AND score_veracidade LIKE '%ALTA%'
     """))
+    registrar_auditoria(db, "APROVACAO_EM_LOTE", "relatos " + ",".join(str(r.id_relato) for r in pendentes_alta))
     db.commit()
     if pendentes_alta:
         bairros_str = ", ".join(sorted(list({r.bairro_relatado for r in pendentes_alta})))
         msg_lote = (
             f"🚨 <b>LOTE DE {len(pendentes_alta)} ALERTAS VALIDADOS — SIGWEB MINDU</b>\n\n"
-            f"📍 <b>Bairros Atingidos:</b> {bairros_str}\n"
+            f"📍 <b>Bairros Atingidos:</b> {escapar_tg(bairros_str)}\n"
             f"🛡️ <b>Auditoria Geoespacial:</b> {len(pendentes_alta)} ocorrências com ALTA CONFIABILIDADE (cruzamento SGB/CPRM) acabam de ser homologadas no mapa oficial.\n\n"
             f"🗺️ Consulte os pinos em tempo real no painel público SIGWEB Mindu."
         )
@@ -2090,6 +2158,7 @@ def salvar_config_telegram(payload: ConfigTelegramPayload, db: Session = Depends
             "auto": 1 if payload.auto_disparo else 0
         }
     )
+    registrar_auditoria(db, "CONFIG_TELEGRAM", f"canal {payload.link_canal.strip()}")
     db.commit()
     return {"mensagem": "Configuração do Bot e Canal Telegram salva com sucesso!"}
 
@@ -2143,12 +2212,14 @@ def disparar_boletim_telegram_adm(payload: DisparoManualTelegramPayload, db: Ses
     prob = meteo["probabilidade_chuva_24h_pct"]
     txt_cota = f"{cota_rn:.2f}m" if cota_rn is not None else "indisponível"
     txt_chuva = f"{chuva_24h}mm" if chuva_24h is not None else "indisponível"
+    registrar_auditoria(db, "DISPARO_BOLETIM", f"{payload.tipo_boletim} | {payload.bairro_alvo}")
+    db.commit()
 
     if payload.tipo_boletim.upper() == "PERSONALIZADO" and payload.mensagem_customizada.strip():
         msg_html = (
             f"📢 <b>COMUNICADO OFICIAL DEFESA CIVIL — SIGWEB BACIA DO MINDU</b>\n\n"
-            f"📍 <b>Área de Abrangência:</b> {payload.bairro_alvo}\n"
-            f"📝 <b>Mensagem:</b> {payload.mensagem_customizada.strip()}\n\n"
+            f"📍 <b>Área de Abrangência:</b> {escapar_tg(payload.bairro_alvo)}\n"
+            f"📝 <b>Mensagem:</b> {escapar_tg(payload.mensagem_customizada.strip())}\n\n"
             f"📊 <b>Telemetria Atual:</b> Rio Negro {txt_cota} | Previsão Chuva 24h: {txt_chuva}\n"
             f"☎️ <b>Emergência:</b> 199 (Defesa Civil) | 193 (Corpo de Bombeiros)"
         )
@@ -2201,6 +2272,8 @@ def exportar_relatos_adm(
     db: Session = Depends(get_db)
 ):
     agora_str = datetime.now().strftime("%Y%m%d_%H%M")
+    registrar_auditoria(db, "EXPORTACAO_RELATOS", f"{formato} | apenas_aprovados={apenas_aprovados}")
+    db.commit()
     if apenas_aprovados:
         query = text("SELECT * FROM relatos_comunidade WHERE status_validacao = 'APROVADO' ORDER BY id_relato DESC")
     else:
@@ -2252,18 +2325,22 @@ def exportar_relatos_adm(
 @app.delete("/api/webhook/relatos", dependencies=[Depends(exigir_adm)])
 def limpar_todos_relatos(
     apenas_pendentes: bool = Query(False),
+    confirmar: str = Query("", description="Envie ARQUIVAR para confirmar"),
     db: Session = Depends(get_db)
 ):
+    """Arquiva em vez de apagar: o registro continua no banco e na exportação."""
+    if confirmar != "ARQUIVAR":
+        raise HTTPException(status_code=400, detail="Confirmação ausente: nada foi alterado.")
+    filtro = "status_validacao = 'PENDENTE'" if apenas_pendentes else "COALESCE(status_validacao, '') <> 'ARQUIVADO'"
     try:
-        if apenas_pendentes:
-            db.execute(text("DELETE FROM relatos_comunidade WHERE status_validacao = 'PENDENTE'"))
-        else:
-            db.execute(text("DELETE FROM relatos_comunidade"))
+        total = db.execute(text(f"UPDATE relatos_comunidade SET status_validacao = 'ARQUIVADO' WHERE {filtro}")).rowcount
+        registrar_auditoria(db, "ARQUIVAMENTO_EM_MASSA", f"{total} relatos | apenas_pendentes={apenas_pendentes}")
         db.commit()
-        return {"mensagem": "Alertas comunitários removidos com sucesso!", "total_restante": 0}
-    except Exception as e:
+        return {"mensagem": f"{total} alertas comunitários arquivados.", "arquivados": total}
+    except Exception:
         db.rollback()
-        raise HTTPException(status_code=500, detail=f"Erro ao limpar relatos: {str(e)}")
+        registro.exception("Falha ao arquivar relatos")
+        raise HTTPException(status_code=500, detail="Não foi possível arquivar os relatos.")
 
 if __name__ == "__main__":
     import uvicorn

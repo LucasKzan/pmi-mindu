@@ -46,13 +46,14 @@ RELATO = {
 }
 
 
-def chamar(metodo, url, corpo=None, token=None):
+def chamar(metodo, url, corpo=None, token=None, cabecalhos=None, resposta=None):
     """Chama o app ASGI em memória (sem evento de startup, logo sem o poller do Telegram)."""
     u = urlsplit(url)
     body = json.dumps(corpo if corpo is not None else {}).encode()
     headers = [(b"content-type", b"application/json")]
     if token:
         headers.append((b"authorization", f"Bearer {token}".encode()))
+    headers += [(k.lower().encode(), v.encode()) for k, v in (cabecalhos or {}).items()]
     escopo = {
         "type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": metodo,
         "scheme": "http", "path": u.path, "raw_path": u.path.encode(), "query_string": u.query.encode(),
@@ -73,13 +74,15 @@ def chamar(metodo, url, corpo=None, token=None):
         async def send(m):
             if m["type"] == "http.response.start":
                 saida["status"] = m["status"]
+                if resposta is not None:
+                    resposta.update({k.decode().lower(): v.decode() for k, v in m["headers"]})
             else:
                 saida["body"] += m.get("body", b"")
 
         await main.app(escopo, receive, send)
 
     asyncio.run(executar())
-    return saida["status"], saida["body"].decode("utf-8-sig")
+    return saida["status"], saida["body"].decode("utf-8-sig", errors="replace")
 
 
 class BaseAPI(unittest.TestCase):
@@ -98,6 +101,7 @@ class BaseAPI(unittest.TestCase):
             ("TELEGRAM_BOT_TOKEN", ""),
             ("_SESSOES_ADM", {}),
             ("_FALHAS_LOGIN", {}),
+            ("_LIMITE_RELATO", main.LimitePorChave(10, 600)),
         ):
             p = mock.patch.object(main, alvo, valor)
             p.start()
