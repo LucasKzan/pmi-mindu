@@ -159,19 +159,24 @@ export default function AdminCuradoriaPage() {
   };
 
   useEffect(() => {
-    if (autenticado) {
+    if (!autenticado) return;
+    // Adiado para fora do corpo do efeito: as duas cargas atualizam o estado ao começar
+    const t = setTimeout(() => {
       carregarRelatos();
       carregarTelegramStatus();
-    }
+    }, 0);
+    return () => clearTimeout(t);
   }, [autenticado]);
 
   useEffect(() => {
-    if (autenticado && abaAdm === 'HISTORICO') {
+    if (!(autenticado && abaAdm === 'HISTORICO')) return;
+    const t = setTimeout(() => {
       fetchAdm(`/api/adm/historico?dias=${histDias}`)
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => setHistorico(d))
         .catch(() => {});
-    }
+    }, 0);
+    return () => clearTimeout(t);
   }, [autenticado, abaAdm, histDias, relatos, fetchAdm]);
 
   useEffect(() => {

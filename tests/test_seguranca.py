@@ -141,7 +141,7 @@ class TestFotos(BaseAPI):
     def test_metadados_sao_removidos_e_arquivo_falso_recusado(self):
         with Image.open(os.path.join(self.pasta, self.nome)) as img:
             self.assertEqual(dict(img.getexif()), {})
-        with self.assertRaises(Exception):
+        with self.assertRaises(ValueError):
             seguranca.salvar_imagem_limpa(b"<script>alert(1)</script>", self.pasta)
 
 

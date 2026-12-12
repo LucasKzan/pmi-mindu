@@ -1,0 +1,11 @@
+# Verificações de qualidade. Regras: erros de sintaxe/lógica (E9, F) e armadilhas comuns (B), sem estilo.
+line-length = 120
+target-version = "py312"
+extend-exclude = ["frontend", "data", "analysis"]
+
+[lint]
+select = ["E9", "F", "B"]
+ignore = [
+  "B008",  # Depends()/Query() em argumentos é o padrão do FastAPI
+  "B904",  # encadear exceções não muda o resultado das respostas HTTP
+]

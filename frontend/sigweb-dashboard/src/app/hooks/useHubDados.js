@@ -8,8 +8,8 @@ export function useHubDados({ ativo, filtroCurso, filtroBairro, filtroGrau, filt
   const [hubDataset, setHubDataset] = useState('areas_risco_sgb');
   const [hubCotaMax, setHubCotaMax] = useState(115);
   const [hubDiasHist, setHubDiasHist] = useState(30);
-  const [hubPreview, setHubPreview] = useState(null);
-  const [loadingHub, setLoadingHub] = useState(false);
+  // Guarda a consulta a que a resposta pertence: "carregando" é só a consulta atual ainda não respondida
+  const [resultado, setResultado] = useState({ consulta: null, dados: null });
 
   const parametros = () =>
     new URLSearchParams({
@@ -26,18 +26,17 @@ export function useHubDados({ ativo, filtroCurso, filtroBairro, filtroGrau, filt
   useEffect(() => {
     if (!ativo) return;
     const ctrl = new AbortController();
-    setLoadingHub(true);
     fetch(getApiUrl(`/api/hub/preview?${consulta}`), { signal: ctrl.signal })
       .then((r) => r.json()) // em caso de erro, o corpo traz o motivo em "detail"
-      .then((d) => {
-        setHubPreview(d);
-        setLoadingHub(false);
-      })
+      .then((d) => setResultado({ consulta, dados: d }))
       .catch(() => {
-        if (!ctrl.signal.aborted) setLoadingHub(false);
+        if (!ctrl.signal.aborted) setResultado((r) => ({ consulta, dados: r.dados }));
       });
     return () => ctrl.abort();
   }, [ativo, consulta]);
+
+  const hubPreview = resultado.dados;
+  const loadingHub = ativo && resultado.consulta !== consulta;
 
   const getHubDownloadUrl = (formato) => getApiUrl(`/api/hub/download?${consulta}&formato=${formato}`);
 
