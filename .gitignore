@@ -52,3 +52,6 @@ desktop.ini
 
 # Backups de producao (dados de moradores)
 backups/
+
+# Registro detalhado de riscos: nao publicar
+docs/seguranca/privado/

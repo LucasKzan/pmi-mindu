@@ -194,6 +194,13 @@ export default function Cidadao({
           </p>
         )}
 
+        <p className="text-[11px] leading-snug text-slate-600">
+          <b>Privacidade:</b> guardamos o local, o bairro, o nível da água, a descrição e, se informados, os 4 dígitos
+          do telefone. Depois de aprovado, o relato aparece no mapa público (sem o telefone). Após 1 ano, apagamos a
+          descrição e os dígitos e deixamos só o local aproximado. Não escreva nomes, telefones ou endereços na
+          descrição.
+        </p>
+
         <button
           type="submit"
           disabled={enviandoRelato}

@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException, Depends, Query, Header, Request
 from fastapi.responses import Response, StreamingResponse
 from backup import criar_backup
+from retencao import aplicar_retencao
 from pydantic import BaseModel, Field
 from datetime import datetime, timedelta
 from sqlalchemy import create_engine, text
@@ -2032,6 +2033,30 @@ def _tg_poll_loop():
         except Exception:
             pass
         time.sleep(4)
+
+def _executar_retencao():
+    """Aplica o prazo de guarda dos dados pessoais (ver retencao.py)."""
+    db = SessionLocal()
+    try:
+        feito = aplicar_retencao(db, UPLOADS_DIR)
+        if any(feito.values()):
+            registrar_auditoria(db, "RETENCAO", " | ".join(f"{k}={v}" for k, v in feito.items()))
+            db.commit()
+            registro.info("retencao aplicada", extra={"dados": feito})
+    except Exception:
+        db.rollback()
+        registro.exception("Falha ao aplicar a retenção de dados")
+    finally:
+        db.close()
+
+def _laco_retencao():
+    while True:
+        _executar_retencao()
+        time.sleep(24 * 3600)
+
+@app.on_event("startup")
+def iniciar_retencao():
+    threading.Thread(target=_laco_retencao, daemon=True).start()
 
 @app.on_event("startup")
 def iniciar_poller_telegram():

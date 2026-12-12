@@ -26,4 +26,4 @@ O teste `tests/test_dados_espelhados.py` garante que as cópias não divergem.
 - `infra/futuro-postgis/`: modelo de banco PostgreSQL/PostGIS, ainda não usado.
 
 ## Segurança
-Os documentos de segurança, riscos e privacidade (ISO/IEC 27001, 27002 e 27005, LGPD) entram em `docs/seguranca/` na semana 4 do cronograma.
+Política, riscos, controles (ISO/IEC 27001, 27002 e 27005) e privacidade (LGPD): [seguranca/README.md](seguranca/README.md).
