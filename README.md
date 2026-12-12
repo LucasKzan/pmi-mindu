@@ -1,68 +1,125 @@
-# 🌍 SIGWEB / PMI - MINDU: Plataforma de Monitoramento Hidrológico e IDE da Sub-Bacia do Igarapé do Mindu
+# SIGWEB / PMI-Mindu
 
-> **Observatório Socioambiental, Centro de Situação Hidrológica em Tempo Real, Broadcast Oficial no Telegram (`@alertasigweb`) e Infraestrutura de Dados Espaciais (Data Hub) em Manaus-AM.**
+Plataforma web de monitoramento hidrológico da sub-bacia do Igarapé do Mindu, em Manaus (AM).
 
-**Autores e Direitos Autorais:** © **Adrielly Amaral & Lucas Kzan**
+Site: https://pmi-mindu.vercel.app
 
----
+> **Aviso.** O SIGWEB é uma ferramenta de apoio à informação e à pesquisa. Ele não substitui os alertas oficiais da Defesa Civil (telefone 199) nem do Corpo de Bombeiros (193).
 
-## 📌 Resumo do Projeto
+## Para que serve
 
-O **SIGWEB / PMI - MINDU** é um ecossistema computacional e científico desenvolvido para monitorar em tempo real os eventos hidrometeorológicos na **Sub-Bacia do Igarapé do Mindu ($64,85\text{ km}^2$)** em Manaus-AM, diagnosticar e prognosticar impactos altimétricos sobre a população, operar um fluxo completo de **Ciência Cidadã com Curadoria ADM (`/adm`)**, disparar alertas automáticos com localização GPS no **Telegram (`https://t.me/alertasigweb`)** e disponibilizar um **Hub de Dados Abertos Multi-Formato** (`.CSV`, `.GeoJSON`, `.SHP.zip`, `.GPKG`, `.KML`).
+O Igarapé do Mindu atravessa bairros densamente povoados de Manaus, e muitos moradores ficam expostos a alagamentos, tanto pela chuva local quanto pela subida do Rio Negro. O projeto junta, numa só tela, três coisas:
 
-### Principais Indicadores Consolidados e Auditados no Sistema
-* **Área Oficial da Sub-Bacia:** $64,85\text{ km}^2$ (Perímetro: $66,46\text{ km}$)
-* **Rede de Drenagem Mapeada:** $175,27\text{ km}$ ($1.294$ trechos fluviais)
-* **Áreas de Risco Oficial (SGB/CPRM):** $79$ polígonos ($29.332$ moradores expostos e $7.333$ edificações)
-* **Domicílios Atingidos por Inundação:** $17.964$ imóveis georreferenciados e cruzados com $119.471$ polígonos hipsométricos ($5\text{ m}$ a $115\text{ m}$), onde $92,28\%$ se concentram em $5$ bairros periféricos das Zonas Norte e Leste
-* **Supressão Vegetal Histórica (NDVI 1990–2022):** Perda de **$81\%$ da vegetação densa** original da bacia (*SEMMAS, 2019; Vidal, 2022; Vilhena, UFAM 2023*)
-* **Déficit de Saneamento Básico (*Projeto Viva Mindu, 2024*):** Apenas **$20\%$** de coleta formal de esgoto e **$50\%$** de eficiência de tratamento na ETE Timbiras (*IBGE, 2021; Águas de Manaus/PROAMA, 2022*)
-* **Broadcast Oficial no Telegram (Zero Cadastro):** Bot `@sigweb_mindu_bot` integrado ao canal público **`@alertasigweb`** com ingresso instantâneo por **QR Code**
+1. **Situação atual.** Cota do Rio Negro, chuva, previsão e condição do ar, vindas de fontes públicas e atualizadas automaticamente.
+2. **Onde o risco é maior.** Setores de risco mapeados pelo SGB/CPRM, domicílios sujeitos a inundação e a desigualdade de exposição entre os bairros da bacia.
+3. **O que a população está vendo.** Moradores enviam relatos de alagamento com localização; uma curadoria os confere antes de entrarem no mapa público.
 
----
+A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (29.332 moradores expostos) e 17.964 domicílios georreferenciados em área sujeita a inundação.
 
-## 🖥️ Duas Visões Independentes do Sistema
+## O que dá para fazer
 
-| Ambiente | Rota / URL | Público-Alvo & Funcionalidades |
-| :--- | :--- | :--- |
-| **Visão Pública da Sociedade** | `http://localhost:3000/` | Interface *Map-First* com 100% ícones vetoriais SVG, barra unificada de telemetria, 4 KPIs clicáveis, dock lateral esquerdo com gavetas sob demanda (Simulador, Prognóstico 72h, Gráficos NDVI/Saneamento, Laudos SGB, Data Hub, Reportar Alagamento e QR Code do Canal Telegram `@alertasigweb`) e emissão de Boletim Oficial em PDF. |
-| **Sala de Curadoria & Comando ADM** | `http://localhost:3000/adm` | Ambiente restrito (senha definida em `SIGWEB_ADMIN_KEY`, no `backend/.env`) com Mapa de Auditoria (Pinos Amarelos = Pendentes; Pinos Vermelhos = Aprovados), Fila de Moderação com *Score de Veracidade IA/SIG*, Publicação Direta da Defesa Civil, Painel de Broadcast Telegram (`@sigweb_mindu_bot` $\rightarrow$ `@alertasigweb`) e Gerenciador/Exportador do Banco SQLite. |
+**Na visão pública**
+- Ver o mapa da bacia com camadas de risco, drenagem, bairros e relatos aprovados.
+- **Simular cenários:** informar uma cota do Rio Negro e uma chuva e ver quais setores e quantos domicílios seriam atingidos.
+- Ver o prognóstico para as próximas horas e os laudos de cada setor de risco.
+- Baixar os dados em CSV, GeoJSON, Shapefile, GeoPackage ou KML.
+- Gerar um boletim situacional em PDF.
+- Relatar um alagamento marcando o ponto no mapa.
+- Receber alertas pelo canal do Telegram.
 
----
+**Na área restrita (`/adm`)**
+- Conferir, aprovar, rejeitar ou encerrar relatos.
+- Publicar um alerta oficial e disparar boletins no Telegram.
+- Exportar os relatos e consultar o histórico.
 
-## 📚 Documentação Oficial (Pasta `docs/`)
+## Como funciona
 
-1. [**01_ARQUITETURA_E_MANUAL_DO_SISTEMA.md**](docs/01_ARQUITETURA_E_MANUAL_DO_SISTEMA.md) — Arquitetura de dupla visão (`/` e `/adm`), integração com a API Oficial do Telegram (`@sigweb_mindu_bot`), catálogo completo de endpoints REST e manual de operação.
-2. [**02_DICIONARIO_DE_DADOS_E_METODOLOGIA_SIG.md**](docs/02_DICIONARIO_DE_DADOS_E_METODOLOGIA_SIG.md) — Memorial descritivo cartográfico, sistemas de projeção (`EPSG:32720` / `EPSG:4326`), dicionário de camadas e equação de Diagnóstico/Prognóstico Altimétrico.
-3. [**03_DOSSIE_TECNICO_RACISMO_AMBIENTAL.md**](docs/03_DOSSIE_TECNICO_RACISMO_AMBIENTAL.md) — Dossiê analítico consolidado com o ranking de desigualdade entre bairros (Zonas Norte/Leste vs. Centro-Sul), série multitemporal NDVI (1990–2022), saneamento básico, unidades de conservação e referências científicas.
+```
+ Fontes públicas ──► API (FastAPI) ◄──► Site (Next.js + mapa Leaflet)
+ ANA, Open-Meteo,       │   │
+ INMET, NASA FIRMS, OSM │   └──► Bot do Telegram (alertas e recebimento de relatos)
+                        │
+                        ├──► Banco SQLite (relatos moderados, histórico de alertas)
+                        └──► Dados geográficos tratados (GeoJSON, JSON)
+```
 
----
+- **API (`backend/api`).** Escrita em Python com FastAPI. Consulta as fontes externas, calcula o diagnóstico, atende o site, guarda os relatos num banco SQLite e conversa com o Telegram.
+- **Site (`frontend/sigweb-dashboard`).** Next.js e React. O mapa (Leaflet) roda numa página própria, embutida no site e controlada por mensagens entre as duas.
+- **Dados (`data/`).** Três áreas: `raw` (originais preservados), `processed` (tratados e recortados para a bacia) e `products` (produtos finais, com catálogo de metadados ISO 19115 e tabela de linhagem). O site publicado lê as cópias em `frontend/sigweb-dashboard/public/data`.
+- **Análises (`analysis`).** Scripts que transformam os dados originais nos produtos finais.
 
-## 🆕 Novidades Recentes
+### Ideias técnicas centrais
 
-* **Modelo de mensagem editável** do alerta do Telegram, com prévia ao vivo e variáveis (`{bairro}`, `{nivel_agua}`, `{descricao}`, `{lat}`, `{lng}`, `{score}`).
-* **Relatos com foto pelo Telegram:** foto + localização enviadas ao `@sigweb_mindu_bot` entram na fila de moderação.
-* **Encerrar alagamento:** remove o pino do mapa e avisa o canal.
-* **Aba Histórico** no `/adm` (relatos por dia/bairro, exportação CSV/GeoJSON).
-* **`iniciar.bat` / `parar.bat`** para subir e derrubar os serviços.
+- **Cota efetiva e diagnóstico.** O sistema combina a cota do Rio Negro (estação ANA 14990000, Porto de Manaus) com a chuva para estimar a cota que atinge cada setor e listar os setores e domicílios em situação crítica.
+- **Modelo HAND.** A altura de cada ponto sobre a drenagem mais próxima (*Height Above Nearest Drainage*) é usada como indicador de suscetibilidade. É uma estimativa por altimetria, **não** uma modelagem hidráulica completa.
+- **Dado indisponível não é inventado.** Se uma fonte externa falha, o campo aparece como "indisponível". O sistema nunca preenche com valores fixos ou aleatórios.
+- **Cenário simulado é sempre identificado.** Telas e boletim avisam quando os números vêm de uma simulação, e não do tempo real.
+- **Ciência cidadã com curadoria.** Todo relato entra como pendente. Uma triagem automática compara o ponto com as áreas de risco e atribui um grau de confiança, e uma pessoa decide se ele vai ao mapa.
 
----
+### Fontes de dados
 
-## 🚀 Como Iniciar Rápido
+| Fonte | Uso |
+|---|---|
+| ANA (estação 14990000) | cota do Rio Negro |
+| Open-Meteo e INMET | chuva, previsão e condição do tempo |
+| SGB/CPRM | setores de risco |
+| IBGE (Censo 2022) | bairros e malhas territoriais |
+| MapBiomas | cobertura e supressão da vegetação |
+| NASA FIRMS | focos de calor |
+| OpenStreetMap | infraestrutura |
 
-**Atalho:** duplo clique em `iniciar.bat` (sobe tudo e abre o navegador); `parar.bat` encerra os serviços.
+## Privacidade e segurança
 
-Antes do primeiro uso do `/adm`, defina `SIGWEB_ADMIN_KEY` no `backend/.env` (mínimo 8 caracteres). Não há senha padrão.
+- Relatos de moradores só entram no mapa depois de aprovados. O número de telefone nunca é guardado completo.
+- Fotos enviadas pelo Telegram são conferidas, gravadas sem metadados e só ficam públicas após a aprovação.
+- A área `/adm` exige senha definida no servidor e limita tentativas. Ações de moderação ficam registradas.
+- Senhas e o token do bot ficam apenas em variáveis de ambiente, nunca no código.
 
-Ou manualmente:
+## Limitações
 
-1. **Backend (API FastAPI na porta `8000`):**
-   ```powershell
-   python backend/api/main.py
-   ```
-2. **Frontend (Painel Next.js na porta `3000`):**
-   ```powershell
-   cd frontend/sigweb-dashboard
-   npm run dev
-   ```
-3. Abra **`http://localhost:3000`** (Visão da Sociedade) ou **`http://localhost:3000/adm`** (Sala de Curadoria ADM). *(Para abrir o Memorial Descritivo dentro do sistema, clique em `§ v1.0` na pílula inferior esquerda do mapa).*
+- Os resultados dependem da qualidade e da disponibilidade das fontes externas.
+- Os setores de risco do SGB/CPRM são mapeamentos de suscetibilidade, não manchas observadas de eventos.
+- As estimativas por altimetria não substituem estudo hidráulico nem vistoria técnica.
+
+## Como rodar no computador
+
+Requisitos: Python 3.12 e Node.js.
+
+```powershell
+# Dependências
+pip install -r backend/requirements.txt
+cd frontend/sigweb-dashboard; npm ci; cd ../..
+
+# Configuração: copie backend/.env.example para backend/.env e preencha
+#   SIGWEB_ADMIN_KEY   senha do /adm (mínimo de 8 caracteres)
+#   TELEGRAM_BOT_TOKEN token do bot (opcional)
+
+# Execução (ou use iniciar.bat)
+python backend/api/main.py
+npm --prefix frontend/sigweb-dashboard run dev
+```
+
+Abra http://localhost:3000. A área restrita fica em http://localhost:3000/adm.
+
+Testes: `python -m unittest discover -s tests`
+
+## Estrutura
+
+| Pasta | Conteúdo |
+|---|---|
+| `backend/` | API FastAPI |
+| `frontend/sigweb-dashboard/` | site (Next.js) e mapa |
+| `data/` | dados originais, tratados e produtos finais |
+| `analysis/` | scripts de processamento dos dados |
+| `docs/` | documentação (veja `docs/README.md`) |
+| `tests/` | testes automatizados |
+| `infra/` | modelo futuro de banco PostgreSQL/PostGIS (não usado hoje) |
+
+## Documentação
+
+O [índice da documentação](docs/README.md) indica qual documento serve a cada leitor: manual de operação, dicionário de dados e metodologia, dossiê técnico, pacote de replicação e relatório para a banca.
+
+## Autoria
+
+Adrielly Amaral e Lucas Kzan.
+
