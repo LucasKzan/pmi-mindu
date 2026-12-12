@@ -28,6 +28,7 @@ SENHA = "senha-apenas-de-teste"
 ROTAS_PROTEGIDAS = [
     ("GET", "/api/adm/relatos"),
     ("GET", "/api/adm/historico"),
+    ("GET", "/api/adm/auditoria"),
     ("GET", "/api/adm/exportar-relatos"),
     ("GET", "/api/adm/telegram/status"),
     ("GET", "/api/adm/telegram/descobrir-chats"),

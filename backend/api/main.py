@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException, Depends, Query, Header, Request
-from fastapi.responses import StreamingResponse, JSONResponse
+from fastapi.responses import Response, StreamingResponse
+from backup import criar_backup
 from pydantic import BaseModel, Field
 from datetime import datetime, timedelta
 from sqlalchemy import create_engine, text
@@ -7,7 +8,7 @@ from sqlalchemy.orm import sessionmaker, Session
 from fastapi.middleware.cors import CORSMiddleware
 import urllib.request
 import urllib.parse
-import xml.etree.ElementTree as ET
+from defusedxml import ElementTree as ET  # leitor de XML que recusa entidades maliciosas (fonte externa)
 import geopandas as gpd
 import pandas as pd
 from shapely.geometry import Point
@@ -19,21 +20,19 @@ import csv
 import io
 import os
 import time
-import uuid
 import threading
 import hmac
 import secrets
 import html
-import logging
 import re
 
 from seguranca import (
-    CabecalhosSeguranca, LimitePorChave, NOME_FOTO, REGEX_ORIGEM_LOCAL, TAMANHO_MAX_FOTO,
-    assinar_foto, assinatura_valida, escapar_tg, ip_do_cliente, neutralizar_formula,
-    origens_permitidas, salvar_imagem_limpa,
+    CabecalhosSeguranca, LimitePorChave, NOME_FOTO, REGEX_ORIGEM_LOCAL, RegistroRequisicoes, TAMANHO_MAX_FOTO,
+    assinar_foto, assinatura_valida, configurar_logs, escapar_tg, ip_do_cliente, mascarar_ip,
+    neutralizar_formula, origens_permitidas, salvar_imagem_limpa,
 )
 
-registro = logging.getLogger("sigweb")
+registro = configurar_logs()  # logs em JSON, uma linha por evento
 
 # Carregamento nativo de variáveis de ambiente sem dependência externa
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -939,8 +938,8 @@ def calcular_diagnostico_prognostico(cota_rio_m: float | None, chuva_mm_h: float
             "compartimento": "Alto Curso (Jorge Teixeira, Cidade Nova, São José, Tancredo Neves)",
             "fenomeno": "Suscetibilidade em setores SGB (encostas e fundos de vale)",
             "impacto_previsto": (
-                f"Contexto SGB/CPRM: 31 setores de risco mapeados (15.080 pessoas estimadas no inventário oficial; "
-                f"não representa contagem verificada de afetados no evento — Seção 5.9.1)."
+                "Contexto SGB/CPRM: 31 setores de risco mapeados (15.080 pessoas estimadas no inventário oficial; "
+                "não representa contagem verificada de afetados no evento — Seção 5.9.1)."
             ),
             "acao_defesa_civil": "Acompanhamento de acumulados pluviais > 45 mm/24h junto à Defesa Civil Municipal."
         }
@@ -1020,6 +1019,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
+app.add_middleware(RegistroRequisicoes)  # por último = camada mais externa: vê todas as respostas
 
 @app.get("/api/saude")
 def saude():
@@ -1632,6 +1632,35 @@ def listar_todos_relatos_adm(db: Session = Depends(get_db)):
 
 class ModerarRelatoPayload(BaseModel):
     acao: str = Field(..., description="'APROVADO', 'REJEITADO', 'ENCERRADO' ou 'EXCLUIR'")
+
+@app.get("/api/adm/backup", dependencies=[Depends(exigir_adm)])
+def baixar_backup(request: Request, db: Session = Depends(get_db)):
+    """Baixa um .zip com o banco e as fotos (restauração: scripts/backup_sigweb.py restaurar)."""
+    if engine.dialect.name != "sqlite":
+        raise HTTPException(status_code=501, detail="Backup embutido só existe para SQLite.")
+    try:
+        conteudo = criar_backup(os.path.abspath(engine.url.database), UPLOADS_DIR)
+    except Exception:
+        registro.exception("Falha ao gerar backup")
+        raise HTTPException(status_code=500, detail="Não foi possível gerar o backup.")
+    registrar_auditoria(db, "BACKUP", f"{len(conteudo)} bytes", ip_do_cliente(request))
+    db.commit()
+    nome = f"sigweb_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.zip"
+    return Response(conteudo, media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{nome}"'})
+
+@app.get("/api/adm/auditoria", dependencies=[Depends(exigir_adm)])
+def consultar_auditoria(limite: int = Query(100, ge=1, le=500), acao: str = Query("", max_length=60),
+                        db: Session = Depends(get_db)):
+    """Últimas ações registradas no ADM (login, moderação, exportação, configuração), da mais recente à mais antiga."""
+    filtro = "WHERE acao LIKE :a" if acao else ""
+    rows = db.execute(
+        text(f"SELECT id, acao, detalhe, ip, data FROM auditoria_adm {filtro} ORDER BY id DESC LIMIT :n"),  # nosec B608
+        {"n": limite, **({"a": f"{acao.upper()}%"} if acao else {})},
+    ).fetchall()
+    return {"total": len(rows), "eventos": [
+        {"id": r.id, "acao": r.acao, "detalhe": r.detalhe, "ip": mascarar_ip(r.ip or ""), "data": str(r.data)}
+        for r in rows
+    ]}
 
 @app.get("/api/adm/historico", dependencies=[Depends(exigir_adm)])
 def historico_relatos(dias: int = Query(30, ge=1, le=365), db: Session = Depends(get_db)):
@@ -2331,9 +2360,12 @@ def limpar_todos_relatos(
     """Arquiva em vez de apagar: o registro continua no banco e na exportação."""
     if confirmar != "ARQUIVAR":
         raise HTTPException(status_code=400, detail="Confirmação ausente: nada foi alterado.")
-    filtro = "status_validacao = 'PENDENTE'" if apenas_pendentes else "COALESCE(status_validacao, '') <> 'ARQUIVADO'"
+    if apenas_pendentes:
+        comando = text("UPDATE relatos_comunidade SET status_validacao = 'ARQUIVADO' WHERE status_validacao = 'PENDENTE'")
+    else:
+        comando = text("UPDATE relatos_comunidade SET status_validacao = 'ARQUIVADO' WHERE COALESCE(status_validacao, '') <> 'ARQUIVADO'")
     try:
-        total = db.execute(text(f"UPDATE relatos_comunidade SET status_validacao = 'ARQUIVADO' WHERE {filtro}")).rowcount
+        total = db.execute(comando).rowcount
         registrar_auditoria(db, "ARQUIVAMENTO_EM_MASSA", f"{total} relatos | apenas_pendentes={apenas_pendentes}")
         db.commit()
         return {"mensagem": f"{total} alertas comunitários arquivados.", "arquivados": total}
@@ -2344,4 +2376,5 @@ def limpar_todos_relatos(
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    # Uso local: 0.0.0.0 permite abrir o painel pelo celular na mesma rede. Em produção quem sobe é o Docker.
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)  # nosec B104
