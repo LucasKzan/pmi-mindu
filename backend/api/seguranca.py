@@ -5,6 +5,8 @@ import hmac
 import html
 import io
 import ipaddress
+import json
+import logging
 import os
 import re
 import secrets
@@ -109,14 +111,17 @@ def salvar_imagem_limpa(dados: bytes, pasta: str) -> str:
     """
     if len(dados) > TAMANHO_MAX_FOTO:
         raise ValueError("Foto excede o limite máximo permitido de 5MB")
-    with Image.open(io.BytesIO(dados)) as original:
-        if original.format not in ("JPEG", "PNG", "WEBP"):
-            raise ValueError("Formato de imagem não aceito")
-        if original.width * original.height > PIXELS_MAX_FOTO:
-            raise ValueError("Imagem grande demais")
-        girada = ImageOps.exif_transpose(original).convert("RGB")
-        limpa = Image.new("RGB", girada.size)
-        limpa.paste(girada)
+    try:
+        with Image.open(io.BytesIO(dados)) as original:
+            if original.format not in ("JPEG", "PNG", "WEBP"):
+                raise ValueError("Formato de imagem não aceito")
+            if original.width * original.height > PIXELS_MAX_FOTO:
+                raise ValueError("Imagem grande demais")
+            girada = ImageOps.exif_transpose(original).convert("RGB")
+            limpa = Image.new("RGB", girada.size)
+            limpa.paste(girada)
+    except OSError as erro:  # inclui UnidentifiedImageError e arquivo truncado
+        raise ValueError("Arquivo não é uma imagem válida") from erro
     nome = f"tg_{int(time.time())}_{uuid.uuid4().hex[:16]}.jpg"
     limpa.save(os.path.join(pasta, nome), "JPEG", quality=88)
     return nome
@@ -175,3 +180,74 @@ class CabecalhosSeguranca:
             await send(mensagem)
 
         await self.app(scope, receive, enviar)
+
+# =========================================================================
+# Logs estruturados (uma linha JSON por evento, sem dados pessoais)
+# =========================================================================
+def mascarar_ip(ip: str) -> str:
+    """Guarda só a rede do visitante (último trecho zerado): útil para investigar abuso, sem identificar a pessoa."""
+    try:
+        endereco = ipaddress.ip_address(ip)
+    except ValueError:
+        return "?"
+    if endereco.version == 4:
+        return ".".join(ip.split(".")[:3]) + ".0"
+    return ":".join(endereco.exploded.split(":")[:3]) + "::"
+
+
+class FormatadorJson(logging.Formatter):
+    def format(self, registro):
+        linha = {
+            "hora": time.strftime("%Y-%m-%dT%H:%M:%S%z", time.localtime(registro.created)),
+            "nivel": registro.levelname,
+            "mensagem": registro.getMessage(),
+        }
+        linha.update(getattr(registro, "dados", {}))
+        if registro.exc_info:
+            linha["erro"] = self.formatException(registro.exc_info).splitlines()[-1]
+        return json.dumps(linha, ensure_ascii=False)
+
+
+def configurar_logs() -> logging.Logger:
+    log = logging.getLogger("sigweb")
+    if not any(isinstance(h.formatter, FormatadorJson) for h in log.handlers):
+        manipulador = logging.StreamHandler()
+        manipulador.setFormatter(FormatadorJson())
+        log.addHandler(manipulador)
+        log.propagate = False
+    log.setLevel(os.getenv("LOG_LEVEL", "INFO").upper())
+    return log
+
+
+class RegistroRequisicoes:
+    """Registra cada chamada: método, caminho (sem a query, que pode ter links assinados), status e tempo."""
+
+    def __init__(self, app):
+        self.app = app
+        self.log = configurar_logs()
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        inicio = time.perf_counter()
+        status = {"codigo": 500}
+
+        async def enviar(mensagem):
+            if mensagem["type"] == "http.response.start":
+                status["codigo"] = mensagem["status"]
+            await send(mensagem)
+
+        try:
+            await self.app(scope, receive, enviar)
+        finally:
+            caminho = scope.get("path", "")
+            nivel = logging.DEBUG if caminho == "/api/saude" else logging.INFO  # o monitor chama a cada poucos minutos
+            if self.log.isEnabledFor(nivel):
+                from starlette.requests import Request  # evita carregar o Starlette ao importar o módulo
+                self.log.log(nivel, "requisicao", extra={"dados": {
+                    "metodo": scope.get("method"),
+                    "caminho": caminho,
+                    "status": status["codigo"],
+                    "ms": round((time.perf_counter() - inicio) * 1000),
+                    "ip": mascarar_ip(ip_do_cliente(Request(scope))),
+                }})

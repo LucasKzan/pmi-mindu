@@ -1,0 +1,3 @@
+#!/bin/sh
+# Hook pré-commit do projeto: barra segredos. Ativado por scripts/instalar_hooks.ps1
+exec python scripts/verificar_segredos.py

@@ -1,0 +1,28 @@
+name: CodeQL
+
+# Análise estática de segurança do GitHub (Python e JavaScript). Gratuita em repositório público.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 7 * * 1"  # segundas, 07:00 UTC
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  analisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, javascript-typescript]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+      - uses: github/codeql-action/analyze@v3

@@ -49,3 +49,6 @@ data/raw/bacia_mindu/
 # Prototipo antigo (substituido por frontend/sigweb-dashboard)
 frontend/prototype/
 desktop.ini
+
+# Backups de producao (dados de moradores)
+backups/
