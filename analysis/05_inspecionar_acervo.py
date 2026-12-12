@@ -2,8 +2,10 @@ import os
 import geopandas as gpd
 import pyogrio
 
-base_dir = r"c:\Users\CINDACTA IV\Desktop\SIGWEB\data\raw\Adrielle_Dados"
-bairros_cd_dir = r"c:\Users\CINDACTA IV\Desktop\SIGWEB\data\raw\AM_bairros_CD2022"
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # raiz do projeto
+
+base_dir = os.path.join(BASE_DIR, "data", "raw", "Adrielle_Dados")
+bairros_cd_dir = os.path.join(BASE_DIR, "data", "raw", "AM_bairros_CD2022")
 
 files_to_inspect = [
     os.path.join(base_dir, "BHM_Alto_curso.shp"),

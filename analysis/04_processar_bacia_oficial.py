@@ -3,11 +3,12 @@ import shutil
 import json
 import geopandas as gpd
 
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # raiz do projeto
+
 # Caminhos de origem e destino (100% dentro do projeto SIGWEB)
-raw_dir = r"c:\Users\CINDACTA IV\Desktop\SIGWEB\data\raw\bacia_mindu"
-processed_dir = r"c:\Users\CINDACTA IV\Desktop\SIGWEB\data\processed"
-prototype_dir = r"c:\Users\CINDACTA IV\Desktop\SIGWEB\frontend\prototype"
-nextjs_public_dir = r"c:\Users\CINDACTA IV\Desktop\SIGWEB\frontend\sigweb-dashboard\public\data"
+raw_dir = os.path.join(BASE_DIR, "data", "raw", "bacia_mindu")
+processed_dir = os.path.join(BASE_DIR, "data", "processed")
+nextjs_public_dir = os.path.join(BASE_DIR, "frontend", "sigweb-dashboard", "public", "data")
 
 os.makedirs(raw_dir, exist_ok=True)
 os.makedirs(processed_dir, exist_ok=True)
@@ -51,13 +52,3 @@ gdf_wgs84.to_file(geojson_out_processed, driver="GeoJSON")
 gdf_wgs84.to_file(geojson_out_nextjs, driver="GeoJSON")
 print(f"GeoJSON salvo em: {geojson_out_processed}")
 print(f"GeoJSON salvo em: {geojson_out_nextjs}")
-
-# 5. Atualizar também o mindu_basemap.js do protótipo HTML com o polígono oficial real!
-geojson_dict = json.loads(gdf_wgs84.to_json())
-
-basemap_js_path = os.path.join(prototype_dir, "mindu_basemap.js")
-with open(basemap_js_path, "w", encoding="utf-8") as f:
-    f.write("// Geometria Oficial da Sub-Bacia do Igarapé do Mindu (Convertido de EPSG:32720 para EPSG:4326)\n")
-    f.write(f"const baciaMinduGeoJSON = {json.dumps(geojson_dict, ensure_ascii=False, indent=2)};\n")
-
-print(f"Arquivo do protótipo atualizado com sucesso: {basemap_js_path}")

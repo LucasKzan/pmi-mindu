@@ -1,0 +1,21 @@
+# Nada disto entra na imagem
+.git
+.gitignore
+.claude
+**/.env
+**/.env.*
+!**/.env.example
+**/*.db
+**/*.db-journal
+backend/uploads
+**/__pycache__
+**/*.pyc
+data/raw
+docs
+tests
+analysis
+infra
+frontend/sigweb-dashboard/node_modules
+frontend/sigweb-dashboard/.next
+frontend/prototype
+*.bat

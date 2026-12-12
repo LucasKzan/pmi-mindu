@@ -3,8 +3,10 @@ import json
 import geopandas as gpd
 import pandas as pd
 
-processed_dir = r"c:\Users\CINDACTA IV\Desktop\SIGWEB\data\processed"
-nextjs_data_dir = r"c:\Users\CINDACTA IV\Desktop\SIGWEB\frontend\sigweb-dashboard\public\data"
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # raiz do projeto
+
+processed_dir = os.path.join(BASE_DIR, "data", "processed")
+nextjs_data_dir = os.path.join(BASE_DIR, "frontend", "sigweb-dashboard", "public", "data")
 
 risco_gdf = gpd.read_file(os.path.join(processed_dir, "areas_risco_cprm.geojson")).to_crs(epsg=32720)
 cursos_gdf = gpd.read_file(os.path.join(processed_dir, "cursos_mindu.geojson")).to_crs(epsg=32720)

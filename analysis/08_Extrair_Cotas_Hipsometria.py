@@ -3,9 +3,11 @@ import json
 import geopandas as gpd
 import pandas as pd
 
-base_dir = r"c:\Users\CINDACTA IV\Desktop\SIGWEB\data\raw\Adrielle_Dados"
-processed_dir = r"c:\Users\CINDACTA IV\Desktop\SIGWEB\data\processed"
-nextjs_data_dir = r"c:\Users\CINDACTA IV\Desktop\SIGWEB\frontend\sigweb-dashboard\public\data"
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # raiz do projeto
+
+base_dir = os.path.join(BASE_DIR, "data", "raw", "Adrielle_Dados")
+processed_dir = os.path.join(BASE_DIR, "data", "processed")
+nextjs_data_dir = os.path.join(BASE_DIR, "frontend", "sigweb-dashboard", "public", "data")
 
 print("Carregando BHM_Hipsometria.shp (119.471 polígonos de altitude)...")
 hipso = gpd.read_file(os.path.join(base_dir, "BHM_Hipsometria.shp")).to_crs(epsg=32720)

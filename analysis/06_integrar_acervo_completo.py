@@ -3,11 +3,12 @@ import json
 import geopandas as gpd
 import pandas as pd
 
-base_dir = r"c:\Users\CINDACTA IV\Desktop\SIGWEB\data\raw\Adrielle_Dados"
-bairros_cd_dir = r"c:\Users\CINDACTA IV\Desktop\SIGWEB\data\raw\AM_bairros_CD2022"
-processed_dir = r"c:\Users\CINDACTA IV\Desktop\SIGWEB\data\processed"
-nextjs_data_dir = r"c:\Users\CINDACTA IV\Desktop\SIGWEB\frontend\sigweb-dashboard\public\data"
-prototype_dir = r"c:\Users\CINDACTA IV\Desktop\SIGWEB\frontend\prototype"
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # raiz do projeto
+
+base_dir = os.path.join(BASE_DIR, "data", "raw", "Adrielle_Dados")
+bairros_cd_dir = os.path.join(BASE_DIR, "data", "raw", "AM_bairros_CD2022")
+processed_dir = os.path.join(BASE_DIR, "data", "processed")
+nextjs_data_dir = os.path.join(BASE_DIR, "frontend", "sigweb-dashboard", "public", "data")
 
 os.makedirs(processed_dir, exist_ok=True)
 os.makedirs(nextjs_data_dir, exist_ok=True)
