@@ -48,21 +48,6 @@ O **SIGWEB / PMI - MINDU** é um ecossistema computacional e científico desenvo
 
 ---
 
-## 🚀 Como Iniciar Rápido
-
-**Atalho:** duplo clique em `iniciar.bat` (sobe tudo e abre o navegador); `parar.bat` encerra os serviços.
-
-Antes do primeiro uso do `/adm`, defina `SIGWEB_ADMIN_KEY` no `backend/.env` (mínimo 8 caracteres). Não há senha padrão.
-
-Ou manualmente:
-
-1. **Backend (API FastAPI na porta `8000`):**
-   ```powershell
-   python backend/api/main.py
-   ```
-2. **Frontend (Painel Next.js na porta `3000`):**
-   ```powershell
-   cd frontend/sigweb-dashboard
    npm run dev
    ```
 3. Abra **`http://localhost:3000`** (Visão da Sociedade) ou **`http://localhost:3000/adm`** (Sala de Curadoria ADM). *(Para abrir o Memorial Descritivo dentro do sistema, clique em `§ v1.0` na pílula inferior esquerda do mapa).*
