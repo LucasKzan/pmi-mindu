@@ -65,7 +65,7 @@ A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (2
 | SGB/CPRM | setores de risco |
 | IBGE (Censo 2022) | bairros e malhas territoriais |
 | MapBiomas | cobertura e supressão da vegetação |
-| NASA FIRMS | focos de calor |
+| NASA FIRMS (satélite NOAA-20, VIIRS 375 m) | focos de calor |
 | OpenStreetMap | infraestrutura |
 
 ## Privacidade e segurança
