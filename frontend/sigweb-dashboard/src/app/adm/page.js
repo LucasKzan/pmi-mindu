@@ -4,6 +4,12 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import Link from 'next/link';
 import BackendStatusBanner from '../BackendStatusBanner';
 import { getApiUrl } from '../config';
+import Auditoria from './componentes/Auditoria';
+import Fila from './componentes/Fila';
+import CadastroOficial from './componentes/CadastroOficial';
+import PainelTelegram from './componentes/PainelTelegram';
+import Historico from './componentes/Historico';
+import BancoDados from './componentes/BancoDados';
 
 export default function AdminCuradoriaPage() {
   const iframeRef = useRef(null);
@@ -869,836 +875,116 @@ export default function AdminCuradoriaPage() {
                 </svg>
                 <span>Banco SQLite</span>
               </button>
+              <button
+                onClick={() => setAbaAdm('AUDITORIA')}
+                className={`flex-1 py-2.5 px-1.5 border-b-2 flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                  abaAdm === 'AUDITORIA'
+                    ? 'border-slate-800 text-slate-900 bg-white'
+                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <span>Auditoria</span>
+              </button>
             </div>
 
             {/* MÓDULO 1: FILA DE MODERAÇÃO DE RELATOS */}
+            {abaAdm === 'AUDITORIA' && <Auditoria fetchAdm={fetchAdm} />}
+
             {abaAdm === 'FILA' && (
-              <div className="flex-1 flex flex-col overflow-hidden p-3.5 gap-2.5 text-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
-                  <div className="flex space-x-1">
-                    {[
-                      { id: 'PENDENTE', label: `Pendentes (${kpis.pendentes})` },
-                      { id: 'APROVADO', label: `Aprovados (${kpis.aprovados})` },
-                      { id: 'REJEITADO', label: `Rejeitados (${kpis.rejeitados})` },
-                      { id: 'ENCERRADO', label: `Encerrados (${kpis.encerrados})` },
-                      { id: 'TODOS', label: `Todos (${kpis.total})` },
-                    ].map((tab) => (
-                      <button
-                        key={tab.id}
-                        onClick={() => setFiltroStatus(tab.id)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                          filtroStatus === tab.id
-                            ? 'bg-slate-900 text-white'
-                            : 'bg-white text-slate-600 border border-slate-300 hover:bg-slate-100'
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  {kpis.altaConf > 0 && (
-                    <button
-                      onClick={aprovarLoteAltaConfiabilidade}
-                      className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded-lg text-[10px] shadow-sm flex items-center gap-1 cursor-pointer"
-                      title="Aprovar automaticamente todos os pendentes que caíram perto de setores oficiais SGB/CPRM"
-                    >
-                      <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2.4" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                      </svg>
-                      <span>Aprovar {kpis.altaConf} de Alta Conf.</span>
-                    </button>
-                  )}
-                </div>
-
-                <div className="relative">
-                  <svg className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                  <input
-                    type="text"
-                    value={busca}
-                    onChange={(e) => setBusca(e.target.value)}
-                    placeholder="Filtrar relatos por bairro, rua, palavra-chave ou ID..."
-                    className="w-full pl-8 pr-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:outline-none focus:border-slate-800"
-                  />
-                </div>
-
-                <div className="flex-1 overflow-y-auto space-y-2.5 pr-1">
-                  {relatosFiltrados.map((r) => (
-                    <div
-                      key={r.id}
-                      className={`p-3 rounded-xl border transition-all ${
-                        r.status === 'PENDENTE'
-                          ? 'bg-amber-50/60 border-amber-300 shadow-xs'
-                          : r.status === 'APROVADO'
-                          ? 'bg-white border-emerald-300'
-                          : 'bg-slate-100 border-slate-300 opacity-75'
-                      }`}
-                    >
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <span
-                            className={`inline-block px-2 py-0.5 rounded text-[9px] font-extrabold uppercase mr-1.5 ${
-                              r.status === 'PENDENTE'
-                                ? 'bg-amber-400 text-slate-950'
-                                : r.status === 'APROVADO'
-                                ? 'bg-emerald-600 text-white'
-                                : 'bg-slate-600 text-white'
-                            }`}
-                          >
-                            {r.status}
-                          </span>
-                          <span className="font-bold text-slate-900">
-                            #{r.id} • {r.bairro}
-                          </span>
-                          <span className="text-[10px] text-slate-500 ml-1.5">
-                            ({r.data})
-                          </span>
-                        </div>
-
-                        <button
-                          onClick={() =>
-                            sendToMap({
-                              type: 'ZOOM_SECTOR',
-                              lat: r.lat,
-                              lng: r.lng,
-                            })
-                          }
-                          className="text-[10px] bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold px-2.5 py-1 rounded-lg border border-blue-200 flex items-center gap-1 cursor-pointer"
-                        >
-                          <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                          </svg>
-                          <span>Inspecionar</span>
-                        </button>
-                      </div>
-
-                      <div className="mt-1.5 text-[11px] font-bold text-red-700 flex items-center gap-1">
-                        <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                        </svg>
-                        <span>Severidade: {r.nivel_agua}</span>
-                      </div>
-
-                      <p className="mt-1 text-[11px] text-slate-800 bg-white p-2 rounded-lg border border-slate-200">
-                        &ldquo;{r.descricao}&rdquo;
-                      </p>
-
-                      {r.foto && String(r.foto).startsWith('/uploads/') && (
-                        <a href={getApiUrl(r.foto)} target="_blank" rel="noreferrer">
-                          <img
-                            src={getApiUrl(r.foto)}
-                            alt={`Foto do relato #${r.id}`}
-                            className="mt-1.5 w-full max-h-40 object-cover rounded-lg border border-slate-200"
-                          />
-                        </a>
-                      )}
-
-                      <div className="mt-1.5 text-[10px] font-mono bg-slate-900 text-emerald-300 px-2.5 py-1.5 rounded-lg flex items-center gap-1.5">
-                        <svg className="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                        </svg>
-                        <span><b>Parecer IA/SIG:</b> {r.score_veracidade}</span>
-                      </div>
-
-                      <div className="mt-2.5 pt-2 border-t border-slate-200 flex items-center justify-between">
-                        <span className="text-[10px] text-slate-500 font-mono">
-                          {Number(r.lat).toFixed(4)}, {Number(r.lng).toFixed(4)} • Tel: {r.telefone}
-                        </span>
-
-                        <div className="flex space-x-1.5">
-                          {r.status !== 'APROVADO' && (
-                            <button
-                              onClick={() => moderarItem(r.id, 'APROVADO', r.lat, r.lng)}
-                              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded-lg text-[11px] shadow-xs flex items-center gap-1 cursor-pointer"
-                            >
-                              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.4" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                              </svg>
-                              <span>Aprovar</span>
-                            </button>
-                          )}
-                          {r.status === 'APROVADO' && (
-                            <button
-                              onClick={() => moderarItem(r.id, 'ENCERRADO', r.lat, r.lng)}
-                              className="bg-sky-600 hover:bg-sky-700 text-white font-bold px-2.5 py-1 rounded-lg text-[11px] shadow-xs flex items-center gap-1 cursor-pointer"
-                              title="Remove o pino do mapa e avisa o Canal que o alagamento acabou"
-                            >
-                              <span>🏁 Encerrar</span>
-                            </button>
-                          )}
-                          {r.status !== 'REJEITADO' && (
-                            <button
-                              onClick={() => moderarItem(r.id, 'REJEITADO', r.lat, r.lng)}
-                              className="bg-amber-600 hover:bg-amber-700 text-white font-bold px-2.5 py-1 rounded-lg text-[11px] shadow-xs flex items-center gap-1 cursor-pointer"
-                            >
-                              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.4" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                              </svg>
-                              <span>Rejeitar</span>
-                            </button>
-                          )}
-                          <button
-                            onClick={() => window.confirm(`Arquivar o relato #${r.id}?`) && moderarItem(r.id, 'EXCLUIR', r.lat, r.lng)}
-                            className="bg-slate-200 hover:bg-red-600 text-slate-700 hover:text-white font-bold px-2 py-1 rounded-lg text-[11px] transition-colors flex items-center justify-center cursor-pointer"
-                            title="Arquivar: sai do mapa e da fila, mas continua na exportação" aria-label="Arquivar relato"
-                          >
-                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                            </svg>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-
-                  {relatosFiltrados.length === 0 && (
-                    <div className="p-8 text-center text-slate-400 border border-dashed border-slate-300 rounded-xl">
-                      {loading
-                        ? 'Carregando fila de relatos...'
-                        : `Nenhum relato encontrado com o status "${filtroStatus}".`}
-                    </div>
-                  )}
-                </div>
-              </div>
+              <Fila
+                relatos={relatos}
+                loading={loading}
+                filtroStatus={filtroStatus}
+                setFiltroStatus={setFiltroStatus}
+                busca={busca}
+                setBusca={setBusca}
+                sendToMap={sendToMap}
+                moderarItem={moderarItem}
+                aprovarLoteAltaConfiabilidade={aprovarLoteAltaConfiabilidade}
+                kpis={kpis}
+                relatosFiltrados={relatosFiltrados}
+              />
             )}
 
             {/* MÓDULO 2: CADASTRO DIRETO DE FOCO OFICIAL PELA DEFESA CIVIL / ADM */}
             {abaAdm === 'CADASTRO_OFICIAL' && (
-              <div className="p-4 overflow-y-auto space-y-4 flex-1 text-xs">
-                <div className="p-3.5 rounded-xl bg-blue-950 text-white border border-blue-800">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-blue-300 block mb-1">
-                    🛡️ Inserção Oficial Direta — Defesa Civil / Administração
-                  </span>
-                  <p className="text-[11px] text-blue-100 leading-relaxed">
-                    Use este formulário para registrar pontos confirmados por equipes de campo. Diferente do formulário público da sociedade, o ponto inserido aqui <b>entra diretamente como APROVADO (Pino Vermelho)</b> no mapa público.
-                  </p>
-                </div>
-
-                {msgSucesso && (
-                  <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold flex justify-between items-center">
-                    <span>{msgSucesso}</span>
-                    <button onClick={() => setMsgSucesso('')} className="text-emerald-700">
-                      ✕
-                    </button>
-                  </div>
-                )}
-
-                <form onSubmit={cadastrarFocoOficialDireto} className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                  <div className="bg-white p-3 rounded-lg border border-blue-200 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-slate-800">
-                        1. Coordenada Exata da Ocorrência:
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setPickingPoint(true);
-                          sendToMap({ type: 'START_PICK_POINT' });
-                        }}
-                        className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer"
-                      >
-                        🎯 Marcar Ponto no Mapa ao Lado
-                      </button>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className="block text-[10px] font-bold text-slate-500">Latitude:</label>
-                        <input
-                          type="number"
-                          step="0.0001"
-                          value={oficialLat}
-                          onChange={(e) => setOficialLat(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 font-mono"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[10px] font-bold text-slate-500">Longitude:</label>
-                        <input
-                          type="number"
-                          step="0.0001"
-                          value={oficialLng}
-                          onChange={(e) => setOficialLng(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 font-mono"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">2. Bairro:</label>
-                      <select
-                        value={oficialBairro}
-                        onChange={(e) => {
-                          const b = e.target.value;
-                          setOficialBairro(b);
-                          if (!pontoManual && coordsPorBairro[b]) {
-                            setOficialLat(coordsPorBairro[b][0]);
-                            setOficialLng(coordsPorBairro[b][1]);
-                          }
-                        }}
-                        className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 font-semibold"
-                      >
-                        {Object.keys(coordsPorBairro).map((b) => (
-                          <option key={b} value={b}>
-                            {b}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">3. Tipo / Severidade:</label>
-                      <select
-                        value={oficialNivel}
-                        onChange={(e) => setOficialNivel(e.target.value)}
-                        className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 font-medium"
-                      >
-                        <option value="Água na cintura / Invadiu residência (1m)">
-                          🌊 Inundação Severa (~1m)
-                        </option>
-                        <option value="Submersão severa / Palafita atingida (>1,5m)">
-                          🚨 Submersão Crítica (&gt;1,5m)
-                        </option>
-                        <option value="Risco de Deslizamento / Trinca no Barranco">
-                          ⛰️ Interdição por Risco de Deslizamento
-                        </option>
-                        <option value="Água no joelho (30cm a 60cm)">
-                          🌧️ Via Alagada / Trânsito Interrompido
-                        </option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block font-bold text-slate-700 mb-1">
-                      4. Laudo Sumário da Equipe / Ponto de Referência:
-                    </label>
-                    <textarea
-                      rows={3}
-                      required
-                      value={oficialDesc}
-                      onChange={(e) => setOficialDesc(e.target.value)}
-                      placeholder="Ex: Equipe em campo constatou transbordamento na margem esquerda do Mindu próximo à ponte..."
-                      className="w-full bg-white border border-slate-300 rounded-lg p-2.5"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={salvandoOficial}
-                    className="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition-colors cursor-pointer"
-                  >
-                    {salvandoOficial ? 'Publicando...' : '✅ Publicar Foco Oficial Diretamente no Mapa'}
-                  </button>
-                </form>
-              </div>
+              <CadastroOficial
+                setPickingPoint={setPickingPoint}
+                pontoManual={pontoManual}
+                oficialBairro={oficialBairro}
+                setOficialBairro={setOficialBairro}
+                oficialNivel={oficialNivel}
+                setOficialNivel={setOficialNivel}
+                oficialDesc={oficialDesc}
+                setOficialDesc={setOficialDesc}
+                oficialLat={oficialLat}
+                setOficialLat={setOficialLat}
+                oficialLng={oficialLng}
+                setOficialLng={setOficialLng}
+                salvandoOficial={salvandoOficial}
+                msgSucesso={msgSucesso}
+                setMsgSucesso={setMsgSucesso}
+                coordsPorBairro={coordsPorBairro}
+                sendToMap={sendToMap}
+                cadastrarFocoOficialDireto={cadastrarFocoOficialDireto}
+              />
             )}
 
             {/* MÓDULO 3: MOTOR DE BROADCAST E CANAL OFICIAL NO TELEGRAM (ZERO CADASTRO) */}
             {abaAdm === 'TELEGRAM' && (
-              <div className="p-4 overflow-y-auto space-y-4 flex-1 text-xs">
-                <div className="p-3.5 rounded-xl bg-sky-950 text-white border border-sky-800">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300">
-                      ✈️ Broadcast Oficial no Telegram — Zero Cadastro para Moradores
-                    </span>
-                    <span
-                      className={`text-[9px] font-extrabold px-2 py-0.5 rounded uppercase ${
-                        tgBotConfigurado
-                          ? 'bg-emerald-500 text-slate-950'
-                          : 'bg-amber-400 text-slate-950'
-                      }`}
-                    >
-                      {tgBotConfigurado ? '🟢 BOT ATIVO NA API' : '🟡 MODO FEED LOCAL / DEMO'}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-sky-100 leading-relaxed">
-                    Os moradores entram no Canal Público escaneando o <b>QR Code</b> na View Pública (sem preencher formulários). Sempre que você <b>Aprovar um Relato</b> ou <b>Lançar um Foco Oficial</b>, o Bot transmite o alerta + pino GPS automaticamente para todos!
-                  </p>
-                </div>
-
-                {tgFeedback && (
-                  <div className="p-3 rounded-xl bg-sky-50 border border-sky-300 text-sky-950 font-bold flex justify-between items-center">
-                    <span>{tgFeedback}</span>
-                    <button onClick={() => setTgFeedback('')} className="text-sky-700 ml-2">
-                      ✕
-                    </button>
-                  </div>
-                )}
-
-                {/* DISPARO IMEDIATO EM 1 CLIQUE */}
-                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h4 className="font-extrabold text-slate-800 uppercase text-[11px]">
-                      📢 Disparo de Boletim ou Alerta de Emergência Agora
-                    </h4>
-                    <button
-                      type="button"
-                      disabled={tgCarregando}
-                      onClick={() => dispararBoletimTelegram('HIDROLOGICO')}
-                      className="bg-sky-600 hover:bg-sky-700 text-white font-extrabold px-3 py-1.5 rounded-lg text-[11px] shadow-sm transition-colors cursor-pointer"
-                    >
-                      📡 Disparar Boletim Hidrológico (ANA + INMET)
-                    </button>
-                  </div>
-
-                  <div className="border-t border-slate-200 pt-2.5 space-y-2">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <div>
-                        <label className="block text-[10px] font-bold text-slate-600 mb-0.5">
-                          Recorte / Bairro Alvo do Comunicado:
-                        </label>
-                        <select
-                          value={tgBairroAlvo}
-                          onChange={(e) => setTgBairroAlvo(e.target.value)}
-                          className="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-semibold text-[11px]"
-                        >
-                          <option value="TODA A BACIA DO MINDU">🚨 TODA A BACIA DO MINDU (Geral)</option>
-                          {Object.keys(coordsPorBairro).map((b) => (
-                            <option key={b} value={b}>
-                              📍 {b}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="flex items-end">
-                        <button
-                          type="button"
-                          disabled={tgCarregando || !tgMensagemCustom.trim()}
-                          onClick={() => dispararBoletimTelegram('PERSONALIZADO')}
-                          className="w-full bg-red-600 hover:bg-red-700 disabled:bg-slate-300 text-white font-bold py-1.5 px-3 rounded-lg text-[11px] shadow-sm transition-colors cursor-pointer"
-                        >
-                          🚨 Transmitir Alerta Personalizado no Canal
-                        </button>
-                      </div>
-                    </div>
-                    <textarea
-                      rows={2}
-                      value={tgMensagemCustom}
-                      onChange={(e) => setTgMensagemCustom(e.target.value)}
-                      placeholder="Digite um aviso extraordinário da Defesa Civil para disparo imediato no Canal do Telegram..."
-                      className="w-full bg-white border border-slate-300 rounded-lg p-2 text-[11px]"
-                    />
-                  </div>
-                </div>
-
-                {/* HISTÓRICO DE DISPAROS DE BROADCAST (RECOLHIDO POR PADRÃO) */}
-                <button
-                  type="button"
-                  onClick={() => setMostrarLogDisparos((v) => !v)}
-                  className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-500 hover:text-slate-800 cursor-pointer"
-                >
-                  <span>📜 Log de Disparos de Broadcast ({tgHistorico.length})</span>
-                  <span>{mostrarLogDisparos ? '▲' : '▼'}</span>
-                </button>
-                {mostrarLogDisparos && (
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-extrabold text-slate-800 uppercase text-[11px]">
-                        📜 Log de Disparos de Broadcast ({tgHistorico.length})
-                      </h4>
-                      <button
-                        type="button"
-                        onClick={carregarTelegramStatus}
-                        className="text-[10px] text-sky-700 font-bold hover:underline cursor-pointer"
-                      >
-                        🔄 Atualizar Log
-                      </button>
-                    </div>
-                    <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                      {tgHistorico.map((item) => (
-                        <div
-                          key={item.id}
-                          className="p-2.5 rounded-lg bg-white border border-slate-200 text-[11px] space-y-1"
-                        >
-                          <div className="flex justify-between items-center">
-                            <span className="font-extrabold text-sky-900">
-                              #{item.id} • {item.tipo_alerta} — {item.bairro}
-                            </span>
-                            <span className="text-[9px] font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">
-                              {item.data_disparo}
-                            </span>
-                          </div>
-                          <p className="text-[10px] text-slate-600 whitespace-pre-line line-clamp-3">
-                            {item.mensagem}
-                          </p>
-                          <div className="text-[9px] font-bold text-emerald-700">
-                            📡 Status: {item.status_envio}
-                          </div>
-                        </div>
-                      ))}
-                      {tgHistorico.length === 0 && (
-                        <p className="text-center text-slate-400 py-4 text-[11px]">
-                          Nenhum disparo registrado ainda. Clique em &ldquo;Disparar Boletim Hidrológico&rdquo; acima ou aprove um relato para testar!
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {/* MODELO EDITÁVEL DA MENSAGEM AUTOMÁTICA DE ALERTA (RECOLHIDO POR PADRÃO) */}
-                <button
-                  type="button"
-                  onClick={() => setMostrarModeloMsg((v) => !v)}
-                  className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-500 hover:text-slate-800 cursor-pointer"
-                >
-                  <span>📝 Modelo da Mensagem Automática de Alerta</span>
-                  <span>{mostrarModeloMsg ? '▲' : '▼'}</span>
-                </button>
-                {mostrarModeloMsg && (
-                <form
-                  onSubmit={salvarConfigTelegram}
-                  className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2"
-                >
-                  <h4 className="font-extrabold text-slate-800 uppercase text-[11px]">
-                    📝 Modelo da Mensagem Automática de Alerta
-                  </h4>
-                  <p className="text-[10px] text-slate-500">
-                    Texto enviado ao Canal sempre que um alerta é aprovado ou publicado. Aceita HTML do Telegram
-                    (<code>&lt;b&gt;</code>, <code>&lt;i&gt;</code>, <code>&lt;code&gt;</code>) e as variáveis abaixo.
-                  </p>
-                  <div className="flex flex-wrap gap-1">
-                    {['{bairro}', '{nivel_agua}', '{descricao}', '{lat}', '{lng}', '{score}'].map((v) => (
-                      <button
-                        key={v}
-                        type="button"
-                        onClick={() => setTgTemplateAlerta((t) => t + v)}
-                        className="px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800 font-mono text-[10px] cursor-pointer hover:bg-sky-100"
-                      >
-                        {v}
-                      </button>
-                    ))}
-                  </div>
-                  <textarea
-                    rows={9}
-                    value={tgTemplateAlerta}
-                    onChange={(e) => setTgTemplateAlerta(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 font-mono text-[11px]"
-                  />
-                  <div className="rounded-xl bg-sky-50 border border-sky-200 p-2.5">
-                    <span className="text-[10px] font-bold text-sky-800 uppercase block mb-1">
-                      👁️ Prévia no Telegram (dados de exemplo)
-                    </span>
-                    <div
-                      className="bg-white rounded-lg border border-sky-100 p-2.5 text-[12px] text-slate-800 leading-snug"
-                      dangerouslySetInnerHTML={{ __html: previewAlertaHtml }}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <button
-                      type="button"
-                      onClick={() => setTgTemplateAlerta(tgTemplatePadrao)}
-                      className="text-[11px] font-bold text-slate-600 hover:text-slate-900 cursor-pointer"
-                    >
-                      ↺ Restaurar Padrão
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={tgCarregando}
-                      className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-1.5 rounded-lg text-[11px] shadow-sm cursor-pointer"
-                    >
-                      💾 Salvar Modelo de Mensagem
-                    </button>
-                  </div>
-                  {tgFeedback && <p className="text-[11px] font-semibold text-slate-700">{tgFeedback}</p>}
-                </form>
-                )}
-
-                {/* TOGGLE DISCRETO DAS CONFIGURAÇÕES TÉCNICAS */}
-                <button
-                  type="button"
-                  onClick={() => setMostrarConfigTecnicaBot((v) => !v)}
-                  className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-500 hover:text-slate-800 cursor-pointer"
-                >
-                  <span>⚙️ Vincular Bot (@BotFather) e Canal Público do Telegram ({tgChatId || '@alertasigweb'} conectado)</span>
-                  <span>{mostrarConfigTecnicaBot ? '▲' : '▼'}</span>
-                </button>
-
-                {/* CONFIGURAÇÃO DO BOTFATHER E CANAL */}
-                {mostrarConfigTecnicaBot && (
-                <form
-                  onSubmit={salvarConfigTelegram}
-                  className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2.5"
-                >
-                  <div className="flex items-center justify-between">
-                    <h4 className="font-extrabold text-slate-800 uppercase text-[11px]">
-                      ⚙️ Vincular Bot (@BotFather) e Canal Público do Telegram
-                    </h4>
-                    <span className="text-[10px] text-slate-500">100% Gratuito • API Oficial</span>
-                  </div>
-
-                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[10px] text-slate-600 space-y-1">
-                    <p>
-                      <b>Como criar em 1 minuto no Telegram:</b> 1) Abra <b>@BotFather</b> no Telegram, envie <code>/newbot</code> e salve o <b>Token</b> em <code>TELEGRAM_BOT_TOKEN</code> no arquivo <code>backend/.env</code>. 2) Crie um <b>Canal Público</b> (ex: <code>t.me/alerta_mindu_sigweb</code>) ou Grupo e adicione seu Bot como <b>Administrador</b>. 3) Clique em <b>🔍 Detectar Canal</b> abaixo!
-                    </p>
-                  </div>
-
-                  <div>
-                    <span className="block text-[10px] font-bold text-slate-700 mb-0.5">
-                      Bot Token: definido no servidor (backend/.env) — {tgBotConfigurado ? 'configurado ✅' : 'não configurado ⚠️'}
-                    </span>
-                    <div className="flex gap-1.5">
-                      <button
-                        type="button"
-                        onClick={descobrirCanaisTelegram}
-                        className="bg-slate-800 hover:bg-slate-900 text-white font-bold px-2.5 py-1.5 rounded-lg text-[10px] shrink-0 cursor-pointer"
-                      >
-                        🔍 Detectar Canal
-                      </button>
-                    </div>
-                  </div>
-
-                  {tgChatsDescobertos.length > 0 && (
-                    <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200 space-y-1">
-                      <span className="text-[10px] font-bold text-emerald-900 block">
-                        Canais/Grupos detectados no seu Bot (clique para usar):
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {tgChatsDescobertos.map((ch) => (
-                          <button
-                            key={ch.chat_id_numerico}
-                            type="button"
-                            onClick={() => {
-                              setTgChatId(ch.chat_id);
-                              if (ch.link_sugerido) setTgLinkCanal(ch.link_sugerido);
-                            }}
-                            className="bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 px-2 py-1 rounded text-[10px] font-bold cursor-pointer"
-                          >
-                            {ch.titulo} ({ch.chat_id})
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-700 mb-0.5">
-                        Chat ID ou @username do Canal:
-                      </label>
-                      <input
-                        type="text"
-                        value={tgChatId}
-                        onChange={(e) => setTgChatId(e.target.value)}
-                        placeholder="Ex: @alerta_mindu_sigweb ou -100..."
-                        className="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono text-[11px]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-700 mb-0.5">
-                        Link Público do Convite (gera o QR Code):
-                      </label>
-                      <input
-                        type="text"
-                        value={tgLinkCanal}
-                        onChange={(e) => setTgLinkCanal(e.target.value)}
-                        placeholder="https://t.me/alertasigweb"
-                        className="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono text-[11px]"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-1">
-                    <label className="flex items-center space-x-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={tgAutoDisparo}
-                        onChange={(e) => setTgAutoDisparo(e.target.checked)}
-                        className="rounded border-slate-300"
-                      />
-                      <span className="text-[11px] font-semibold text-slate-700">
-                        Disparar automaticamente no Telegram sempre que eu Aprovar um Relato
-                      </span>
-                    </label>
-                    <button
-                      type="submit"
-                      disabled={tgCarregando}
-                      className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-1.5 rounded-lg text-[11px] shadow-sm cursor-pointer"
-                    >
-                      💾 Salvar Configuração
-                    </button>
-                  </div>
-                </form>
-                )}
-              </div>
+              <PainelTelegram
+                tgChatId={tgChatId}
+                setTgChatId={setTgChatId}
+                tgLinkCanal={tgLinkCanal}
+                setTgLinkCanal={setTgLinkCanal}
+                tgAutoDisparo={tgAutoDisparo}
+                setTgAutoDisparo={setTgAutoDisparo}
+                tgBotConfigurado={tgBotConfigurado}
+                tgHistorico={tgHistorico}
+                tgChatsDescobertos={tgChatsDescobertos}
+                tgMensagemCustom={tgMensagemCustom}
+                setTgMensagemCustom={setTgMensagemCustom}
+                tgBairroAlvo={tgBairroAlvo}
+                setTgBairroAlvo={setTgBairroAlvo}
+                tgFeedback={tgFeedback}
+                setTgFeedback={setTgFeedback}
+                tgCarregando={tgCarregando}
+                tgTemplateAlerta={tgTemplateAlerta}
+                setTgTemplateAlerta={setTgTemplateAlerta}
+                tgTemplatePadrao={tgTemplatePadrao}
+                mostrarConfigTecnicaBot={mostrarConfigTecnicaBot}
+                setMostrarConfigTecnicaBot={setMostrarConfigTecnicaBot}
+                mostrarModeloMsg={mostrarModeloMsg}
+                setMostrarModeloMsg={setMostrarModeloMsg}
+                mostrarLogDisparos={mostrarLogDisparos}
+                setMostrarLogDisparos={setMostrarLogDisparos}
+                coordsPorBairro={coordsPorBairro}
+                carregarTelegramStatus={carregarTelegramStatus}
+                salvarConfigTelegram={salvarConfigTelegram}
+                descobrirCanaisTelegram={descobrirCanaisTelegram}
+                dispararBoletimTelegram={dispararBoletimTelegram}
+                previewAlertaHtml={previewAlertaHtml}
+              />
             )}
 
             {/* MÓDULO 4: GERENCIADOR DO BANCO DE DADOS E EXPORTAÇÃO DE AUDITORIA */}
             {/* MÓDULO: HISTÓRICO DE RELATOS POR PERÍODO */}
             {abaAdm === 'HISTORICO' && (
-              <div className="p-4 overflow-y-auto space-y-3 flex-1 text-xs">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-extrabold text-slate-800 uppercase text-[11px]">📈 Histórico de Relatos</h4>
-                  <div className="flex gap-1">
-                    {[7, 30, 90].map((d) => (
-                      <button
-                        key={d}
-                        onClick={() => setHistDias(d)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
-                          histDias === d
-                            ? 'bg-slate-900 text-white'
-                            : 'bg-white text-slate-600 border border-slate-300 hover:bg-slate-100'
-                        }`}
-                      >
-                        {d} dias
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {historico && (
-                  <>
-                    <div className="grid grid-cols-3 gap-2">
-                      <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                        <div className="text-lg font-extrabold text-slate-900">{historico.total}</div>
-                        <div className="text-[10px] text-slate-500 uppercase font-bold">Relatos</div>
-                      </div>
-                      <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
-                        <div className="text-lg font-extrabold text-emerald-700">{historico.por_status?.APROVADO || 0}</div>
-                        <div className="text-[10px] text-slate-500 uppercase font-bold">Aprovados</div>
-                      </div>
-                      <div className="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-center">
-                        <div className="text-lg font-extrabold text-sky-700">{historico.disparos_telegram}</div>
-                        <div className="text-[10px] text-slate-500 uppercase font-bold">Disparos TG</div>
-                      </div>
-                    </div>
-
-                    <div className="p-3 rounded-xl bg-white border border-slate-200">
-                      <span className="text-[10px] font-bold text-slate-600 uppercase block mb-2">Relatos por dia</span>
-                      <div className="flex items-end gap-px h-24">
-                        {historico.por_dia.map((p) => {
-                          const max = Math.max(1, ...historico.por_dia.map((x) => x.total));
-                          return (
-                            <div
-                              key={p.dia}
-                              title={`${p.dia}: ${p.total}`}
-                              className="flex-1 bg-blue-500 hover:bg-blue-700 rounded-t-sm min-h-[2px]"
-                              style={{ height: `${Math.max(2, (p.total / max) * 100)}%`, opacity: p.total ? 1 : 0.25 }}
-                            />
-                          );
-                        })}
-                      </div>
-                      <div className="flex justify-between text-[9px] text-slate-400 mt-1">
-                        <span>{historico.por_dia[0]?.dia}</span>
-                        <span>{historico.por_dia[historico.por_dia.length - 1]?.dia}</span>
-                      </div>
-                    </div>
-
-                    <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5">
-                      <span className="text-[10px] font-bold text-slate-600 uppercase block">Bairros com mais relatos</span>
-                      {historico.por_bairro.length === 0 && (
-                        <span className="text-slate-400">Sem relatos no período.</span>
-                      )}
-                      {historico.por_bairro.map((b) => (
-                        <div key={b.bairro} className="flex items-center gap-2">
-                          <span className="w-40 truncate text-[11px] font-semibold text-slate-700">{b.bairro}</span>
-                          <div className="flex-1 bg-slate-100 rounded h-2.5">
-                            <div
-                              className="bg-red-500 h-2.5 rounded"
-                              style={{ width: `${(b.total / historico.por_bairro[0].total) * 100}%` }}
-                            />
-                          </div>
-                          <span className="text-[11px] font-bold text-slate-800 w-6 text-right">{b.total}</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => baixarRelatos('csv', false)}
-                        className="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold text-[11px] hover:bg-slate-700 cursor-pointer"
-                      >
-                        ⬇ Exportar relatos (CSV)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => baixarRelatos('geojson', false)}
-                        className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-[11px] hover:bg-slate-100 cursor-pointer"
-                      >
-                        ⬇ GeoJSON
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
+              <Historico
+                relatos={relatos}
+                historico={historico}
+                histDias={histDias}
+                setHistDias={setHistDias}
+                baixarRelatos={baixarRelatos}
+              />
             )}
 
             {abaAdm === 'BANCO_DADOS' && (
-              <div className="p-4 overflow-y-auto space-y-4 flex-1 text-xs">
-                <div className="p-3.5 rounded-xl bg-slate-900 text-white border border-slate-700">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block mb-1">
-                    🗄️ Administração do Banco de Dados Comunitário (SQLite)
-                  </span>
-                  <p className="text-[11px] text-slate-300 leading-relaxed">
-                    Exporte os registros de Ciência Cidadã para relatórios oficiais ou execute operações de limpeza de lotes no banco <code>sigweb_teste.db</code>.
-                  </p>
-                </div>
-
-                {/* Bloco de Exportação dos Relatos */}
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                  <h4 className="font-bold text-slate-800 text-xs uppercase">
-                    📥 1. Exportar Base de Relatos Comunitários
-                  </h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => baixarRelatos('csv', false)}
-                      className="flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-lg shadow-sm transition-colors cursor-pointer"
-                    >
-                      📊 Baixar Auditoria Completa (.CSV)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => baixarRelatos('geojson', false)}
-                      className="flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-3 rounded-lg shadow-sm transition-colors cursor-pointer"
-                    >
-                      🌍 Baixar Tudo p/ QGIS (.GeoJSON)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => baixarRelatos('csv', true)}
-                      className="flex items-center justify-center bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 px-3 rounded-lg transition-colors cursor-pointer"
-                    >
-                      ✅ Apenas Focos Aprovados (.CSV)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => baixarRelatos('geojson', true)}
-                      className="flex items-center justify-center bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 px-3 rounded-lg transition-colors cursor-pointer"
-                    >
-                      🗺️ Apenas Focos Aprovados (.GeoJSON)
-                    </button>
-                  </div>
-                </div>
-
-                {/* Bloco de Manutenção / Expurgo do Banco */}
-                <div className="p-4 rounded-xl bg-red-50/70 border border-red-200 space-y-3">
-                  <h4 className="font-bold text-red-900 text-xs uppercase">
-                    ⚠️ 2. Operações de Arquivamento de Relatos
-                  </h4>
-                  <p className="text-[11px] text-red-800">
-                    Utilize os controles abaixo após o encerramento de um evento chuvoso ou para descartar filas de teste:
-                  </p>
-                  <div className="space-y-2">
-                    <button
-                      onClick={() => limparBancoRelatos(true)}
-                      className="w-full py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold shadow-sm transition-colors cursor-pointer"
-                    >
-                      🧹 Arquivar Apenas Relatos PENDENTES ({kpis.pendentes} registros)
-                    </button>
-                    <button
-                      onClick={() => limparBancoRelatos(false)}
-                      className="w-full py-2.5 px-4 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold shadow-sm transition-colors cursor-pointer"
-                    >
-                      🗑️ Arquivar TODOS os Focos Comunitários do Mapa ({kpis.total} registros)
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <BancoDados
+                baixarRelatos={baixarRelatos}
+                limparBancoRelatos={limparBancoRelatos}
+                kpis={kpis}
+              />
             )}
           </div>
         </div>
