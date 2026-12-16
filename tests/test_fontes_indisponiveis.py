@@ -14,12 +14,13 @@ from test_autenticacao_adm import BaseAPI, chamar
 
 import main
 from cache import limpar_cache
+import fontes
 
 
 class TestFontesIndisponiveis(BaseAPI):
     def setUp(self):
         super().setUp()  # banco temporário e rede bloqueada
-        p = mock.patch.object(main, "_CACHE_QUEIMADAS_NASA", {"timestamp": 0.0, "dados": None})
+        p = mock.patch.object(fontes, "_CACHE_QUEIMADAS_NASA", {"timestamp": 0.0, "dados": None})
         p.start()
         self.addCleanup(p.stop)
 

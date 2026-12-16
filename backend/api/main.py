@@ -1,8 +1,23 @@
 from fastapi import FastAPI, HTTPException, Depends, Query, Header, Request
 from fastapi.responses import Response, StreamingResponse
 from backup import criar_backup
-from cache import com_cache
 from retencao import aplicar_retencao
+from fontes import (  # noqa: F401
+    _numero,
+    _soma_completa,
+    buscar_telemetria_ana_manaus,
+    buscar_meteorologia_tempo_real_manaus,
+    buscar_historico_online_manaus,
+    buscar_infodengue_manaus_online,
+    buscar_infraestrutura_osm_mindu,
+    buscar_focos_queimadas_nasa,
+    buscar_qualidade_ar_queimadas_manaus,
+)
+from exportacao import (  # noqa: F401
+    kml_placemark_from_geom,
+    exportar_geodataframe_multiformato,
+    gerar_streaming_csv,
+)
 from pydantic import BaseModel, Field
 from datetime import datetime, timedelta
 from sqlalchemy import create_engine, text
@@ -10,16 +25,10 @@ from sqlalchemy.orm import sessionmaker, Session
 from fastapi.middleware.cors import CORSMiddleware
 import urllib.request
 import urllib.parse
-from defusedxml import ElementTree as ET  # leitor de XML que recusa entidades maliciosas (fonte externa)
 import geopandas as gpd
 import pandas as pd
 from shapely.geometry import Point
-import tempfile
-import zipfile
-import shutil
 import json
-import csv
-import io
 import os
 import time
 import threading
@@ -31,7 +40,7 @@ import re
 from seguranca import (
     CabecalhosSeguranca, LimitePorChave, NOME_FOTO, REGEX_ORIGEM_LOCAL, RegistroRequisicoes, TAMANHO_MAX_FOTO,
     assinar_foto, assinatura_valida, configurar_logs, escapar_tg, ip_do_cliente, mascarar_ip,
-    neutralizar_formula, origens_permitidas, salvar_imagem_limpa,
+    origens_permitidas, salvar_imagem_limpa,
 )
 
 registro = configurar_logs()  # logs em JSON, uma linha por evento
@@ -263,518 +272,12 @@ def carregar_analytics():
 # =========================================================================
 # CONECTORES ONLINE SOB DEMANDA (ANA, OPEN-METEO, INFODENGUE/FIOCRUZ, OSM)
 # =========================================================================
-def _numero(valor, casas: int = 1):
-    """Converte para número; ausência de dado continua sendo None."""
-    try:
-        return None if valor is None or valor == "" else round(float(valor), casas)
-    except (TypeError, ValueError):
-        return None
 
-def _soma_completa(valores: list, esperado: int):
-    """Soma somente séries completas, para não subestimar a chuva."""
-    if len(valores) < esperado or any(v is None for v in valores):
-        return None
-    return round(sum(valores), 1)
-
-@com_cache(600, lambda r: r["online"])
-def buscar_telemetria_ana_manaus():
-    """Cota do Rio Negro na ANA. Sem leitura real, devolve a cota como None (nunca um valor substituto)."""
-    hoje = datetime.now().strftime("%d/%m/%Y")
-    ontem = (datetime.now() - timedelta(days=2)).strftime("%d/%m/%Y")
-    url_ana = (
-        f"http://telemetriaws1.ana.gov.br/ServiceANA.asmx/DadosHidrometeorologicos"
-        f"?codEstacao=14990000&dataInicio={ontem}&dataFim={hoje}"
-    )
-    estacao = {
-        "fuso": "America/Manaus (UTC-4)",
-        "unidade": "m",
-        "estacao_codigo": "14990000",
-        "estacao_nome": "Porto de Manaus (Rio Negro)",
-        "referencial_vertical": "Zero da régua linimétrica (Porto de Manaus)"
-    }
-    try:
-        req = urllib.request.Request(url_ana, headers={"User-Agent": "PMI-MINDU/1.0"})
-        with urllib.request.urlopen(req, timeout=4.0) as resp:
-            root = ET.fromstring(resp.read())
-            for item in root.iter("DadosHidrometereologicos"):
-                nivel_elem = item.find("Nivel")
-                data_elem = item.find("DataHora")
-                if nivel_elem is not None and nivel_elem.text and nivel_elem.text.strip():
-                    return {
-                        "online": True,
-                        "cota_rio_negro_m": round(float(nivel_elem.text.strip()) / 100.0, 2),
-                        "data_leitura": data_elem.text.strip() if data_elem is not None and data_elem.text else None,
-                        "fonte_cota": "ANA Hidrotelemetria (Estação 14990000 - Porto de Manaus) [ONLINE]",
-                        "natureza": "Observação",
-                        **estacao
-                    }
-    except Exception:
-        pass
-
-    return {
-        "online": False,
-        "cota_rio_negro_m": None,
-        "data_leitura": None,
-        "fonte_cota": "ANA indisponível: sem leitura da estação 14990000",
-        "natureza": "Sem dados",
-        **estacao
-    }
-
-@com_cache(600, lambda r: r["online"])
-def buscar_meteorologia_tempo_real_manaus():
-    url_meteo = (
-        "https://api.open-meteo.com/v1/forecast"
-        "?latitude=-3.0599&longitude=-59.9678"
-        "&current=temperature_2m,relative_humidity_2m,precipitation,rain,weather_code"
-        "&hourly=precipitation_probability,precipitation"
-        "&daily=precipitation_sum,precipitation_probability_max"
-        "&timezone=America%2FManaus&forecast_days=3"
-    )
-    try:
-        req = urllib.request.Request(url_meteo, headers={"User-Agent": "PMI-MINDU/1.0"})
-        with urllib.request.urlopen(req, timeout=4.5) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            curr = data.get("current", {})
-            daily = data.get("daily", {})
-            hourly = data.get("hourly", {})
-
-            chuva_atual_mm = _numero(curr.get("precipitation"))
-            temp_c = _numero(curr.get("temperature_2m"))
-            umidade = _numero(curr.get("relative_humidity_2m"))
-
-            # A série horária começa à meia-noite: a janela parte da primeira hora posterior ao horário atual
-            agora_local = curr.get("time")
-            inicio = next(
-                (i for i, hora in enumerate(hourly.get("time", [])) if agora_local and hora > agora_local),
-                None
-            )
-            janela = slice(0, 0) if inicio is None else slice(inicio, inicio + 24)
-            precip_hourly = hourly.get("precipitation", [])[janela]
-            prob_hourly = hourly.get("precipitation_probability", [])[janela]
-            chuva_prox_6h = _soma_completa(precip_hourly[:6], 6)
-            chuva_prox_24h = _soma_completa(precip_hourly, 24)
-            prob_validas = [v for v in prob_hourly if v is not None]
-            prob_max_24h = max(prob_validas) if prob_validas else None
-
-            daily_sums = daily.get("precipitation_sum", [])
-            daily_dates = daily.get("time", [])
-
-            return {
-                "online": True,
-                "fonte_meteo": "Open-Meteo / INMET Telemetria Bacia do Mindu (-3.06°, -59.97°)",
-                "horario_consulta": curr.get("time", datetime.now().strftime("%Y-%m-%dT%H:%M")),
-                "temperatura_c": temp_c,
-                "umidade_pct": umidade,
-                "chuva_momento_mm_h": chuva_atual_mm,
-                "previsao_6h_mm": chuva_prox_6h,
-                "previsao_24h_mm": chuva_prox_24h,
-                "probabilidade_chuva_24h_pct": prob_max_24h,
-                "previsao_3_dias": [
-                    {"data": daily_dates[i], "chuva_prevista_mm": daily_sums[i]}
-                    for i in range(min(len(daily_dates), len(daily_sums)))
-                ]
-            }
-    except Exception:
-        return {
-            "online": False,
-            "fonte_meteo": "Open-Meteo indisponível: sem dados meteorológicos",
-            "horario_consulta": datetime.now().strftime("%Y-%m-%dT%H:%M"),
-            "temperatura_c": None,
-            "umidade_pct": None,
-            "chuva_momento_mm_h": None,
-            "previsao_6h_mm": None,
-            "previsao_24h_mm": None,
-            "probabilidade_chuva_24h_pct": None,
-            "previsao_3_dias": []
-        }
-
-@com_cache(1800, bool)
-def buscar_historico_online_manaus(dias: int = 30):
-    """
-    Série diária de chuva e temperatura do Open-Meteo. Não inclui cota do rio nem domicílios,
-    pois não há série observada dessas grandezas. Sem resposta da fonte, devolve lista vazia.
-    """
-    dias = max(7, min(dias, 90))
-    url_hist = (
-        f"https://api.open-meteo.com/v1/forecast"
-        f"?latitude=-3.0599&longitude=-59.9678"
-        f"&past_days={dias}&forecast_days=3"
-        f"&daily=precipitation_sum,rain_sum,temperature_2m_max,precipitation_hours"
-        f"&timezone=America%2FManaus"
-    )
-    registros = []
-    try:
-        req = urllib.request.Request(url_hist, headers={"User-Agent": "PMI-MINDU/1.0"})
-        with urllib.request.urlopen(req, timeout=5.0) as resp:
-            daily = json.loads(resp.read().decode("utf-8")).get("daily", {})
-            datas = daily.get("time", [])
-            precip = daily.get("precipitation_sum", [])
-            horas_chuva = daily.get("precipitation_hours", [])
-            temp_max = daily.get("temperature_2m_max", [])
-
-            for i in range(len(datas)):
-                p_mm = _numero(precip[i])
-                if p_mm is None:
-                    status_dia, risco = "SEM DADOS", "SEM DADOS"
-                else:
-                    status_dia = "EMERGÊNCIA (CHUVA)" if p_mm >= 40 else ("ALERTA (CHUVA)" if p_mm >= 15 else "SEM GATILHO PLUVIAL")
-                    risco = "MUITO ALTO" if p_mm >= 25 else ("MODERADO" if p_mm >= 10 else "BAIXO")
-                registros.append({
-                    "data": datas[i],
-                    "tipo_registro": "PREVISÃO (Open-Meteo)" if i >= len(datas) - 3 else "HISTÓRICO (modelo Open-Meteo)",
-                    "chuva_acumulada_mm": p_mm,
-                    "horas_de_chuva": _numero(horas_chuva[i]),
-                    "temp_max_c": _numero(temp_max[i]),
-                    "risco_epidemiologico_leptospirose": risco,
-                    "classificacao_evento": status_dia,
-                    "lat_estacao": -3.0599,
-                    "lng_estacao": -59.9678
-                })
-    except Exception:
-        return []
-    return registros
-
-@com_cache(6 * 3600, bool)
-def buscar_infodengue_manaus_online():
-    """
-    Consulta AO VIVO a API oficial InfoDengue (Fiocruz / Ministério da Saúde) para
-    Manaus (geocodigo=1302603), trazendo a série epidemiológica semanal e cruzando
-    com a vulnerabilidade hídrica da Bacia do Mindu!
-    """
-    ano = datetime.now().year
-    url = f"https://info.dengue.mat.br/api/alertcity?geocode=1302603&disease=dengue&format=json&ew_start=1&ew_end=53&ey_start={ano - 1}&ey_end={ano}"
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "PMI-MINDU/1.0"})
-        with urllib.request.urlopen(req, timeout=5.0) as resp:
-            dados = json.loads(resp.read().decode("utf-8"))
-            if isinstance(dados, list) and len(dados) > 0:
-                linhas = []
-                for d in sorted(dados, key=lambda x: x.get("SE") or 0, reverse=True)[:30]:
-                    dt_str = datetime.fromtimestamp(d.get("data_iniSE", 0) / 1000.0).strftime("%Y-%m-%d") if d.get("data_iniSE") else str(d.get("SE"))
-                    nivel = int(d.get("nivel") or 0)
-                    mapa_nivel = {1: "VERDE (Baixo)", 2: "AMARELO (Atenção)", 3: "LARANJA (Transmissão)", 4: "VERMELHO (Epidemia)"}
-                    linhas.append({
-                        "semana_epidemiologica": d.get("SE"),
-                        "data_inicio_semana": dt_str,
-                        "municipio": "Manaus (Recorte Bacia do Mindu)",
-                        "geocodigo_ibge": 1302603,
-                        "casos_notificados_manaus": _numero(d.get("casos"), 0),
-                        "casos_estimados_nowcast": _numero(d.get("casos_est")),
-                        "estimativa_fracao_bacia_mindu": None if d.get("casos") is None else int(round(float(d["casos"]) * 0.22)),
-                        "nivel_alerta_fiocruz": mapa_nivel.get(nivel, "NÃO INFORMADO"),
-                        "indice_transmissao_rt": _numero(d.get("Rt"), 2),
-                        "temperatura_media_c": _numero(d.get("tempmed")),
-                        "umidade_media_pct": _numero(d.get("umidmed")),
-                        "fonte_api": "InfoDengue Fiocruz / DATASUS [ONLINE]",
-                        "lat": -3.0599,
-                        "lng": -59.9678
-                    })
-                return linhas
-    except Exception:
-        pass
-
-    return []
-
-@com_cache(24 * 3600, bool)
-def buscar_infraestrutura_osm_mindu():
-    """
-    Consulta AO VIVO a API Overpass (OpenStreetMap) dentro do Bounding Box oficial da
-    Bacia do Mindu (-3.1147, -60.0283, -3.0044, -59.9147) para extrair Escolas,
-    Hospitais/UBSs e Pontes expostas na bacia!
-    """
-    query_overpass = """
-    [out:json][timeout:6];
-    (
-      node["amenity"~"school|hospital|clinic|doctors|social_facility"](-3.1147,-60.0283,-3.0044,-59.9147);
-      way["amenity"~"school|hospital|clinic"](-3.1147,-60.0283,-3.0044,-59.9147);
-    );
-    out center 120;
-    """
-    url = "https://overpass-api.de/api/interpreter"
-    try:
-        data_bytes = urllib.parse.urlencode({"data": query_overpass}).encode("utf-8")
-        req = urllib.request.Request(url, data=data_bytes, headers={"User-Agent": "PMI-MINDU/1.0"})
-        with urllib.request.urlopen(req, timeout=6.5) as resp:
-            res_json = json.loads(resp.read().decode("utf-8"))
-            elements = res_json.get("elements", [])
-            if elements:
-                itens = []
-                for el in elements:
-                    tags = el.get("tags", {})
-                    lat = el.get("lat") or (el.get("center", {}).get("lat"))
-                    lon = el.get("lon") or (el.get("center", {}).get("lon"))
-                    if lat and lon:
-                        tipo_am = tags.get("amenity", "equipamento")
-                        mapa_tipo = {
-                            "school": "Escola / Unidade de Ensino",
-                            "hospital": "Hospital / Pronto-Socorro",
-                            "clinic": "UBS / Clínica de Saúde",
-                            "doctors": "Posto Médico",
-                            "social_facility": "Equipamento de Assistência Social"
-                        }
-                        itens.append({
-                            "id_osm": el.get("id"),
-                            "nome_equipamento": tags.get("name", f"Equipamento Público ({mapa_tipo.get(tipo_am, tipo_am)})"),
-                            "categoria": mapa_tipo.get(tipo_am, tipo_am),
-                            "bairro": tags.get("addr:suburb", "Bacia do Mindu"),
-                            "logradouro": tags.get("addr:street", "N/I"),
-                            "lat": round(float(lat), 6),
-                            "lng": round(float(lon), 6),
-                            "fonte": "OpenStreetMap Overpass API [ONLINE]"
-                        })
-                if itens:
-                    return itens
-    except Exception:
-        pass
-
-    return []
-
-# Cache em memória para focos de calor da NASA FIRMS (evita bater na NASA toda hora)
-_CACHE_QUEIMADAS_NASA = {"timestamp": 0.0, "dados": None}
-
-def buscar_focos_queimadas_nasa(raio_amplo: bool = False):
-    """
-    Conecta ao Open Data da NASA FIRMS (Satélite Suomi-NPP / Sensor VIIRS 375m)
-    para extrair focos de queimada/anomalias térmicas em tempo real.
-    Filtra para o Estado do Amazonas e para o raio metropolitano de Manaus.
-    """
-    global _CACHE_QUEIMADAS_NASA
-    agora_ts = time.time()
-    if _CACHE_QUEIMADAS_NASA["dados"] is not None and (agora_ts - _CACHE_QUEIMADAS_NASA["timestamp"] < 900): # 15 min cache
-        return _CACHE_QUEIMADAS_NASA["dados"]
-
-    url_nasa = "https://firms.modaps.eosdis.nasa.gov/data/active_fire/suomi-npp-viirs-c2/csv/SUOMI_VIIRS_C2_South_America_7d.csv"
-    itens = []
-    linhas_lidas = 0
-    try:
-        req = urllib.request.Request(url_nasa, headers={"User-Agent": "PMI-MINDU/1.0"})
-        with urllib.request.urlopen(req, timeout=9.0) as resp:
-            content = resp.read().decode("utf-8")
-            reader = csv.DictReader(io.StringIO(content))
-            for row in reader:
-                linhas_lidas += 1
-                try:
-                    lat = float(row.get("latitude", 0))
-                    lng = float(row.get("longitude", 0))
-                    # Filtro geográfico: Manaus e entorno imediato (raio ~150km)
-                    # Lat [-4.2, -2.0] e Lng [-61.2, -59.0]
-                    if -4.2 <= lat <= -2.0 and -61.2 <= lng <= -59.0:
-                        itens.append({
-                            "satelite": row.get("satellite", "VIIRS"),
-                            "sensor": "Suomi NPP / VIIRS (375m)",
-                            "data_deteccao": row.get("acq_date", "Hoje"),
-                            "hora_utc": row.get("acq_time", ""),
-                            "confianca": row.get("confidence", "nominal"),
-                            "potencia_frp_mw": float(row.get("frp", 0.0)),
-                            "periodo": "Noite" if row.get("daynight") == "N" else "Dia",
-                            "municipio_proximo": "Região Metropolitana de Manaus",
-                            "lat": round(lat, 5),
-                            "lng": round(lng, 5),
-                            "fonte": "NASA FIRMS (Fire Information for Resource Management System) [ONLINE]"
-                        })
-                except Exception:
-                    continue
-    except Exception:
-        return None
-
-    # Arquivo sem nenhuma detecção em toda a América do Sul indica falha da fonte, não ausência de focos
-    if linhas_lidas == 0:
-        return None
-    _CACHE_QUEIMADAS_NASA = {"timestamp": agora_ts, "dados": itens}
-    return itens
-
-@com_cache(600, lambda r: r["online"])
-def buscar_qualidade_ar_queimadas_manaus():
-    """
-    Monitora a pluma de fumaça de queimadas e qualidade do ar em Manaus via Open-Meteo Air Quality:
-    Material Particulado fino (PM2.5), PM10, Monóxido de Carbono (CO) e Profundidade Óptica de Aerossóis.
-    """
-    url = (
-        "https://air-quality-api.open-meteo.com/v1/air-quality"
-        "?latitude=-3.0599&longitude=-59.9678"
-        "&current=pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,ozone,aerosol_optical_depth"
-        "&timezone=America%2FManaus"
-    )
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "PMI-MINDU/1.0"})
-        with urllib.request.urlopen(req, timeout=5.0) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            curr = data.get("current", {})
-            pm25 = float(curr["pm2_5"])   # ausente ou nulo -> tratado como indisponível
-            pm10 = float(curr["pm10"])
-            co = _numero(curr.get("carbon_monoxide"))
-
-            # Classificação oficial da qualidade do ar (OMS / CONAMA)
-            if pm25 > 50 or pm10 > 100:
-                qualidade = "PÉSSIMA (Fumaça Intensa de Queimadas)"
-                cor = "red"
-            elif pm25 > 25 or pm10 > 50:
-                qualidade = "RUIM (Presença de Névoa Seca/Fumaça)"
-                cor = "amber"
-            else:
-                qualidade = "BOA / MODERADA"
-                cor = "green"
-
-            return {
-                "online": True,
-                "qualidade_ar": qualidade,
-                "cor": cor,
-                "pm2_5": pm25,
-                "pm10": pm10,
-                "monoxido_carbono_co": co,
-                "aerossol_aod": curr.get("aerosol_optical_depth"),
-                "horario": curr.get("time", datetime.now().strftime("%Y-%m-%d %H:%M")),
-                "fonte": "CAMS / Copernicus Atmosphere & Open-Meteo Air Quality"
-            }
-    except Exception:
-        return {
-            "online": False,
-            "qualidade_ar": "INDISPONÍVEL",
-            "cor": "slate",
-            "pm2_5": None,
-            "pm10": None,
-            "monoxido_carbono_co": None,
-            "aerossol_aod": None,
-            "horario": datetime.now().strftime("%Y-%m-%d %H:%M"),
-            "fonte": "Open-Meteo Air Quality indisponível"
-        }
 
 # =========================================================================
 # MOTOR UNIVERSAL DE CONVERSÃO GEOESPACIAL EM MEMÓRIA (CSV, GEOJSON, SHP.ZIP, GPKG, KML)
 # =========================================================================
-def kml_placemark_from_geom(name: str, desc: str, geom) -> str:
-    if geom is None or geom.is_empty:
-        return ""
-    gtype = geom.geom_type
-    coords_kml = ""
-    if gtype == "Point":
-        coords_kml = f"<Point><coordinates>{geom.x},{geom.y},0</coordinates></Point>"
-    elif gtype == "LineString":
-        pts = " ".join([f"{x},{y},0" for x, y in geom.coords])
-        coords_kml = f"<LineString><coordinates>{pts}</coordinates></LineString>"
-    elif gtype == "MultiLineString":
-        parts = []
-        for line in geom.geoms:
-            pts = " ".join([f"{x},{y},0" for x, y in line.coords])
-            parts.append(f"<LineString><coordinates>{pts}</coordinates></LineString>")
-        coords_kml = f"<MultiGeometry>{''.join(parts)}</MultiGeometry>"
-    elif gtype == "Polygon":
-        pts = " ".join([f"{x},{y},0" for x, y in geom.exterior.coords])
-        coords_kml = f"<Polygon><outerBoundaryIs><LinearRing><coordinates>{pts}</coordinates></LinearRing></outerBoundaryIs></Polygon>"
-    elif gtype == "MultiPolygon":
-        parts = []
-        for poly in geom.geoms:
-            pts = " ".join([f"{x},{y},0" for x, y in poly.exterior.coords])
-            parts.append(f"<Polygon><outerBoundaryIs><LinearRing><coordinates>{pts}</coordinates></LinearRing></outerBoundaryIs></Polygon>")
-        coords_kml = f"<MultiGeometry>{''.join(parts)}</MultiGeometry>"
 
-    safe_name = str(name).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    safe_desc = str(desc).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    return f"<Placemark><name>{safe_name}</name><description>{safe_desc}</description>{coords_kml}</Placemark>"
-
-def exportar_geodataframe_multiformato(gdf: gpd.GeoDataFrame, formato: str, base_filename: str):
-    """
-    Recebe qualquer GeoDataFrame (ou tabela convertida em pontos) e exporta
-    instantaneamente em memória para:
-      - 'csv'     -> .csv (UTF-8-BOM para Excel PT-BR)
-      - 'geojson' -> .geojson (WGS84 / EPSG:4326)
-      - 'shp'     -> .zip contendo (.shp, .shx, .dbf, .prj, .cpg)
-      - 'gpkg'    -> .gpkg (GeoPackage OGC)
-      - 'kml'     -> .kml (Google Earth Pro / Mobile)
-    """
-    formato = formato.lower().strip()
-    gdf_wgs = gdf.to_crs(epsg=4326) if gdf.crs is not None else gdf
-
-    # 1. Formato CSV (injeta latitude e longitude em WGS84 a partir da geometria antes de remover geometry)
-    if formato == "csv":
-        gdf_csv = gdf_wgs.copy()
-        if "geometry" in gdf_csv.columns:
-            def _extrair_lat(geom):
-                if geom is None or geom.is_empty:
-                    return None
-                pt = geom if geom.geom_type == "Point" else geom.representative_point()
-                return round(float(pt.y), 6)
-
-            def _extrair_lng(geom):
-                if geom is None or geom.is_empty:
-                    return None
-                pt = geom if geom.geom_type == "Point" else geom.representative_point()
-                return round(float(pt.x), 6)
-
-            if "latitude" not in gdf_csv.columns:
-                gdf_csv["latitude"] = gdf_csv.geometry.apply(_extrair_lat)
-            if "longitude" not in gdf_csv.columns:
-                gdf_csv["longitude"] = gdf_csv.geometry.apply(_extrair_lng)
-
-        df_flat = pd.DataFrame(gdf_csv.drop(columns=["geometry"], errors="ignore"))
-        linhas = df_flat.to_dict(orient="records")
-        return gerar_streaming_csv(linhas, f"{base_filename}.csv")
-
-    # 2. Formato GeoJSON
-    if formato == "geojson":
-        geojson_str = gdf_wgs.to_json()
-        return StreamingResponse(
-            iter([geojson_str]),
-            media_type="application/geo+json; charset=utf-8",
-            headers={"Content-Disposition": f"attachment; filename={base_filename}.geojson"}
-        )
-
-    # 3. Formato KML (Google Earth)
-    if formato == "kml":
-        placemarks = []
-        cols = [c for c in gdf_wgs.columns if c != "geometry"]
-        for _, row in gdf_wgs.iterrows():
-            titulo = row.get("LOCAL") or row.get("NOME") or row.get("NM_BAIRRO") or row.get("nome_equipamento") or row.get("curso") or row.get("CD_SETOR") or base_filename
-            desc_parts = [f"{c}: {row[c]}" for c in cols[:10]]
-            placemarks.append(kml_placemark_from_geom(str(titulo), " | ".join(desc_parts), row.geometry))
-        kml_content = (
-            '<?xml version="1.0" encoding="UTF-8"?>\n'
-            '<kml xmlns="http://www.opengis.net/kml/2.2"><Document>\n'
-            f'<name>{base_filename}</name>\n'
-            + "\n".join(placemarks)
-            + "\n</Document></kml>"
-        )
-        return StreamingResponse(
-            iter([kml_content]),
-            media_type="application/vnd.google-earth.kml+xml; charset=utf-8",
-            headers={"Content-Disposition": f"attachment; filename={base_filename}.kml"}
-        )
-
-    # 4. Formato Shapefile (.ZIP com .shp, .shx, .dbf, .prj, .cpg) ou GeoPackage (.gpkg)
-    tmpdir = tempfile.mkdtemp(prefix="pmi_mindu_export_")
-    try:
-        if formato == "gpkg":
-            gpkg_path = os.path.join(tmpdir, f"{base_filename}.gpkg")
-            gdf_wgs.to_file(gpkg_path, driver="GPKG")
-            with open(gpkg_path, "rb") as f:
-                data_bytes = f.read()
-            return StreamingResponse(
-                io.BytesIO(data_bytes),
-                media_type="application/geopackage+sqlite3",
-                headers={"Content-Disposition": f"attachment; filename={base_filename}.gpkg"}
-            )
-        else:
-            # Shapefile (.zip)
-            shp_path = os.path.join(tmpdir, f"{base_filename}.shp")
-            # Truncar nomes de colunas para 10 caracteres (regra do Shapefile DBF)
-            gdf_shp = gdf_wgs.copy()
-            for col in gdf_shp.columns:
-                if col != "geometry":
-                    gdf_shp[col] = gdf_shp[col].astype(str)
-            gdf_shp.to_file(shp_path, driver="ESRI Shapefile", encoding="utf-8")
-
-            zip_buffer = io.BytesIO()
-            with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
-                for fname in os.listdir(tmpdir):
-                    zf.write(os.path.join(tmpdir, fname), arcname=fname)
-            zip_buffer.seek(0)
-            return StreamingResponse(
-                zip_buffer,
-                media_type="application/zip",
-                headers={"Content-Disposition": f"attachment; filename={base_filename}_shapefile.zip"}
-            )
-    finally:
-        shutil.rmtree(tmpdir, ignore_errors=True)
 
 # =========================================================================
 # MODELO HIDROLÓGICO DE DIAGNÓSTICO, PREVISÃO E PROGNÓSTICO
@@ -1097,20 +600,6 @@ def servir_foto(
         raise inexistente
     return FileResponse(caminho, headers={"Cache-Control": "public, max-age=300" if publica else "no-store"})
 
-
-def gerar_streaming_csv(linhas: list[dict], filename: str):
-    output = io.StringIO()
-    output.write("\ufeff")
-    if linhas:
-        writer = csv.DictWriter(output, fieldnames=list(linhas[0].keys()), delimiter=";")
-        writer.writeheader()
-        writer.writerows([{k: neutralizar_formula(v) for k, v in linha.items()} for linha in linhas])
-    output.seek(0)
-    return StreamingResponse(
-        iter([output.getvalue()]),
-        media_type="text/csv; charset=utf-8",
-        headers={"Content-Disposition": f"attachment; filename={filename}"}
-    )
 
 # =========================================================================
 # ROTAS DO HUB DE EXTRAÇÃO MULTI-FORMATO (DATA HUB)
