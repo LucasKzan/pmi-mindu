@@ -399,7 +399,7 @@
         const camadasBase = [];
 
         // 1. Limite da Bacia
-        camadasBase[0] = fetch('/data/bacia_mindu_oficial.geojson')
+        camadasBase[0] = fetch('/data/mapa/bacia_mindu_oficial.geojson')
             .then(r => r.json())
             .then(geojson => {
                 const layer = L.geoJSON(geojson, {
@@ -453,7 +453,7 @@
             }).addTo(grpCursos);
         }
 
-        camadasBase[1] = fetch('/data/cursos_mindu.geojson')
+        camadasBase[1] = fetch('/data/mapa/cursos_mindu.geojson')
             .then(r => r.json())
             .then(geojson => {
                 rawCursosGeoJSON = geojson;
@@ -496,7 +496,7 @@
             }).addTo(grpBairros);
         }
 
-        camadasBase[2] = fetch('/data/bairros_mindu.geojson')
+        camadasBase[2] = fetch('/data/mapa/bairros_mindu.geojson')
             .then(r => r.json())
             .then(geojson => {
                 rawBairrosGeoJSON = geojson;
@@ -504,7 +504,7 @@
             });
 
         // 4. Bairros IBGE CD2022
-        camadasBase[3] = fetch('/data/bairros_ibge2022_mindu.geojson')
+        camadasBase[3] = fetch('/data/mapa/bairros_ibge2022_mindu.geojson')
             .then(r => r.json())
             .then(geojson => {
                 rawBairrosIBGEGeoJSON = geojson;
@@ -532,7 +532,7 @@
             });
 
         // 5. Rede de Drenagem Oficial
-        fetch('/data/rede_drenagem_mindu.geojson')
+        fetch('/data/mapa/rede_drenagem_mindu.geojson')
             .then(r => r.json())
             .then(geojson => {
                 L.geoJSON(geojson, {
@@ -606,7 +606,7 @@
             return filteredLayer;
         }
 
-        camadasBase[4] = fetch('/data/areas_risco_cprm.geojson')
+        camadasBase[4] = fetch('/data/mapa/areas_risco_cprm.geojson')
             .then(r => r.json())
             .then(geojson => {
                 rawRiscoGeoJSON = geojson;

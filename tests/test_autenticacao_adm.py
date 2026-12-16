@@ -22,6 +22,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 import main
+from cache import limpar_cache
 
 SENHA = "senha-apenas-de-teste"
 
@@ -111,6 +112,7 @@ class BaseAPI(unittest.TestCase):
         rede.start()
         self.addCleanup(rede.stop)
         main.init_db()
+        limpar_cache()  # nenhum teste herda respostas de fontes de outro
 
     def entrar(self):
         status, texto = chamar("POST", "/api/adm/auth/login", {"senha": SENHA})

@@ -16,6 +16,15 @@ const nextConfig = {
   },
   async headers() {
     return [
+      // Camadas do mapa e bibliotecas: o navegador reaproveita em vez de pedir de novo a cada visita
+      {
+        source: "/data/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }],
+      },
+      {
+        source: "/vendor/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
+      },
       {
         source: "/:path*",
         headers: [

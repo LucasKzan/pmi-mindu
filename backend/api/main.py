@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException, Depends, Query, Header, Request
 from fastapi.responses import Response, StreamingResponse
 from backup import criar_backup
+from cache import com_cache
 from retencao import aplicar_retencao
 from pydantic import BaseModel, Field
 from datetime import datetime, timedelta
@@ -275,6 +276,7 @@ def _soma_completa(valores: list, esperado: int):
         return None
     return round(sum(valores), 1)
 
+@com_cache(600, lambda r: r["online"])
 def buscar_telemetria_ana_manaus():
     """Cota do Rio Negro na ANA. Sem leitura real, devolve a cota como None (nunca um valor substituto)."""
     hoje = datetime.now().strftime("%d/%m/%Y")
@@ -318,6 +320,7 @@ def buscar_telemetria_ana_manaus():
         **estacao
     }
 
+@com_cache(600, lambda r: r["online"])
 def buscar_meteorologia_tempo_real_manaus():
     url_meteo = (
         "https://api.open-meteo.com/v1/forecast"
@@ -385,6 +388,7 @@ def buscar_meteorologia_tempo_real_manaus():
             "previsao_3_dias": []
         }
 
+@com_cache(1800, bool)
 def buscar_historico_online_manaus(dias: int = 30):
     """
     Série diária de chuva e temperatura do Open-Meteo. Não inclui cota do rio nem domicílios,
@@ -430,6 +434,7 @@ def buscar_historico_online_manaus(dias: int = 30):
         return []
     return registros
 
+@com_cache(6 * 3600, bool)
 def buscar_infodengue_manaus_online():
     """
     Consulta AO VIVO a API oficial InfoDengue (Fiocruz / Ministério da Saúde) para
@@ -470,6 +475,7 @@ def buscar_infodengue_manaus_online():
 
     return []
 
+@com_cache(24 * 3600, bool)
 def buscar_infraestrutura_osm_mindu():
     """
     Consulta AO VIVO a API Overpass (OpenStreetMap) dentro do Bounding Box oficial da
@@ -577,6 +583,7 @@ def buscar_focos_queimadas_nasa(raio_amplo: bool = False):
     _CACHE_QUEIMADAS_NASA = {"timestamp": agora_ts, "dados": itens}
     return itens
 
+@com_cache(600, lambda r: r["online"])
 def buscar_qualidade_ar_queimadas_manaus():
     """
     Monitora a pluma de fumaça de queimadas e qualidade do ar em Manaus via Open-Meteo Air Quality:

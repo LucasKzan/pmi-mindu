@@ -13,6 +13,7 @@ from unittest import mock
 from test_autenticacao_adm import BaseAPI, chamar
 
 import main
+from cache import limpar_cache
 
 
 class TestFontesIndisponiveis(BaseAPI):
@@ -46,6 +47,7 @@ class TestFontesIndisponiveis(BaseAPI):
                 "current": {"time": agora},
                 "hourly": {"time": horas, "precipitation": serie, "precipitation_probability": prob},
             }
+            limpar_cache()  # cada chamada simula uma resposta diferente da fonte
             with mock.patch("urllib.request.urlopen", return_value=io.BytesIO(json.dumps(resposta).encode())):
                 return main.buscar_meteorologia_tempo_real_manaus()
 
