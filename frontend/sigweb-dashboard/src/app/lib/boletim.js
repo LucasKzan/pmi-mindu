@@ -130,7 +130,7 @@ export function emitirBoletimPDF({ resumo, situacao, setoresFiltrados, totaisFil
 
       <div class="footer">
         <div>
-          <b>ASSINATURA DIGITAL:</b> Documento oficial extraído automaticamente da plataforma <b>SIGWEB (Sistema de Informações Geográficas e Monitoramento Inteligente da Bacia do Mindu — PMI-MINDU)</b>.
+          <b>Aviso:</b> boletim informativo gerado automaticamente, sem assinatura e sem valor de documento oficial, pela plataforma <b>SIGWEB (Sistema de Informações Geográficas e Monitoramento Inteligente da Bacia do Mindu — PMI-MINDU)</b>.
         </div>
         <div>
           Base Cartográfica: SGB/CPRM, ANA, IBGE Censo 2022 | EPSG:32720 / EPSG:4326

@@ -23,7 +23,7 @@ export default function BuscaBairro({ aoEscolher }) {
 
   return (
     <div
-      className="absolute top-2.5 left-1/2 -translate-x-1/2 z-25 w-[85%] sm:w-[280px] md:w-[320px]"
+      className="absolute top-2.5 left-3 sm:left-1/2 sm:-translate-x-1/2 z-25 w-[calc(100%-5rem)] sm:w-[280px] md:w-[320px]"
       onKeyDown={(e) => {
         if (e.key === 'Escape' && aberta) {
           e.stopPropagation();

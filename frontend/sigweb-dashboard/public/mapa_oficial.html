@@ -210,6 +210,16 @@
                 margin-right: 0px;
             }
         }
+        /* Projetor: legenda maior */
+        @media (min-width: 1600px) and (min-height: 700px) {
+            .legend { font-size: 16px !important; line-height: 1.7 !important; }
+            .legend strong { font-size: 17px !important; }
+        }
+        /* Celular: zoom por pinça, sem os botões que brigam com a busca */
+        @media (max-width: 768px) {
+            .leaflet-control-zoom { display: none; }
+            .leaflet-bottom.leaflet-right .legend { margin-bottom: 56px; }
+        }
         /* Posicionamento elegante da Escala Gráfica no canto inferior esquerdo */
         .leaflet-bottom.leaflet-left {
             margin-bottom: 46px;
@@ -1089,6 +1099,11 @@
                     <i style="background: #f59e0b; opacity:0.6;"></i> Alto Curso | <i style="background: #3b82f6; opacity:0.6; float:none; display:inline-block;"></i> Médio | <i style="background: #ef4444; opacity:0.6; float:none; display:inline-block;"></i> Baixo
                 </div>
             `;
+            // No celular a legenda começa recolhida para não cobrir o mapa
+            if (window.innerWidth <= 768) {
+                div.querySelector('#legend-body').style.display = 'none';
+                div.querySelector('#legend-toggle-btn').innerText = '▲ Expandir';
+            }
             setTimeout(() => {
                 const hdr = div.querySelector('#legend-header');
                 const body = div.querySelector('#legend-body');

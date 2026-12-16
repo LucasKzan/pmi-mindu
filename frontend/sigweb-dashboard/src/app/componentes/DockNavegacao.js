@@ -54,7 +54,7 @@ export default function DockNavegacao({
             id: 'GERAL',
             label: 'Laudos de Risco SGB/CPRM',
             badge: totaisFiltrados.setores,
-            badgeColor: 'bg-[#589632] text-white',
+            badgeColor: 'bg-[#2f6b1f] text-white',
             activeClass: 'bg-[#589632] text-white border-[#93c02b]',
             svg: (
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -107,7 +107,7 @@ export default function DockNavegacao({
               onClick={() => toggleDrawer(btn.id)}
               aria-label={btn.label}
               aria-pressed={isOpen}
-              className={`group relative w-11 h-11 [@media(max-height:700px)]:w-9 [@media(max-height:700px)]:h-9 flex items-center justify-center rounded-xl border transition-all cursor-pointer ${
+              className={`group relative w-11 h-11 [@media(max-height:700px)]:w-9 [@media(max-height:700px)]:h-9 max-sm:w-9 max-sm:h-9 flex items-center justify-center rounded-xl border transition-all cursor-pointer ${
                 isOpen
                   ? `${btn.activeClass} shadow-lg scale-105`
                   : 'bg-[#0b241c]/90 text-emerald-200/80 border-[#1b4332] hover:bg-[#133527] hover:text-[#93c02b] hover:border-[#589632]'
@@ -137,10 +137,10 @@ export default function DockNavegacao({
       <div className="absolute bottom-2.5 left-3 z-20 flex items-center gap-2">
         {/* 1. Pílula dos Direitos Autorais + Versão + Cadeado ADM (🔒) */}
         <div className="bg-[#081c15]/90 backdrop-blur-md text-emerald-100 px-3.5 py-1.5 rounded-full border border-[#1b4332] shadow-xl flex items-center space-x-2.5 text-xs">
-          <span className="font-semibold text-emerald-100">
+          <span className="font-semibold text-emerald-100 max-sm:hidden">
             © Adrielly Amaral &amp; Lucas Kzan
           </span>
-          <span className="text-[#1b4332]">|</span>
+          <span className="text-[#1b4332] max-sm:hidden">|</span>
           <span className="text-emerald-400 font-bold">
             v2.0
           </span>

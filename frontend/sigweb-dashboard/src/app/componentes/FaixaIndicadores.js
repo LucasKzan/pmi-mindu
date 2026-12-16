@@ -15,13 +15,13 @@ export default function FaixaIndicadores({
   situacao,
 }) {
   return (
-    <div className="bg-[#061812] border-b border-[#1b4332] px-3.5 py-2 [@media(max-height:800px)]:py-1 shrink-0 z-20 shadow-md">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+    <div className="bg-[#061812] border-b border-[#1b4332] px-2 md:px-3.5 py-2 [@media(max-height:800px)]:py-1 shrink-0 z-20 shadow-md">
+      <div className="grid grid-cols-3 gap-1.5 md:gap-2.5">
         {/* CARD 1: PESSOAS EM RISCO (SGB/CPRM) */}
         <button
           onClick={() => handleCardClick('RISCO_CPRM')}
           title="Pessoas em Risco Alto/Muito Alto (CPRM/SGB): total de moradores sobre as poligonais de risco mapeadas pelo Serviço Geológico do Brasil na bacia. Clique para filtrar no mapa."
-          className={`text-left px-3.5 py-2 [@media(max-height:800px)]:py-1 rounded-xl border transition-all flex items-center justify-between cursor-pointer ${
+          className={`text-left px-2 md:px-3.5 py-2 [@media(max-height:800px)]:py-1 rounded-xl border transition-all flex items-center justify-between cursor-pointer ${
             focusCard === 'RISCO_CPRM'
               ? 'bg-rose-950/70 border-rose-500 ring-1 ring-rose-400/50 shadow-sm'
               : 'bg-[#0b241c] border-[#1b4332] hover:bg-[#113127] hover:border-rose-500/50'
@@ -38,7 +38,7 @@ export default function FaixaIndicadores({
               </span>
             </div>
           </div>
-          <div className="[@media(max-height:800px)]:hidden w-9 h-9 rounded-lg bg-rose-950/80 border border-rose-800/50 text-rose-400 flex items-center justify-center shrink-0">
+          <div className="max-md:hidden [@media(max-height:800px)]:hidden w-9 h-9 rounded-lg bg-rose-950/80 border border-rose-800/50 text-rose-400 flex items-center justify-center shrink-0">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
@@ -49,7 +49,7 @@ export default function FaixaIndicadores({
         <button
           onClick={() => handleCardClick('INUNDACAO')}
           title="Estimativa baseada no Modelo HAND (Height Above Nearest Drainage — corte relativo à drenagem) e no contexto hipsométrico real da bacia (5m a 115m; média 48,4m). Não representa superfície horizontal uniforme do Rio Negro."
-          className={`text-left px-3.5 py-2 [@media(max-height:800px)]:py-1 rounded-xl border transition-all flex items-center justify-between cursor-pointer ${
+          className={`text-left px-2 md:px-3.5 py-2 [@media(max-height:800px)]:py-1 rounded-xl border transition-all flex items-center justify-between cursor-pointer ${
             focusCard === 'INUNDACAO'
               ? 'bg-amber-950/70 border-amber-500 ring-1 ring-amber-400/50 shadow-sm'
               : 'bg-[#0b241c] border-[#1b4332] hover:bg-[#113127] hover:border-amber-500/50'
@@ -66,7 +66,7 @@ export default function FaixaIndicadores({
               </span>
             </div>
           </div>
-          <div className="[@media(max-height:800px)]:hidden w-9 h-9 rounded-lg bg-amber-950/80 border border-amber-800/50 text-amber-400 flex items-center justify-center shrink-0">
+          <div className="max-md:hidden [@media(max-height:800px)]:hidden w-9 h-9 rounded-lg bg-amber-950/80 border border-amber-800/50 text-amber-400 flex items-center justify-center shrink-0">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
             </svg>
@@ -87,7 +87,7 @@ export default function FaixaIndicadores({
             }
           }}
           title="Clique para abrir a lista detalhada dos pontos afetados e navegar pelo mapa."
-          className={`text-left px-3.5 py-2 [@media(max-height:800px)]:py-1 rounded-xl border transition-all flex items-center justify-between cursor-pointer ${
+          className={`text-left px-2 md:px-3.5 py-2 [@media(max-height:800px)]:py-1 rounded-xl border transition-all flex items-center justify-between cursor-pointer ${
             showSetoresAtivados || focusCard === 'CURSOS'
               ? 'bg-emerald-950/80 border-[#93c02b] ring-1 ring-[#93c02b]/50 shadow-sm'
               : 'bg-[#0b241c] border-[#1b4332] hover:bg-[#113127] hover:border-[#93c02b]/50'
@@ -96,7 +96,7 @@ export default function FaixaIndicadores({
           <div>
             <div className="flex items-center gap-1.5">
               <span className="text-emerald-200/90 text-xs font-bold uppercase tracking-wider block">
-                3. Setores SGB Ativados Agora
+                3. <span className="max-md:hidden">Setores SGB </span>Ativados Agora
               </span>
               <span className={`text-xs px-1.5 py-0.5 font-black rounded-full transition-transform ${
                 showSetoresAtivados ? 'bg-[#93c02b] text-slate-950 rotate-180' : 'bg-[#1b4332] text-[#93c02b]'
@@ -111,7 +111,7 @@ export default function FaixaIndicadores({
               </span>
             </div>
           </div>
-          <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors border ${
+          <div className={`max-md:hidden w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors border ${
             showSetoresAtivados ? 'bg-[#589632] text-white border-[#93c02b]' : 'bg-[#081c15] text-[#93c02b] border-[#1b4332]'
           }`}>
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">

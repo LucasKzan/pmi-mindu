@@ -11,6 +11,7 @@ Cada documento atende um leitor diferente. Por isso não foram fundidos.
 | Quem opera o sistema (verificações, logs, backup) | [06_OPERACAO_E_DEVSECOPS.md](06_OPERACAO_E_DEVSECOPS.md) |
 | Quem atualiza as fontes de dados | [05_CRONOGRAMA_ATUALIZACAO_FONTES_E_METADADOS.md](05_CRONOGRAMA_ATUALIZACAO_FONTES_E_METADADOS.md) |
 | Orientador e banca | [00_DISSERTACAO_DOCUMENTACAO_COMPLETA_SIGWEB.md](00_DISSERTACAO_DOCUMENTACAO_COMPLETA_SIGWEB.md) e [RELATORIO_TECNICO_PROJETO_SIGWEB.md](RELATORIO_TECNICO_PROJETO_SIGWEB.md) |
+| Quem vai apresentar | [07_ROTEIRO_DA_BANCA.md](07_ROTEIRO_DA_BANCA.md) |
 
 ## Organização dos dados
 - `data/raw/`: originais preservados. Parte fica fora do Git (ver `data/raw/README.md`).

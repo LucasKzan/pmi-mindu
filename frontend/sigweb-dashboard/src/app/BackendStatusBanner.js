@@ -39,7 +39,7 @@ export default function BackendStatusBanner() {
       role="alert"
       className="fixed top-0 inset-x-0 z-[9999] bg-amber-400 text-slate-950 text-xs font-bold px-3 py-1.5 text-center shadow-md"
     >
-      ⚠️ Servidor de dados temporariamente indisponível. Mapa, alertas e relatos podem não carregar. Tentando reconectar automaticamente...
+      ⏳ Conectando ao servidor de dados. Na primeira visita isso pode levar até 1 minuto; até lá, medições, alertas e relatos podem não aparecer.
     </div>
   );
 }

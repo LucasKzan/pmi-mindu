@@ -85,3 +85,10 @@ body {
 .animate-palette-in {
   animation: fadeInScale 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+/* Projetor e telas grandes: todo o painel cresce junto, para ler do fundo da sala */
+@media (min-width: 1600px) and (min-height: 850px) {
+  html {
+    font-size: 118.75%;
+  }
+}
