@@ -292,7 +292,7 @@ _CACHE_QUEIMADAS_NASA = {"timestamp": 0.0, "dados": None}
 
 def buscar_focos_queimadas_nasa(raio_amplo: bool = False):
     """
-    Conecta ao Open Data da NASA FIRMS (Satélite Suomi-NPP / Sensor VIIRS 375m)
+    Conecta ao Open Data da NASA FIRMS (Satélite NOAA-20 / Sensor VIIRS 375m; o Suomi NPP deixou de entregar dados)
     para extrair focos de queimada/anomalias térmicas em tempo real.
     Filtra para o Estado do Amazonas e para o raio metropolitano de Manaus.
     """
@@ -301,7 +301,7 @@ def buscar_focos_queimadas_nasa(raio_amplo: bool = False):
     if _CACHE_QUEIMADAS_NASA["dados"] is not None and (agora_ts - _CACHE_QUEIMADAS_NASA["timestamp"] < 900): # 15 min cache
         return _CACHE_QUEIMADAS_NASA["dados"]
 
-    url_nasa = "https://firms.modaps.eosdis.nasa.gov/data/active_fire/suomi-npp-viirs-c2/csv/SUOMI_VIIRS_C2_South_America_7d.csv"
+    url_nasa = "https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_South_America_7d.csv"
     itens = []
     linhas_lidas = 0
     try:
@@ -319,7 +319,7 @@ def buscar_focos_queimadas_nasa(raio_amplo: bool = False):
                     if -4.2 <= lat <= -2.0 and -61.2 <= lng <= -59.0:
                         itens.append({
                             "satelite": row.get("satellite", "VIIRS"),
-                            "sensor": "Suomi NPP / VIIRS (375m)",
+                            "sensor": "NOAA-20 / VIIRS (375m)",
                             "data_deteccao": row.get("acq_date", "Hoje"),
                             "hora_utc": row.get("acq_time", ""),
                             "confianca": row.get("confidence", "nominal"),
