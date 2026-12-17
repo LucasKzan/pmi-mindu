@@ -48,4 +48,6 @@ O morador pode pedir confirmação, acesso, correção e exclusão.
 ## Aviso exibido no formulário
 > Guardamos o local, o bairro, o nível da água, a descrição e, se informados, os 4 dígitos do telefone. Depois de aprovado, o relato aparece no mapa público (sem o telefone). Após 1 ano, apagamos a descrição e os dígitos e deixamos só o local aproximado. Não escreva nomes, telefones nem o número de casas na descrição.
 
-**Falta:** um aviso equivalente na conversa do bot do Telegram.
+No bot do Telegram, o comando `/privacidade` mostra um aviso equivalente, citado na mensagem de ajuda e na confirmação do relato.
+
+**Falta:** prazo de guarda para os inscritos do bot (identificador e nome), que hoje não são apagados automaticamente.

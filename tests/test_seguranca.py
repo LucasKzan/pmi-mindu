@@ -11,6 +11,7 @@ import os
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 from types import SimpleNamespace
 from unittest import mock
 
@@ -196,6 +197,13 @@ class TestBotTelegram(BaseAPI):
         self.assertEqual((item["status"], len(item["descricao"])), ("PENDENTE", 1000))
         self.assertTrue(item["foto"].startswith("/uploads/tg_1_a.jpg?t="))
 
+
+
+class AvisoDoBot(unittest.TestCase):
+    def test_comando_privacidade_responde_o_aviso(self):
+        with patch.object(main, "_tg_responder") as responder:
+            main._tg_processar_mensagem("t", {"chat": {"type": "private", "id": 1}, "text": "/privacidade"})
+        self.assertIn("1 ano", responder.call_args.args[2])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

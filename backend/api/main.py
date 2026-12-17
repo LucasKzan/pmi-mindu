@@ -1442,7 +1442,18 @@ _TG_AJUDA = (
     "Para reportar um alagamento:\n"
     "1️⃣ Envie uma <b>foto</b> (pode escrever uma legenda descrevendo a situação)\n"
     "2️⃣ Em seguida envie sua <b>localização</b> (clipe 📎 → Localização)\n\n"
-    "Seu relato será analisado pela Curadoria antes de aparecer no mapa."
+    "Seu relato será analisado pela Curadoria antes de aparecer no mapa.\n\n"
+    "🔒 Envie /privacidade para saber o que guardamos."
+)
+
+_TG_PRIVACIDADE = (
+    "🔒 <b>Privacidade</b>\n\n"
+    "Ao conversar com o bot, guardamos o identificador da conversa e o seu nome ou usuário do Telegram, "
+    "para enviar os alertas.\n\n"
+    "Ao enviar um relato, guardamos também o local, o bairro, a descrição, a foto e os 4 últimos dígitos "
+    "do identificador da conversa. Depois de aprovado, o relato aparece no mapa público (sem esses dígitos). "
+    "Após 1 ano, apagamos a descrição, a foto e os dígitos e deixamos só o local aproximado.\n\n"
+    "Não envie fotos com rostos ou placas, nem escreva nomes, telefones ou o número de casas."
 )
 
 def _tg_processar_mensagem(tk: str, msg: dict):
@@ -1490,7 +1501,7 @@ def _tg_processar_mensagem(tk: str, msg: dict):
                 foto=pend["foto"] if pend else None
             )
             _TG_ULTIMO_RELATO[cid] = agora
-            _tg_responder(tk, cid, "✅ <b>Relato recebido!</b> Ele será analisado pela Curadoria do SIGWEB. Obrigado por colaborar!")
+            _tg_responder(tk, cid, "✅ <b>Relato recebido!</b> Ele será analisado pela Curadoria do SIGWEB. Obrigado por colaborar!\n\n🔒 /privacidade")
         except Exception:
             _tg_responder(tk, cid, "⚠️ Não foi possível registrar o relato agora. Tente novamente.")
         finally:
@@ -1498,7 +1509,9 @@ def _tg_processar_mensagem(tk: str, msg: dict):
     elif msg.get("text"):
         texto = msg["text"].strip()
         pend = _TG_PENDENTES.get(cid)
-        if texto.startswith("/"):
+        if texto.lower().startswith("/privacidade"):
+            _tg_responder(tk, cid, _TG_PRIVACIDADE)
+        elif texto.startswith("/"):
             _tg_responder(tk, cid, _TG_AJUDA)
         elif pend and not pend["desc"]:
             pend["desc"] = texto
