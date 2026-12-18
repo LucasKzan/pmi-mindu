@@ -53,8 +53,8 @@ export default function HubDados({
               <option value="domicilios_inundacao">
                 🏠 Pontos de Domicílios Afetados por Inundação + Cota Hipsométrica ({numeroBR(resumo?.total_domicilios_inundacao)} pts)
               </option>
-              <option value="setores_censitarios_ibge">
-                📊 Malha de Setores Censitários IBGE recortados na Bacia (875 polígonos)
+              <option value="bairros_censo_2022">
+                📊 Bairros do Censo 2022 (IBGE) na Bacia
               </option>
               <option value="bairros_mindu">
                 🏘️ Limites de Bairros da Bacia + Contagem de Inundações (17 bairros)

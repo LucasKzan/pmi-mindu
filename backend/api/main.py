@@ -194,8 +194,10 @@ def init_db():
 
         conn.execute(text("""
             INSERT OR IGNORE INTO config_telegram (id, chat_id, link_canal, auto_disparo, template_alerta)
-            VALUES (1, :tg_chat, 'https://t.me/alertasigweb', 1, :tpl)
-        """), {"tg_chat": DEFAULT_TG_CHAT_ID, "tpl": TEMPLATE_PADRAO_TELEGRAM})
+            VALUES (1, :tg_chat, 'https://t.me/alertasigweb', :auto, :tpl)
+        """), {"tg_chat": DEFAULT_TG_CHAT_ID, "tpl": TEMPLATE_PADRAO_TELEGRAM,
+               # O banco some a cada reinício no plano gratuito: a escolha precisa vir de fora
+               "auto": 0 if os.getenv("TELEGRAM_AUTO_DISPARO") == "0" else 1})
         conn.execute(text("""
             UPDATE config_telegram
             SET chat_id = :tg_chat,
@@ -248,7 +250,6 @@ def registrar_auditoria(db: Session, acao: str, detalhe: str = "", ip: str = "")
     )
 
 # BASE_DIR já carregado com os .env no topo
-RAW_ADRIELLE_DIR = os.path.join(BASE_DIR, "data", "raw", "Adrielle_Dados")
 PROCESSED_DIR = os.path.join(BASE_DIR, "data", "processed")
 PRODUCTS_DIR = os.path.join(BASE_DIR, "data", "products")
 PUBLIC_DATA_DIR = os.path.join(BASE_DIR, "frontend", "sigweb-dashboard", "public", "data")
@@ -652,16 +653,10 @@ def construir_geodataframe_hub(
         geom = [Point(xy[1], xy[0]) for xy in filtrados]
         return gpd.GeoDataFrame(df, geometry=geom, crs="EPSG:4326")
 
-    # 3. Malha de 875 Setores Censitários do IBGE na Bacia do Mindu
-    if dataset == "setores_censitarios_ibge":
-        gpkg_path = os.path.join(RAW_ADRIELLE_DIR, "setores_mindu.gpkg")
-        if os.path.exists(gpkg_path):
-            gdf = gpd.read_file(gpkg_path).to_crs(epsg=4326)
-        else:
-            # Fallback seguro para ambientes de nuvem onde arquivos brutos pesados são omitidos
-            bairros_fallback = os.path.join(PROCESSED_DIR, "bairros_ibge2022_mindu.geojson")
-            gdf = gpd.read_file(bairros_fallback).to_crs(epsg=4326)
-        if bairro != "TODOS" and "NM_BAIRRO" in gdf.columns:
+    # 3. Bairros do Censo 2022 (a malha de setores censitários não é publicada)
+    if dataset == "bairros_censo_2022":
+        gdf = gpd.read_file(os.path.join(PROCESSED_DIR, "bairros_ibge2022_mindu.geojson")).to_crs(epsg=4326)
+        if bairro != "TODOS":
             gdf = gdf[gdf["NM_BAIRRO"].str.upper() == bairro.upper()]
         return gdf
 
@@ -1806,7 +1801,8 @@ def disparar_boletim_telegram_adm(payload: DisparoManualTelegramPayload, db: Ses
             f"🌡️ <b>Condição Meteorológica:</b> {temp_c}°C | Umidade {umid:.0f}%\n"
             if temp_c is not None and umid is not None else ""
         )
-        nivel_str = "🚨 EMERGÊNCIA" if (cota_rn >= 29.0 or chuva_24h >= 35) else ("⚠️ ALERTA PREVENTIVO" if (cota_rn >= 27.5 or chuva_24h >= 15) else "🟢 MONITORAMENTO NORMAL")
+        # Mesma regra do site, para o canal não contradizer o painel
+        nivel_str = calcular_diagnostico_prognostico(cota_rn, meteo["chuva_momento_mm_h"], chuva_24h)["nivel_alerta"]
         msg_html = (
             f"📡 <b>BOLETIM HIDROLÓGICO EM TEMPO REAL — BACIA DO MINDU</b>\n\n"
             f"🚦 <b>Estágio Operacional:</b> {nivel_str}\n"

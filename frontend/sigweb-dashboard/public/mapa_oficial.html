@@ -942,7 +942,7 @@
                 if (rawRiscoGeoJSON) {
                     const critSet = new Set(codigosCriticos || []);
                     L.geoJSON(rawRiscoGeoJSON, {
-                        filter: (f) => critSet.has(f.properties.NUM_SETOR) || (f.properties.cota_media_m && f.properties.cota_media_m <= cotaEfetiva),
+                        filter: (f) => critSet.has(f.properties.NUM_SETOR), // quem decide é o servidor
                         style: {
                             color: '#7f1d1d',
                             weight: 3,
