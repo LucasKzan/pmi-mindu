@@ -119,7 +119,7 @@ export default function Cabecalho({
         {/* Qualidade do Ar / Monitoramento de Queimadas e Fumaça */}
         <div
           className="flex items-center gap-1.5 px-3.5 h-full cursor-help hover:bg-[#133527] transition-colors text-xs font-semibold"
-          title={`Qualidade do Ar e Fumaça (Copernicus / Open-Meteo & NASA FIRMS): PM2.5: ${arQueimadas?.pm2_5 ?? '—'} µg/m³ | PM10: ${arQueimadas?.pm10 ?? '—'} µg/m³ | CO: ${arQueimadas?.monoxido_carbono_co ?? '—'} µg/m³. Padrão de alerta estilo Google/Android para queimadas no Amazonas.`}
+          title={`Qualidade do Ar e Fumaça (Copernicus / Open-Meteo & NASA FIRMS): PM2.5: ${arQueimadas?.pm2_5 ?? '—'} µg/m³ | PM10: ${arQueimadas?.pm10 ?? '—'} µg/m³ | CO: ${arQueimadas?.monoxido_carbono_co ?? '—'} µg/m³. Indicador de qualidade do ar (material particulado PM2.5/PM10 e monóxido de carbono).`}
         >
           <span
             className={`w-2 h-2 rounded-full ${

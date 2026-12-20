@@ -21,7 +21,7 @@ export default function HubDados({
           📦 IDE &amp; Hub de Extração Multi-Formato (On-the-Fly)
         </span>
         <p className="text-xs text-slate-300 leading-relaxed font-normal">
-          Selecione a base oficial ou conector online externo abaixo para converter em memória e baixar nos formatos <b>.CSV</b>, <b>.GeoJSON</b>, <b>.Shapefile (.ZIP)</b>, <b>.GeoPackage (.GPKG)</b> ou <b>.KML</b>.
+          Selecione a base oficial ou conector online externo abaixo para converter em memória e baixar nos formatos <b>.CSV (com latitude e longitude em WGS 84)</b>, <b>.GeoJSON</b>, <b>.Shapefile (.ZIP)</b>, <b>.GeoPackage (.GPKG)</b> ou <b>.KML</b>.
         </p>
       </div>
 
@@ -60,7 +60,7 @@ export default function HubDados({
                 🏘️ Limites de Bairros da Bacia + Contagem de Inundações (17 bairros)
               </option>
               <option value="rede_drenagem">
-                💧 Rede de Drenagem Oficial do Igarapé do Mindu (1.294 trechos / 175 km)
+                💧 Rede de Drenagem Oficial do Igarapé do Mindu (968 trechos válidos / 175 km)
               </option>
               <option value="compartimentos_bacia">
                 📐 Setores da Bacia (Alto Curso, Médio Curso, Baixo Curso)

@@ -54,7 +54,7 @@ export default function Simulador({
 
         <div>
           <div className="flex justify-between text-sm mb-1.5 font-medium">
-            <span className="text-slate-300">Cota Altimétrica / Nível do Rio:</span>
+            <span className="text-slate-300">Nível do Rio Negro (Est. ANA 14990000):</span>
             <span className="font-black text-[#93c02b]">
               {cotaSimulada !== null
                 ? `${cotaSimulada}m (Simulado)`
@@ -64,7 +64,7 @@ export default function Simulador({
           <input
             type="range"
             min="15"
-            max="60"
+            max="35"
             step="0.01"
             value={
               cotaSimulada !== null
@@ -78,9 +78,15 @@ export default function Simulador({
           />
           <div className="flex justify-between text-xs text-emerald-200/80 font-medium mt-1">
             <span>15m (Vazante)</span>
-            <span>30m (Cheia Histórica)</span>
-            <span>60m (Encostas)</span>
+            <span>27,5m (Alerta)</span>
+            <span>30,02m (Cheia 2021)</span>
+            <span>35m (Extremo)</span>
           </div>
+          <p className="text-[11px] text-emerald-200/75 mt-1.5">
+            {situacao?.modelo_hand?.corte_hand_ativo_m
+              ? `Corte HAND ativo: ≤ ${situacao.modelo_hand.corte_hand_ativo_m}m — condicionante de jusante no Baixo Curso.`
+              : 'Modelo HAND (limiar 10 ha) — condicionante de jusante no Baixo Curso.'}
+          </p>
         </div>
 
         <div>

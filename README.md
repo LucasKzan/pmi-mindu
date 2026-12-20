@@ -1,4 +1,4 @@
-# SIGWEB / PMI-Mindu
+# SIGWEB / PMI-Mindu (v2.0)
 
 Plataforma web de monitoramento hidrológico da sub-bacia do Igarapé do Mindu, em Manaus (AM).
 
@@ -8,10 +8,10 @@ Site: https://pmi-mindu.vercel.app
 
 ## Para que serve
 
-O Igarapé do Mindu atravessa bairros densamente povoados de Manaus, e muitos moradores ficam expostos a alagamentos, tanto pela chuva local quanto pela subida do Rio Negro. O projeto junta, numa só tela, três coisas:
+O Igarapé do Mindu atravessa bairros densamente povoados de Manaus, e muitos moradores ficam expostos a alagamentos, tanto pela chuva local quanto pela subida do Rio Negro. Na **v2.0**, o projeto parte de uma página inicial introdutória que direciona para módulos em páginas dedicadas — carregando o mapa apenas quando necessário — reunindo três frentes:
 
 1. **Situação atual.** Cota do Rio Negro, chuva, previsão e condição do ar, vindas de fontes públicas e atualizadas automaticamente.
-2. **Onde o risco é maior.** Setores de risco mapeados pelo SGB/CPRM, domicílios sujeitos a inundação e a desigualdade de exposição entre os bairros da bacia.
+2. **Onde o risco é maior.** Setores de risco mapeados pelo SGB/CPRM, índice de densidade de domicílios vulneráveis e a desigualdade de exposição entre os bairros e setores (Alto, Médio e Baixo Curso) da bacia.
 3. **O que a população está vendo.** Moradores enviam relatos de alagamento com localização; uma curadoria os confere antes de entrarem no mapa público.
 
 A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (29.332 moradores expostos) e 17.964 domicílios georreferenciados em área sujeita a inundação.
@@ -19,11 +19,12 @@ A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (2
 ## O que dá para fazer
 
 **Na visão pública**
-- Ver o mapa da bacia com camadas de risco, drenagem, bairros e relatos aprovados.
-- **Simular cenários:** informar uma cota do Rio Negro e uma chuva e ver quais setores e quantos domicílios seriam atingidos.
+- Navegar pela página inicial introdutória e abrir cada módulo em visão dedicada (Telemetria e Prognóstico, Estatísticas e Setores, Hub de Dados e Ciência Cidadã/Alertas), exibindo o mapa completo em Mapa Interativo, Simulador de Cenários ou ao marcar um ponto de relato.
+- Ver o mapa da bacia com camadas de risco, drenagem, setores (Alto, Médio e Baixo Curso), bairros e relatos aprovados.
+- **Simular cenários:** informar uma cota do Rio Negro e uma chuva e ver quais setores seriam ativados e a estimativa baseada no modelo HAND.
 - Ver o prognóstico para as próximas horas e os laudos de cada setor de risco.
-- Baixar os dados em CSV, GeoJSON, Shapefile, GeoPackage ou KML.
-- Gerar um boletim situacional em PDF.
+- Baixar os dados em CSV (com colunas `latitude` e `longitude` em WGS 84), GeoJSON, Shapefile, GeoPackage ou KML.
+- Gerar um boletim situacional em PDF (disponível nas visões com mapa).
 - Relatar um alagamento marcando o ponto no mapa.
 - Receber alertas pelo canal do Telegram.
 
@@ -43,15 +44,16 @@ A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (2
                         └──► Dados geográficos tratados (GeoJSON, JSON)
 ```
 
-- **API (`backend/api`).** Escrita em Python com FastAPI. Consulta as fontes externas, calcula o diagnóstico, atende o site, guarda os relatos num banco SQLite e conversa com o Telegram.
-- **Site (`frontend/sigweb-dashboard`).** Next.js e React. O mapa (Leaflet) roda numa página própria, embutida no site e controlada por mensagens entre as duas.
+- **API (`backend/api`).** Escrita em Python com FastAPI e organizada em módulos (`main.py`, `fontes.py`, `exportacao.py`, `cache.py`, `backup.py`, `retencao.py`, `seguranca.py`). Consulta as fontes externas, calcula o diagnóstico, atende o site, guarda os relatos num banco SQLite e conversa com o Telegram.
+- **Site (`frontend/sigweb-dashboard`).** Next.js 16 e React 19, organizado em `componentes/`, `hooks/` e `lib/` dentro de `src/app/`. O mapa (Leaflet) roda numa página própria, embutida no site apenas quando necessário e controlada por mensagens entre as duas.
 - **Dados (`data/`).** Três áreas: `raw` (originais preservados), `processed` (tratados e recortados para a bacia) e `products` (produtos finais, com catálogo de metadados ISO 19115 e tabela de linhagem). O site publicado lê as cópias em `frontend/sigweb-dashboard/public/data`.
-- **Análises (`analysis`).** Scripts que transformam os dados originais nos produtos finais.
+- **Análises (`analysis/`).** Scripts que transformam os dados originais nos produtos finais, incluindo auditoria ISO 19115/19157, verificação WMS, modelagem HAND, atualização de fontes oficiais e processamento CEMADEN/INMET.
+- **Operação e DevSecOps (`scripts/`, `.github/workflows/`, `.githooks/`, `Dockerfile`).** Imagem de deploy da API (Render), rotinas de backup e verificação de segredos, hooks locais e esteira de CI/CodeQL com Ruff, Bandit e Gitleaks.
 
 ### Ideias técnicas centrais
 
-- **Cota efetiva e diagnóstico.** O sistema combina a cota do Rio Negro (estação ANA 14990000, Porto de Manaus) com a chuva para estimar a cota que atinge cada setor e listar os setores e domicílios em situação crítica.
-- **Modelo HAND.** A altura de cada ponto sobre a drenagem mais próxima (*Height Above Nearest Drainage*) é usada como indicador de suscetibilidade. É uma estimativa por altimetria, **não** uma modelagem hidráulica completa.
+- **Separação entre Rio Negro e Igarapé do Mindu.** O nível do Rio Negro (estação ANA `14990000`, Porto de Manaus) é identificado separadamente do Igarapé do Mindu (sem estação fluviométrica telemétrica ativa na API ANA; resposta pluvial estimada localmente).
+- **Modelo HAND.** A altura de cada ponto sobre a drenagem mais próxima (*Height Above Nearest Drainage*, limiar de 10 ha com cortes de 2,0 m, 4,0 m e 6,0 m) é usada como indicador de suscetibilidade no diagnóstico e no simulador. É uma estimativa por altimetria, **não** uma modelagem hidráulica completa.
 - **Dado indisponível não é inventado.** Se uma fonte externa falha, o campo aparece como "indisponível". O sistema nunca preenche com valores fixos ou aleatórios.
 - **Cenário simulado é sempre identificado.** Telas e boletim avisam quando os números vêm de uma simulação, e não do tempo real.
 - **Ciência cidadã com curadoria.** Todo relato entra como pendente. Uma triagem automática compara o ponto com as áreas de risco e atribui um grau de confiança, e uma pessoa decide se ele vai ao mapa.
@@ -60,12 +62,14 @@ A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (2
 
 | Fonte | Uso |
 |---|---|
-| ANA (estação 14990000) | cota do Rio Negro |
+| ANA (estação `14990000`) | cota do Rio Negro (Porto de Manaus — condicionante de jusante) |
 | Open-Meteo e INMET | chuva, previsão e condição do tempo |
-| SGB/CPRM | setores de risco |
-| IBGE (Censo 2022) | bairros e malhas territoriais |
-| MapBiomas | cobertura e supressão da vegetação |
-| NASA FIRMS (satélite NOAA-20, VIIRS 375 m) | focos de calor |
+| CEMADEN | séries pluviométricas de apoio a gráficos e indicadores (timestamps convertidos de UTC para `America/Manaus`) |
+| SGB/CPRM | setores de risco (Revisita 2019) e referência à carta de suscetibilidade (2024, 1:95.000) |
+| IBGE (Censo 2022) | bairros, setores censitários e malhas territoriais |
+| MapBiomas | cobertura e supressão da vegetação (via Google Earth Engine) |
+| INPE TerraBrasilis (PRODES) | camada WMS de visualização e conferência no mapa |
+| NASA FIRMS (NOAA-20, VIIRS 375 m) | resumo de focos de calor apenas na API de qualidade do ar (não exibido como camada no mapa público) |
 | OpenStreetMap | infraestrutura |
 
 ## Privacidade e segurança
@@ -74,6 +78,7 @@ A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (2
 - Fotos enviadas pelo Telegram são conferidas, gravadas sem metadados e só ficam públicas após a aprovação.
 - A área `/adm` exige senha definida no servidor e limita tentativas. Ações de moderação ficam registradas.
 - Senhas e o token do bot ficam apenas em variáveis de ambiente, nunca no código.
+- Verificações contínuas de código e segredos (Ruff, Bandit, Gitleaks e CodeQL), além de rotinas de backup e retenção de dados.
 
 ## Limitações
 
@@ -101,23 +106,34 @@ npm --prefix frontend/sigweb-dashboard run dev
 
 Abra http://localhost:3000. A área restrita fica em http://localhost:3000/adm.
 
-Testes: `python -m unittest discover -s tests`
+Testes (11 suítes em `tests/`): `python -m unittest discover -s tests`
 
 ## Estrutura
 
-| Pasta | Conteúdo |
+| Pasta / Arquivo | Conteúdo |
 |---|---|
-| `backend/` | API FastAPI |
-| `frontend/sigweb-dashboard/` | site (Next.js) e mapa |
-| `data/` | dados originais, tratados e produtos finais |
-| `analysis/` | scripts de processamento dos dados |
-| `docs/` | documentação (veja `docs/README.md`) |
-| `tests/` | testes automatizados |
+| `backend/` | API FastAPI modular (`main.py`, `fontes.py`, `exportacao.py`, `cache.py`, `backup.py`, `retencao.py`, `seguranca.py`) |
+| `frontend/sigweb-dashboard/` | site (Next.js 16 / React 19, `v2.0.0`) e mapa Leaflet |
+| `data/` | dados originais (`raw`), tratados (`processed`) e produtos finais (`products`) |
+| `analysis/` | scripts de processamento, auditoria ISO, WMS, HAND e chuva CEMADEN/INMET |
+| `scripts/` | backup (`backup_sigweb.py`), geração de dados do mapa, hooks e verificação de segredos |
+| `tests/` | 11 arquivos de testes automatizados |
+| `docs/` | documentação técnica, dissertação, operação e segurança (veja `docs/README.md`) |
 | `infra/` | modelo futuro de banco PostgreSQL/PostGIS (não usado hoje) |
+| `.github/workflows/` | automação de CI (`ci.yml`) e análise de segurança (`codeql.yml`) |
+| `.githooks/` | hooks locais de verificação antes de commit/push |
+| `Dockerfile` | imagem da API utilizada no deploy (Render) |
 
 ## Documentação
 
-O [índice da documentação](docs/README.md) indica qual documento serve a cada leitor: manual de operação, dicionário de dados e metodologia, dossiê técnico, pacote de replicação e relatório para a banca.
+O [índice da documentação](docs/README.md) indica qual documento serve a cada leitor:
+- Manual de arquitetura e operação: [`01_ARQUITETURA_E_MANUAL_DO_SISTEMA.md`](docs/01_ARQUITETURA_E_MANUAL_DO_SISTEMA.md)
+- Dicionário de dados e metodologia SIG: [`02_DICIONARIO_DE_DADOS_E_METODOLOGIA_SIG.md`](docs/02_DICIONARIO_DE_DADOS_E_METODOLOGIA_SIG.md)
+- Dossiê técnico e pacote de replicação: [`03_DOSSIE_TECNICO_RACISMO_AMBIENTAL.md`](docs/03_DOSSIE_TECNICO_RACISMO_AMBIENTAL.md) e [`04_PACOTE_REPLICACAO_CUSTOS_E_CONFORMIDADE.md`](docs/04_PACOTE_REPLICACAO_CUSTOS_E_CONFORMIDADE.md)
+- Cronograma de atualização de fontes e metadados: [`05_CRONOGRAMA_ATUALIZACAO_FONTES_E_METADADOS.md`](docs/05_CRONOGRAMA_ATUALIZACAO_FONTES_E_METADADOS.md)
+- Operação e DevSecOps: [`06_OPERACAO_E_DEVSECOPS.md`](docs/06_OPERACAO_E_DEVSECOPS.md)
+- Roteiro da banca e relatório técnico: [`07_ROTEIRO_DA_BANCA.md`](docs/07_ROTEIRO_DA_BANCA.md) e [`RELATORIO_TECNICO_PROJETO_SIGWEB.md`](docs/RELATORIO_TECNICO_PROJETO_SIGWEB.md)
+- Segurança e privacidade (ISO/IEC 27001, 27002, 27005 e LGPD): [`docs/seguranca/`](docs/seguranca/README.md)
 
 ## Autoria
 

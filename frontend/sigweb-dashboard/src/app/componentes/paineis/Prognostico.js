@@ -66,11 +66,15 @@ export default function Prognostico({
             <span className="block text-xs text-amber-200">Sem régua ANA ativa (estim.)</span>
           </div>
           <div>
-            <span className="block text-xs font-bold text-emerald-200/80 uppercase">Área Inundada Cota</span>
+            <span className="block text-xs font-bold text-emerald-200/80 uppercase">Área Suscetível (HAND)</span>
             <span className="text-base font-black text-rose-400">
               {comUnidade(situacao?.area_inundada_estimada_km2, ' km²')}
             </span>
-            <span className="block text-xs text-emerald-200/90">Contexto hipsométrico</span>
+            <span className="block text-xs text-emerald-200/90">
+              {situacao?.modelo_hand?.corte_hand_ativo_m
+                ? `Corte HAND ≤ ${situacao.modelo_hand.corte_hand_ativo_m}m`
+                : 'Modelo HAND (limiar 10 ha)'}
+            </span>
           </div>
         </div>
 

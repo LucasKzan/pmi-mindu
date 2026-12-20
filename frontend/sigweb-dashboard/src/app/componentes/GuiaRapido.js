@@ -48,7 +48,7 @@ export default function GuiaRapido({ aoFechar }) {
                 1. Telemetria e Nível do Rio Negro
               </h4>
               <p className="text-slate-200 leading-relaxed font-normal">
-                No topo do site, você acompanha a <b>Cota em Tempo Real</b> do Rio Negro (Estação ANA Porto de Manaus) e a <b>Previsão de Chuva</b>. Se o alerta mudar de cor (Verde, Laranja ou Vermelho), o sistema indica o nível de risco ativo na bacia.
+                No topo do site, você acompanha a <b>Cota em Tempo Real</b> do Rio Negro (Estação ANA Porto de Manaus), a <b>chuva atual (mm/h)</b>, a temperatura e a qualidade do ar. A previsão de chuva de 72h fica no módulo <b>Telemetria &amp; Prognóstico</b> e no Boletim PDF. Se o alerta mudar de cor (Verde, Laranja ou Vermelho), o sistema indica o nível de risco ativo na bacia.
               </p>
               <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-400">
                 💡 <b>Dica:</b> Passe o mouse em qualquer item da barra superior para ler o que cada indicador significa.
@@ -79,14 +79,14 @@ export default function GuiaRapido({ aoFechar }) {
                 🕹️
               </div>
               <h4 className="text-base font-bold text-white">
-                3. Simulador Altimétrico &amp; Gráficos
+                3. Simulador (Modelo HAND) &amp; Módulos
               </h4>
               <p className="text-slate-200 leading-relaxed font-normal">
-                Use os botões na barra vertical esquerda para abrir as gavetas:
+                Use os botões na barra vertical esquerda para navegar entre o mapa e as páginas dedicadas dos módulos:
               </p>
               <ul className="list-disc pl-5 space-y-1.5 text-slate-200 text-xs">
-                <li><b>Simulador (🌊):</b> Arraste a cota para ver a mancha cobrindo os bairros ou teste o botão <i>&ldquo;Cheia Recorde 2021&rdquo;</i>.</li>
-                <li><b>Gráficos (📊):</b> Estatísticas de saneamento, supressão vegetal (NDVI) e botão para baixar imagem PNG.</li>
+                <li><b>Simulador:</b> Simule o nível do Rio Negro e a intensidade de chuva para ver os setores SGB ativados e a faixa do <b>Modelo HAND</b> (&le; 2m, &le; 4m ou &le; 6m), ou teste o botão <i>&ldquo;Cheia Recorde 2021&rdquo;</i>.</li>
+                <li><b>Gráficos:</b> Estatísticas de saneamento, supressão vegetal (NDVI) e botão para baixar imagem PNG.</li>
                 <li><b>Busca de Bairros:</b> Digite o nome do bairro na barra flutuante central para o mapa navegar até ele.</li>
               </ul>
             </div>
