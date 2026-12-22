@@ -1,6 +1,6 @@
 # Cotas do terreno e régua do Rio Negro: diagnóstico
 
-**Situação:** diagnóstico e proposta. Nenhum dado, API ou tela foi alterado.
+**Situação:** diagnóstico e proposta. Este trabalho não alterou dado, API ou tela.
 
 ## Resposta
 **Não, as cotas do projeto não podem ser comparadas diretamente com a régua do Porto de Manaus.** São duas referências diferentes, e os dois erros empurram para o mesmo lado: inundar mais do que o real.
@@ -10,7 +10,7 @@
 
 Somadas, as duas diferenças dão cerca de **18,7 m**. Com a régua em 29,00 m, o corte correto na hipsometria seria perto de 10,3 m, e não 29 m.
 
-## Quantos domicílios mudam
+## Quantos domicílios mudavam
 Pontos do levantamento com cota abaixo do nível do rio, entre os 17.964:
 
 | Régua | Sem correção | Corrigido | Faixa com folga de ±4,5 m |
@@ -20,23 +20,32 @@ Pontos do levantamento com cota abaixo do nível do rio, entre os 17.964:
 | 30,02 m (cheia de 2021) | 6.047 | 337 | 0 a 462 |
 
 - Em 29,00 m, **4.687 pontos** deixariam de aparecer abaixo do rio. Desses, 3.862 ficam no Alto e no Médio Curso.
-- **Setores de risco do Baixo Curso:** a regra atual ativa 7 de 10 setores (2.136 pessoas) a partir de 27,50 m. Com a correção, seriam 0 em 27,50 m e em 29,00 m, e 1 (860 pessoas) em 30,02 m.
+- **Setores de risco do Baixo Curso:** a regra antiga ativava 7 de 10 setores (2.136 pessoas) a partir de 27,50 m. Com a correção, seriam 0 em 27,50 m e em 29,00 m, e 1 (860 pessoas) em 30,02 m.
 - **O número corrigido também não serve como alerta.** O SGB fixou os 27,50 m por um ponto de inundação em São Jorge e registrou moradias atingidas em 2021 às margens do Mindu, em Nossa Senhora das Graças. Zero domicílio em 27,50 m é provavelmente subestimado.
 
 A folga de 4,5 m é o erro do ANADEM no Amazonas, usado como ordem de grandeza. O erro da hipsometria nunca foi medido.
 
 Para refazer a tabela: `python analysis/14_diagnostico_cotas_regua.py`.
 
-## Onde o sistema faz a comparação
-| Lugar | `main` (publicado) | `sala-de-situacao` |
-|---|---|---|
-| Regra que ativa setores do Baixo Curso (`cota_setor <= cota_g`) | Sim | **Continua** |
-| Mapa de calor do simulador, filtrado pela "cota efetiva" | Sim | Já retirado |
-| "Cota efetiva" (régua + chuva) na tela, no boletim e nas exportações | Sim | Já retirada |
-| Texto do `docs/02`, seção 3 | Sim | Já corrigido |
-| Filtro `cota_max_m` do Hub de Dados | Compara com um número escolhido pelo usuário, não com o rio. O problema é o rótulo "altitude" | Igual |
+## Onde o sistema fazia a comparação
+**Já corrigido na `main` em 22/12/2026.** A publicação da sala de situação (PR 20) retirou a regra `cota_setor <= cota_g`, a "cota efetiva" e o mapa de calor filtrado por cota. Resta o filtro `cota_max_m` do Hub de Dados, que compara com um número escolhido pelo usuário, não com o rio.
 
-O total de "domicílios atingidos" do painel **não** vem dessa comparação: vem do HAND.
+O total de "domicílios atingidos" do painel nunca veio dessa comparação: vinha do HAND.
+
+## Mancha oficial da cheia de 2021
+O ZIP do SGB foi baixado em 22/12/2026: um shapefile em SIRGAS 2000 com um único polígono, sem níveis intermediários. Cruzamento com os dados do projeto:
+
+| Medida | Resultado |
+|---|---|
+| Área da mancha dentro da bacia | 0,09 km² de 64,8 km² |
+| Setores de risco que tocam a mancha | **1 de 79**: `AM_MANAUS_SR_173_SGB`, em Nossa Senhora das Graças (860 pessoas; 22% da área do setor) |
+| Domicílios dentro da mancha | 8 |
+| Domicílios a até 10 m / 30 m da borda | 56 / 158 |
+
+- **Dois caminhos independentes dão o mesmo setor.** A mancha e a cota corrigida em 30,02 m apontam só o SR_173. Isso reforça a correção, mas é um setor só.
+- **Para domicílios, não concordam:** 8 dentro da mancha contra 337 pela cota corrigida. Os 337, porém, estão todos a menos de 90 m da mancha. O resultado depende de poucos metros na borda, então nenhum dos dois serve como contagem.
+- **Divergência no arquivo:** o polígono tem 23,5 km², e a nota do SGB fala em 12,8 km². A causa não foi confirmada; pode ser a inclusão do leito dos rios. Perguntar ao SGB antes de citar a área.
+- **Uso do arquivo:** os termos do RIGeo permitem cópia para uso pessoal e não comercial e não tratam claramente de republicação. O polígono não foi versionado. Convém pedir autorização ao SGB antes de publicá-lo no site ou no repositório.
 
 ## Evidências
 ### Zero da régua: confirmado em fonte oficial
@@ -58,9 +67,9 @@ A ondulação geoidal explica **11,9 m**. Sobram cerca de **4 m** sem explicaç�
 Pelo ANADEM, só 5 domicílios ficariam abaixo da cheia de 2021 (0 a 403 com a folga). No ponto de São Jorge medido pelo SGB (20,62 m), o ANADEM marca 20,97 m. É um bom sinal, mas é um ponto só.
 
 ## Proposta de correção
-**1. Trocar a regra por uma mancha oficial (recomendado).** O SGB publicou os arquivos vetoriais da mancha da cheia de 2021 (ZIP de 857,6 KB). O setor seria ativado quando a régua passar do limiar **e** ele tocar a mancha, com o texto "área alcançada pela cheia de 2021 (30,02 m)". Isso dispensa comparar cotas. Limite: a mancha vale para 30,02 m; em 27,50 m, mostra área a mais.
+**1. Mostrar a cheia de 2021 como referência, sem criar alerta por domicílio (recomendado).** Quando a régua passar do limiar, informar que o setor SR_173 foi alcançado pela cheia de 2021 (30,02 m), citando o SGB. Isso não exige publicar o polígono. Limite: a mancha vale para 30,02 m; em 27,50 m, indica área a mais.
 
-**2. Até lá, retirar `cota_setor <= cota_g`** e apresentar o Rio Negro só como nível e limiar oficial, sem listar setores por cota.
+**2. Manter fora a comparação de cotas**, já retirada da `main`.
 
 **3. Corrigir os rótulos.** Trocar "altitude" por "cota da hipsometria (referência vertical não confirmada)" no Hub, nos laudos e nas exportações, e ajustar o catálogo. Os valores gravados não mudam.
 
@@ -71,11 +80,11 @@ Não recomendo gravar cotas "corrigidas": a soma de 11,9 m resolve a referência
 ## Texto sugerido para a dissertação
 > As leituras da régua do Porto de Manaus (estação 14990000) seguem um sistema de cotas arbitrárias, cujo zero corresponde à altitude de -6,83 m (ALVES; SOTÉRIO; DIAS, 2021). A hipsometria utilizada não tem referência vertical documentada, e há indícios de que expresse alturas elipsoidais. Por isso, o nível do Rio Negro não foi comparado com as cotas do terreno para estimar domicílios inundados.
 
-A última frase só vale depois de aplicada a proposta 1 ou 2.
+A última frase descreve a versão publicada em 22/12/2026.
 
 ## O que não foi confirmado
 - **Ondulação pelo modelo oficial brasileiro.** O valor de -11,9 m vem dos modelos globais EGM96 (-11,88 m) e EGM2008 (-11,97 m), pela calculadora GeographicLib, no ponto 3,06° S 59,97° O. O modelo do IBGE é o hgeoHNOR2020; a página da estação Manaus no IBGE não respondeu. Para o texto final, calcular no serviço do IBGE. Espera-se diferença pequena, mas ela não foi medida.
-- **Conteúdo do ZIP da mancha de 2021.** Não foi baixado; o formato e os termos de uso precisam ser conferidos.
+- **Área da mancha de 2021** (23,5 ou 12,8 km²) e **permissão para republicar** o polígono.
 - **Curvas de nível municipais.** O próprio SGB relata inconsistências nas curvas de 2017 e apoiou parte da mancha em ortofotos e campo.
 
 ## Referências
