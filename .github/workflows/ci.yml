@@ -42,7 +42,9 @@ jobs:
         run: bandit -r backend/api -ll -c .bandit
 
       - name: Vulnerabilidades nas dependências (pip-audit)
-        run: pip-audit -r backend/requirements.txt
+        # Exceção única: CVE-2026-137940 (pillow 13.0.0) só atinge ImageMath, que o projeto não usa.
+        # Ainda sem versão corrigida. Quando sair a 13.1.0: atualizar o pillow e apagar a exceção.
+        run: pip-audit -r backend/requirements.txt --ignore-vuln CVE-2026-137940
 
       - name: Testes
         env:

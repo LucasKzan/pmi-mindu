@@ -13,11 +13,18 @@ from fontes import (  # noqa: F401
     buscar_focos_queimadas_nasa,
     buscar_qualidade_ar_queimadas_manaus,
 )
+from fontes_oficiais import (
+    buscar_avisos_inmet,
+    buscar_chuva_cemaden,
+    buscar_nivel_mindu_cemaden,
+    buscar_series_da_bacia,
+)
 from exportacao import (  # noqa: F401
     kml_placemark_from_geom,
     exportar_geodataframe_multiformato,
     gerar_streaming_csv,
 )
+from concurrent.futures import ThreadPoolExecutor
 from pydantic import BaseModel, Field
 from datetime import datetime, timedelta
 from sqlalchemy import create_engine, text
@@ -295,16 +302,55 @@ def _carregar_modelo_hand() -> dict:
     return {}
 
 
-def calcular_diagnostico_prognostico(cota_rio_m: float | None, chuva_mm_h: float | None, chuva_24h_mm: float | None):
-    """Valores None significam fonte indisponível: não ativam gatilhos nem permitem declarar normalidade."""
+# Limiares de alerta e emergência, em um só lugar.
+# Rio Negro: cotas de inundação e de inundação severa do SGB para Manaus.
+# Chuva: critério exploratório do projeto, ainda sem referência publicada.
+LIMIARES = {
+    "cota_rio_m": {"alerta": 27.5, "emergencia": 29.0},
+    "chuva_1h_mm": {"alerta": 15, "emergencia": 40},
+    "chuva_24h_mm": {"alerta": 30, "emergencia": 60},
+}
+
+
+def _cor_por_limiares(cota_rio_m: float | None, chuva_1h_mm: float | None, chuva_24h_mm: float | None) -> str:
+    """Dado ausente nunca dispara gatilho."""
+    pares = ((cota_rio_m, "cota_rio_m"), (chuva_1h_mm, "chuva_1h_mm"), (chuva_24h_mm, "chuva_24h_mm"))
+    for nivel, cor in (("emergencia", "red"), ("alerta", "amber")):
+        if any(v is not None and v >= LIMIARES[nome][nivel] for v, nome in pares):
+            return cor
+    return "emerald"
+
+
+def _gatilhos_ativos(cota_rio_m: float | None, chuva_1h_mm: float | None, chuva_24h_mm: float | None) -> list[str]:
+    valores = {"cota_rio_m": cota_rio_m, "chuva_1h_mm": chuva_1h_mm, "chuva_24h_mm": chuva_24h_mm}
+    return [nome for nome, v in valores.items() if v is not None and v >= LIMIARES[nome]["alerta"]]
+
+
+def _prognostico(cor_atual: str, cota_rio_m: float | None, previsao_24h_mm: float | None) -> dict:
+    """O que pode vir nas próximas 24 h, só com a chuva prevista pelo modelo."""
+    if previsao_24h_mm is None:
+        return {"tendencia": "INDISPONÍVEL", "cor": "slate", "chuva_prevista_mm": None}
+    cor = _cor_por_limiares(cota_rio_m, None, previsao_24h_mm)
+    ordem = ("slate", "emerald", "amber", "red")
+    piora = cor != "emerald" and ordem.index(cor) > ordem.index(cor_atual)
+    return {"tendencia": "PODE AGRAVAR" if piora else "SEM AGRAVAMENTO PREVISTO", "cor": cor, "chuva_prevista_mm": previsao_24h_mm}
+
+
+def calcular_diagnostico_prognostico(
+    cota_rio_m: float | None, chuva_mm_h: float | None, chuva_24h_mm: float | None, previsao_24h_mm: float | None = None
+):
+    """
+    A situação atual usa a chuva medida (ou a do cenário simulado); a prevista só entra no prognóstico.
+    None significa fonte indisponível: não ativa gatilhos nem permite declarar normalidade.
+    """
     tem_cota, tem_chuva, tem_chuva_24h = cota_rio_m is not None, chuva_mm_h is not None, chuva_24h_mm is not None
     dados_completos = tem_cota and tem_chuva and tem_chuva_24h
     sem_dados = not (tem_cota or tem_chuva or tem_chuva_24h)
     txt_cota = f"{cota_rio_m}m" if tem_cota else "indisponível"
     txt_chuva = f"{chuva_mm_h} mm/h" if tem_chuva else "indisponível"
     txt_chuva_24h = f"{chuva_24h_mm} mm/24h" if tem_chuva_24h else "indisponível"
+    txt_previsao = f"{previsao_24h_mm} mm" if previsao_24h_mm is not None else "indisponível"
     # Para os gatilhos, dado ausente nunca dispara
-    cota_g = cota_rio_m if tem_cota else float("-inf")
     chuva_g = chuva_mm_h if tem_chuva else 0.0
     chuva24_g = chuva_24h_mm if tem_chuva_24h else 0.0
     analytics = carregar_analytics()
@@ -312,42 +358,35 @@ def calcular_diagnostico_prognostico(cota_rio_m: float | None, chuva_mm_h: float
     hipsometria = analytics.get("hipsometria", {}) if analytics else {}
     modelo_hand = _carregar_modelo_hand()
 
-    sobreelevacao_chuva_m = round((chuva_mm_h * 0.065) + (chuva_24h_mm * 0.018), 2) if tem_chuva and tem_chuva_24h else None
-    cota_efetiva_impacto_m = round(cota_rio_m + sobreelevacao_chuva_m, 2) if tem_cota and sobreelevacao_chuva_m is not None else None
+    cor_gatilho = _cor_por_limiares(cota_rio_m, chuva_mm_h, chuva_24h_mm)
 
     # Seleção da faixa do Modelo HAND (Height Above Nearest Drainage) conforme condição hidrometeorológica
-    if cota_g >= 29.0 or chuva_g >= 40 or chuva24_g >= 60:
+    if cor_gatilho == "red":
         config_hand_codigo = "CFG-06-L2-H3"
         corte_hand_ativo_m = 6.0
-    elif cota_g >= 27.5 or chuva_g >= 15 or chuva24_g >= 30:
+    elif cor_gatilho == "amber":
         config_hand_codigo = "CFG-05-L2-H2"
         corte_hand_ativo_m = 4.0
     else:
         config_hand_codigo = "CFG-04-L2-H1"
         corte_hand_ativo_m = 2.0
 
-    # Cálculo baseado no Modelo HAND (área suscetível real por setor e estimativa proporcional de domicílios)
-    area_inundada_km2 = 0.0
-    domicilios_atingidos_agora = 0
+    # Cálculo baseado no Modelo HAND (área suscetível por setor e estimativa proporcional de domicílios)
+    # Sem o arquivo do modelo não há estimativa: fica None, nunca um valor fixo
+    area_inundada_km2 = domicilios_atingidos_agora = None
     configs_hand = modelo_hand.get("configuracoes_hand", [])
     setores_ref = modelo_hand.get("setores_referencia", {})
     cfg_ativa = next((c for c in configs_hand if c.get("codigo") == config_hand_codigo), None)
 
     if cfg_ativa and setores_ref:
+        area_inundada_km2, domicilios_atingidos_agora = 0.0, 0
         areas_setor = cfg_ativa.get("areas_por_setor", {})
         for cod_setor, vals in areas_setor.items():
             area_ha = float(vals.get("area_suscetivel_ha", 0.0))
             prop_pct = float(vals.get("proporcao_setor_pct", 0.0)) / 100.0
             area_inundada_km2 += area_ha / 100.0
             dom_setor_total = int(setores_ref.get(cod_setor, {}).get("domicilios_inundacao_contexto", 0))
-            # No Baixo Curso, se a cota do Rio Negro está abaixo da cota de alerta (< 27.5m) e sem chuva forte,
-            # a ativação fica restrita à faixa imediata de drenagem (fator 0.35 sobre a proporção topográfica).
-            fator_ativacao = 1.0 if (cod_setor != "baixo_curso" or cota_g >= 27.5 or chuva_g >= 15) else 0.35
-            domicilios_atingidos_agora += int(round(dom_setor_total * prop_pct * fator_ativacao))
-    else:
-        # Fallback caso o JSON HAND não esteja disponível
-        area_inundada_km2 = 8.73 if corte_hand_ativo_m == 2.0 else (12.13 if corte_hand_ativo_m == 4.0 else 15.53)
-        domicilios_atingidos_agora = 1980 if corte_hand_ativo_m == 2.0 else (3320 if corte_hand_ativo_m == 4.0 else 4250)
+            domicilios_atingidos_agora += int(round(dom_setor_total * prop_pct))
 
     setores_criticos = []
     pessoas_afetadas_agora = 0
@@ -355,18 +394,12 @@ def calcular_diagnostico_prognostico(cota_rio_m: float | None, chuva_mm_h: float
 
     for s in setores:
         tipo = s["tipologia_principal"].lower()
-        curso_setor = (s.get("curso") or "").lower()
-        eh_baixo_curso = "baixo" in curso_setor
-        cota_setor = s.get("cota_m", 40)
         ativado = False
         motivo = ""
 
-        # Seção 5.6.4: Nível do Rio Negro atua apenas como condicionante de jusante no Baixo Curso,
-        # sem aplicação de superfície horizontal uniforme sobre toda a bacia.
-        if eh_baixo_curso and cota_g >= 27.5 and cota_setor <= cota_g:
-            ativado = True
-            motivo = f"Condicionante de jusante no Baixo Curso (nível Rio Negro {cota_rio_m}m; sem modelagem de remanso)"
-        elif ("enchente" in tipo or "inunda" in tipo or "alagamento" in tipo) and (chuva_g >= 15 or chuva24_g >= 35):
+        # Só a chuva ativa setores. O zero da régua do Porto de Manaus não coincide com a referência
+        # da cota do terreno, então o nível do Rio Negro não diz quais setores seriam atingidos.
+        if ("enchente" in tipo or "inunda" in tipo or "alagamento" in tipo) and (chuva_g >= 15 or chuva24_g >= 35):
             ativado = True
             motivo = "Condição pluvial elevada em setor SGB com tipologia de inundação/alagamento"
         elif ("deslizamento" in tipo or "eros" in tipo) and (chuva_g >= 25 or chuva24_g >= 45):
@@ -380,7 +413,10 @@ def calcular_diagnostico_prognostico(cota_rio_m: float | None, chuva_mm_h: float
             pessoas_afetadas_agora += s["pessoas"]
             edificacoes_afetadas_agora += s["edificacoes"]
 
-    if cota_g >= 29.0 or chuva_g >= 40 or chuva24_g >= 60:
+    # Ordem de atenção: grau de risco do SGB e, depois, número de pessoas (critério exploratório do projeto)
+    setores_criticos.sort(key=lambda s: (s["grau_risco"].lower() != "muito alto", -s["pessoas"]))
+
+    if cor_gatilho == "red":
         nivel_alerta = "EMERGÊNCIA (VERMELHO)"
         cor_alerta = "red"
         diagnostico_texto = (
@@ -388,7 +424,7 @@ def calcular_diagnostico_prognostico(cota_rio_m: float | None, chuva_mm_h: float
             f"no Baixo Curso — Estação ANA 14990000) | Precipitação: {txt_chuva} ({txt_chuva_24h}). "
             f"Nota (Seção 5.6.4): não se aplica superfície horizontal uniforme do Rio Negro a toda a bacia."
         )
-    elif cota_g >= 27.5 or chuva_g >= 15 or chuva24_g >= 30:
+    elif cor_gatilho == "amber":
         nivel_alerta = "ALERTA (LARANJA)"
         cor_alerta = "amber"
         diagnostico_texto = (
@@ -421,12 +457,6 @@ def calcular_diagnostico_prognostico(cota_rio_m: float | None, chuva_mm_h: float
         domicilios_atingidos_agora = area_inundada_km2 = corte_hand_ativo_m = config_hand_codigo = None
         pessoas_afetadas_agora = edificacoes_afetadas_agora = None
 
-    cota_prog_24h = round(cota_rio_m + (chuva_24h_mm * 0.045), 2) if tem_cota and tem_chuva_24h else None
-    dom_prog_24h = (
-        int(round(domicilios_atingidos_agora * (1.25 if chuva_24h_mm >= 30 else 1.05)))
-        if tem_chuva_24h and domicilios_atingidos_agora is not None else None
-    )
-
     prognostico_acoes = [
         {
             "compartimento": "Baixo Curso (São Raimundo, Glória, Aparecida)",
@@ -441,7 +471,7 @@ def calcular_diagnostico_prognostico(cota_rio_m: float | None, chuva_mm_h: float
             "compartimento": "Médio Curso (Parque 10, N.S. das Graças, Flores, Coroado)",
             "fenomeno": "Escoamento superficial rápido em área construída densa",
             "impacto_previsto": (
-                f"Chuva prevista: {txt_chuva_24h} (natureza: Previsão Open-Meteo). Acumulados altos podem sobrecarregar "
+                f"Chuva prevista em 24h: {txt_previsao} (modelo Open-Meteo). Acumulados altos podem sobrecarregar "
                 f"a drenagem urbana. Preserva-se o termo 'área construída' sem equiparação a impermeabilização integral."
             ),
             "acao_defesa_civil": "Monitorar drenagem superficial e pontos críticos de obstrução se chuva > 30 mm/h."
@@ -462,11 +492,13 @@ def calcular_diagnostico_prognostico(cota_rio_m: float | None, chuva_mm_h: float
         "dados_completos": dados_completos,
         "cor_alerta": cor_alerta,
         "cota_rio_negro_m": cota_rio_m,
-        "sobreelevacao_chuva_m": sobreelevacao_chuva_m,
-        "cota_efetiva_impacto_m": cota_efetiva_impacto_m,
+        "chuva_1h_mm": chuva_mm_h,
+        "chuva_24h_mm": chuva_24h_mm,
+        "gatilhos_ativos": _gatilhos_ativos(cota_rio_m, chuva_mm_h, chuva_24h_mm),
         "domicilios_afetados_cota": domicilios_atingidos_agora,
         "area_inundada_estimada_km2": None if area_inundada_km2 is None else round(area_inundada_km2, 2),
         "modelo_hand": {
+            "natureza_dados": modelo_hand.get("natureza_dados"),
             "modelo_utilizado": "HAND (Height Above Nearest Drainage — Limiar 10 ha)",
             "config_hand_codigo": config_hand_codigo,
             "corte_hand_ativo_m": corte_hand_ativo_m,
@@ -489,9 +521,7 @@ def calcular_diagnostico_prognostico(cota_rio_m: float | None, chuva_mm_h: float
             "aviso_contagens_5_9_1": "Números exibidos são estimativas contextuais/exploratórias, não contagens verificadas de pessoas ou imóveis afetados."
         },
         "prognostico_24h": {
-            "cota_efetiva_projetada_24h_m": cota_prog_24h,
-            "domicilios_projetados_24h": dom_prog_24h,
-            "tendencia": "INDISPONÍVEL" if not tem_chuva_24h else ("AGRAVAMENTO (SUBIDA)" if chuva_24h_mm > 10 else "ESTABILIDADE"),
+            **_prognostico(cor_alerta, cota_rio_m, previsao_24h_mm),
             "matriz_prognostica": [] if sem_dados else prognostico_acoes
         },
         "codigos_setores_criticos": [s["cod_setor"] for s in setores_criticos],
@@ -754,29 +784,79 @@ def download_dataset_hub(
 # ROTAS LEGADAS DE TEMPO REAL E EXPORTAÇÃO RÁPIDA
 # =========================================================================
 
+def _ha_simulacao(*valores) -> bool:
+    return any(v is not None for v in valores)
+
+
+def _chuva_do_cenario(medida: dict, chuva_mm_h: float | None, chuva_24h_mm: float | None):
+    """Chuva em 1 h e em 24 h: a medida ou a do cenário. Só com a de 1 h, o acumulado conta essa hora."""
+    if chuva_mm_h is None and chuva_24h_mm is None:
+        return medida["max_1h_mm"], medida["max_24h_mm"]
+    if chuva_mm_h is None:
+        return medida["max_1h_mm"], chuva_24h_mm
+    return chuva_mm_h, chuva_mm_h if chuva_24h_mm is None else chuva_24h_mm
+
+
+def _consultar_juntas(*buscas):
+    """A espera é a da fonte mais lenta, e não a soma de todas."""
+    with ThreadPoolExecutor(len(buscas)) as pool:
+        return [tarefa.result() for tarefa in [pool.submit(b) for b in buscas]]
+
+
+@app.get("/api/fontes/status")
+def obter_status_das_fontes():
+    """Situação e última leitura de cada fonte externa."""
+    chuva, mindu, avisos, ana, meteo, focos = _consultar_juntas(
+        buscar_chuva_cemaden, buscar_nivel_mindu_cemaden, buscar_avisos_inmet,
+        buscar_telemetria_ana_manaus, buscar_meteorologia_tempo_real_manaus, buscar_focos_queimadas_nasa,
+    )
+
+    def fonte(id_, nome, tipo, no_ar, leitura=None, situacao=None):
+        return {"id": id_, "nome": nome, "tipo": tipo, "situacao": situacao or ("no_ar" if no_ar else "fora_do_ar"), "ultima_leitura": leitura}
+
+    # Estações respondendo, mas nenhuma da bacia com leitura recente
+    so_leitura_velha = "sem_leitura_atual" if chuva["estacoes"] and not chuva["online"] else None
+    situacao_mindu = {"sem_dados": "fora_do_ar", "travado": "com_problema", "em_validacao": "em_validacao"}[mindu["situacao"]]
+    return {"fontes": [
+        fonte("cemaden_chuva", "CEMADEN, pluviômetros", "medido", chuva["online"], chuva["ultima_leitura"], so_leitura_velha),
+        fonte("cemaden_mindu", "CEMADEN, régua do Mindu", "medido", False, mindu["ultima_leitura"], situacao_mindu),
+        fonte("ana_rio_negro", "ANA, Rio Negro", "medido", ana["online"], ana.get("data_leitura")),
+        fonte("inmet_avisos", "INMET, avisos", "aviso oficial", avisos["online"]),
+        fonte("open_meteo", "Open-Meteo, modelo de previsão", "previsto", meteo["online"], f"{meteo['horario_consulta']}-04:00" if meteo["online"] and meteo.get("horario_consulta") else None),
+        fonte("nasa_firms", "NASA FIRMS, focos de calor", "medido", focos is not None),
+    ]}
+
+
+@app.get("/api/chuva/serie")
+def obter_serie_de_chuva():
+    """Chuva medida hora a hora, nos últimos 3 dias, nos pluviômetros da bacia."""
+    return {"fonte": "CEMADEN, pluviômetros automáticos", "natureza": "Medido", "estacoes": buscar_series_da_bacia()}
+
+
 @app.get("/api/hidrologia/tempo-real")
 def obter_monitoramento_tempo_real(
     simular_cota_m: float | None = Query(None),
-    simular_chuva_mm_h: float | None = Query(None)
+    simular_chuva_mm_h: float | None = Query(None),
+    simular_chuva_24h_mm: float | None = Query(None)
 ):
-    ana_data = buscar_telemetria_ana_manaus()
-    meteo_data = buscar_meteorologia_tempo_real_manaus()
-    qualidade_ar = buscar_qualidade_ar_queimadas_manaus()
-    focos_queimadas = buscar_focos_queimadas_nasa()
+    ana_data, meteo_data, chuva_medida, nivel_mindu, avisos, qualidade_ar, focos_queimadas = _consultar_juntas(
+        buscar_telemetria_ana_manaus, buscar_meteorologia_tempo_real_manaus, buscar_chuva_cemaden,
+        buscar_nivel_mindu_cemaden, buscar_avisos_inmet, buscar_qualidade_ar_queimadas_manaus, buscar_focos_queimadas_nasa,
+    )
 
     cota_usada = simular_cota_m if simular_cota_m is not None else ana_data["cota_rio_negro_m"]
-    chuva_usada = simular_chuva_mm_h if simular_chuva_mm_h is not None else meteo_data["chuva_momento_mm_h"]
-    chuva_24h = meteo_data["previsao_24h_mm"] if simular_chuva_mm_h is None else round(simular_chuva_mm_h * 2.5, 1)
+    chuva_usada, chuva_24h = _chuva_do_cenario(chuva_medida, simular_chuva_mm_h, simular_chuva_24h_mm)
 
     analise = calcular_diagnostico_prognostico(
         cota_rio_m=cota_usada,
         chuva_mm_h=chuva_usada,
-        chuva_24h_mm=chuva_24h
+        chuva_24h_mm=chuva_24h,
+        previsao_24h_mm=meteo_data["previsao_24h_mm"]
     )
     analise_json = {k: v for k, v in analise.items() if k != "todos_setores_criticos"}
 
     return {
-        "modo_simulacao": simular_cota_m is not None or simular_chuva_mm_h is not None,
+        "modo_simulacao": _ha_simulacao(simular_cota_m, simular_chuva_mm_h, simular_chuva_24h_mm),
         "telemetria_tempo_real": {
             "ana_hidrologia": ana_data,
             "estacoes_monitoramento": {
@@ -790,17 +870,19 @@ def obter_monitoramento_tempo_real(
                     "papel_bacia": "Condicionante de jusante (remanso no Baixo Curso)"
                 },
                 "igarape_mindu": {
-                    "estacao_codigo": "SEM_ESTACAO_ANA_ATIVA",
+                    "estacao_codigo": "130260302H",
                     "estacao_nome": "Calha do Igarapé do Mindu (Recorte Bacia)",
-                    "orgao": "ANA HidroWeb / CEMADEN / INMET",
+                    "orgao": "CEMADEN",
                     "nivel_m": None,
-                    "sobreelevacao_pluvial_estimada_m": analise_json.get("sobreelevacao_chuva_m", 0.0),
                     "unidade": "m",
-                    "natureza": "Sem régua fluviométrica telemétrica ativa na API ANA; resposta pluvial estimada",
+                    "natureza": nivel_mindu["texto"],
                     "papel_bacia": "Drenagem urbana principal (Alto, Médio e Baixo Curso)"
                 }
             },
             "meteorologia_manaus": meteo_data,
+            "chuva_medida": chuva_medida,
+            "nivel_mindu": nivel_mindu,
+            "avisos_inmet": avisos,
             "qualidade_ar_queimadas": qualidade_ar,
             "resumo_queimadas_nasa": {
                 "disponivel": focos_queimadas is not None,
@@ -850,6 +932,7 @@ def exportar_dados_csv_on_demand(
     tipo: str = Query("simulacao"),
     simular_cota_m: float | None = Query(None),
     simular_chuva_mm_h: float | None = Query(None),
+    simular_chuva_24h_mm: float | None = Query(None),
     curso: str = Query("TODOS"),
     grau_risco: str = Query("TODOS"),
     tipologia: str = Query("TODOS"),
@@ -865,10 +948,9 @@ def exportar_dados_csv_on_demand(
 
     if tipo == "simulacao":
         ana_data = buscar_telemetria_ana_manaus()
-        meteo_data = buscar_meteorologia_tempo_real_manaus()
+        chuva_medida = buscar_chuva_cemaden()
         cota_usada = simular_cota_m if simular_cota_m is not None else ana_data["cota_rio_negro_m"]
-        chuva_usada = simular_chuva_mm_h if simular_chuva_mm_h is not None else meteo_data["chuva_momento_mm_h"]
-        chuva_24h = meteo_data["previsao_24h_mm"] if simular_chuva_mm_h is None else round(simular_chuva_mm_h * 2.5, 1)
+        chuva_usada, chuva_24h = _chuva_do_cenario(chuva_medida, simular_chuva_mm_h, simular_chuva_24h_mm)
 
         if cota_usada is None and chuva_usada is None and chuva_24h is None:
             raise HTTPException(status_code=503, detail="Fontes de cota e chuva indisponíveis: não há cenário para exportar.")
@@ -879,12 +961,10 @@ def exportar_dados_csv_on_demand(
         if criticos:
             for s in criticos:
                 linhas.append({
-                    "CENARIO": "SIMULADO PELO USUARIO" if simular_cota_m is not None or simular_chuva_mm_h is not None else "TEMPO REAL OFICIAL",
+                    "CENARIO": "SIMULADO PELO USUARIO" if _ha_simulacao(simular_cota_m, simular_chuva_mm_h, simular_chuva_24h_mm) else "TEMPO REAL OFICIAL",
                     "NIVEL_ALERTA_BACIA": analise["nivel_alerta"],
                     "COTA_RIO_NEGRO_M": cota_usada,
                     "CHUVA_MM_H": chuva_usada,
-                    "COTA_EFETIVA_IMPACTO_M": analise["cota_efetiva_impacto_m"],
-                    "DOMICILIOS_ATINGIDOS_NA_BACIA": analise["domicilios_afetados_cota"],
                     "CODIGO_SETOR_SGB": s["cod_setor"],
                     "LOCAL_ENDERECO": s["local"],
                     "BAIRRO": s["bairro"],
@@ -903,8 +983,6 @@ def exportar_dados_csv_on_demand(
                 "NIVEL_ALERTA_BACIA": analise["nivel_alerta"],
                 "COTA_RIO_NEGRO_M": cota_usada,
                 "CHUVA_MM_H": chuva_usada,
-                "COTA_EFETIVA_IMPACTO_M": analise["cota_efetiva_impacto_m"],
-                "DOMICILIOS_ATINGIDOS_NA_BACIA": analise["domicilios_afetados_cota"],
                 "OBSERVACAO": "Nenhum setor SGB/CPRM ultrapassou o limiar crítico neste cenário." if analise["dados_completos"] else "Dados incompletos: não é possível descartar setores críticos."
             })
         return gerar_streaming_csv(linhas, f"relatorio_simulacao_prognostico_mindu_{agora_str}.csv")
@@ -1802,7 +1880,8 @@ def disparar_boletim_telegram_adm(payload: DisparoManualTelegramPayload, db: Ses
             if temp_c is not None and umid is not None else ""
         )
         # Mesma regra do site, para o canal não contradizer o painel
-        nivel_str = calcular_diagnostico_prognostico(cota_rn, meteo["chuva_momento_mm_h"], chuva_24h)["nivel_alerta"]
+        medida = buscar_chuva_cemaden()
+        nivel_str = calcular_diagnostico_prognostico(cota_rn, medida["max_1h_mm"], medida["max_24h_mm"], chuva_24h)["nivel_alerta"]
         msg_html = (
             f"📡 <b>BOLETIM HIDROLÓGICO EM TEMPO REAL — BACIA DO MINDU</b>\n\n"
             f"🚦 <b>Estágio Operacional:</b> {nivel_str}\n"

@@ -1,18 +1,13 @@
 "use client";
 
 /** Aviso fixo enquanto os valores exibidos são de um cenário simulado */
-export default function FaixaSimulacao({
-  voltarAoTempoReal,
-  descricaoCenario,
-}) {
+export default function FaixaSimulacao({ voltarAoTempoReal, descricaoCenario }) {
   return (
-    <div role="status" className="bg-amber-400 text-slate-950 px-3 py-1.5 shrink-0 z-30 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-bold">
-      <span className="uppercase tracking-wider font-black">⚠️ Cenário simulado</span>
-      <span>{descricaoCenario}. Não é a situação real.</span>
-      <button
-        onClick={voltarAoTempoReal}
-        className="bg-slate-950 text-white px-2.5 py-1 rounded-md cursor-pointer hover:bg-slate-800"
-      >
+    <div role="status" className="bg-white text-mata px-4.5 py-1.5 shrink-0 flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span>
+        <b className="font-semibold">Cenário simulado, não é a situação real:</b> {descricaoCenario}.
+      </span>
+      <button onClick={voltarAoTempoReal} className="bg-mata text-white px-3 py-0.5 rounded cursor-pointer hover:bg-borda">
         Voltar ao tempo real
       </button>
     </div>

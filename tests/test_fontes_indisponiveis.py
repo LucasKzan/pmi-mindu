@@ -14,16 +14,9 @@ from test_autenticacao_adm import BaseAPI, chamar
 
 import main
 from cache import limpar_cache
-import fontes
 
 
 class TestFontesIndisponiveis(BaseAPI):
-    def setUp(self):
-        super().setUp()  # banco temporário e rede bloqueada
-        p = mock.patch.object(fontes, "_CACHE_QUEIMADAS_NASA", {"timestamp": 0.0, "dados": None})
-        p.start()
-        self.addCleanup(p.stop)
-
     def test_leituras_ficam_vazias(self):
         self.assertIsNone(main.buscar_telemetria_ana_manaus()["cota_rio_negro_m"])
         meteo = main.buscar_meteorologia_tempo_real_manaus()
@@ -72,7 +65,7 @@ class TestFontesIndisponiveis(BaseAPI):
     def test_dados_parciais(self):
         calmo = main.calcular_diagnostico_prognostico(None, 0.0, 0.0)
         self.assertEqual(calmo["nivel_alerta"], "DADOS INCOMPLETOS")
-        self.assertIsNone(calmo["cota_efetiva_impacto_m"])
+        self.assertIsNone(calmo["domicilios_afetados_cota"])
         chuva = main.calcular_diagnostico_prognostico(None, 45.0, 70.0)
         self.assertEqual(chuva["cor_alerta"], "red")
         self.assertIn("DADOS INCOMPLETOS", chuva["nivel_alerta"])
@@ -88,6 +81,7 @@ class TestFontesIndisponiveis(BaseAPI):
         for csv_texto, esperado in ((cabecalho, None), (cabecalho + "-20.0,-45.0,2026-01-01,1.0\n", [])):
             with self.subTest(esperado=esperado), \
                     mock.patch("urllib.request.urlopen", return_value=io.BytesIO(csv_texto.encode())):
+                limpar_cache()
                 self.assertEqual(main.buscar_focos_queimadas_nasa(), esperado)
 
     def test_exportacoes_e_hub_respondem_503(self):

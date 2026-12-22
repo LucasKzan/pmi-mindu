@@ -35,6 +35,17 @@
 
   --color-emerald-500: #10b981;
 
+  /* Sala de situação. Alerta e emergência só para risco; água só para chuva medida */
+  --font-sans: var(--font-barlow), "Segoe UI", sans-serif;
+  --color-mata: #081c15;
+  --color-folha: #0f2b20;
+  --color-borda: #24503d;
+  --color-apoio: #b3cbbf;
+  --color-marca: #a5d13a;
+  --color-agua: #3987e5;
+  --color-alerta: #f7a823;
+  --color-emerg: #ff5a4f;
+
   /* PALETA QGIS GEOCIENTÍFICA & BIOMA AMAZÔNICO */
   --color-qgis-dark: #081c15;
   --color-qgis-forest: #1b4332;
@@ -86,9 +97,25 @@ body {
   animation: fadeInScale 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+button:focus-visible,
+a:focus-visible,
+select:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 /* Projetor e telas grandes: todo o painel cresce junto, para ler do fundo da sala */
 @media (min-width: 1600px) and (min-height: 850px) {
   html {
-    font-size: 118.75%;
+    font-size: 135%;
   }
 }

@@ -62,16 +62,18 @@ O acervo geoespacial original foi recebido em três sistemas de referência dist
 
 ## 3. Modelo Matemático de Diagnóstico e Prognóstico Altimétrico
 
-O motor hidrológico em tempo real (`calcular_diagnostico_prognostico` em `backend/api/main.py`) combina o efeito de **remanso hidráulico (repiquete)** provocado pelo Rio Negro com a **onda de cheia superficial (enxurrada)** gerada pela chuva sobre a bacia impermeabilizada:
+O diagnóstico (`calcular_diagnostico_prognostico` em `backend/api/main.py`) compara chuva e nível do Rio Negro com limiares e ativa setores de risco do SGB. Só a chuva ativa setores. O nível do Rio Negro define alerta ou emergência pelas cotas do SGB, mas não aponta setores: o zero da régua do Porto de Manaus fica a -6,83 m de altitude (SGB) e não coincide com a referência da cota do terreno.
 
-$$C_{\text{efetiva}} = C_{\text{RioNegro}} + \Delta H_{\text{chuva}}$$
+| Gatilho | Alerta | Emergência | Origem |
+|---|---|---|---|
+| Nível do Rio Negro | 27,50 m | 29,00 m | Cotas de inundação e de inundação severa do SGB em Manaus |
+| Chuva em 1 h | 15 mm | 40 mm | Critério exploratório do projeto |
+| Chuva em 24 h | 30 mm | 60 mm | Critério exploratório do projeto |
 
-Onde a sobreelevação hidrodinâmica na calha do Mindu ($\Delta H_{\text{chuva}}$) é parametrizada por:
+**Medido e previsto não se misturam.** A situação atual usa a chuva medida: o maior valor entre os pluviômetros do CEMADEN de Flores, Jorge Teixeira, Cidade de Deus, Bairro da União e Igarapé do Mindu. Leitura com mais de 2 horas não entra. A chuva prevista (modelo Open-Meteo) só aparece no prognóstico de 24 h. Fonte fora do ar aparece como "indisponível", sem valor substituto.
 
-$$\Delta H_{\text{chuva}} = 0,065 \cdot P_{\text{inst}} + 0,018 \cdot P_{24\text{h}}$$
+**Régua do Mindu.** O CEMADEN tem uma estação no igarapé (130260302H). Entre 18 e 22/12/2026, as 97 leituras consultadas repetiram 35,001, por isso o sistema informa "sensor possivelmente travado" e não mostra nível.
 
-* $C_{\text{RioNegro}}$: Cota fluviométrica atual na Estação `14990000` (Porto de Manaus, em metros);
-* $P_{\text{inst}}$: Precipitação instantânea na Bacia do Mindu ($\text{mm/h}$);
-* $P_{24\text{h}}$: Precipitação acumulada/prevista em 24 horas ($\text{mm}$).
+**Horários.** O CEMADEN informa em UTC; a ANA e o INMET, em hora de Brasília. O sistema converte tudo para a hora de Manaus.
 
-Todos os domicílios e setores de risco cuja cota altimétrica de terreno ($Z_{\text{terreno}}$ extraída de `BHM_Hipsometria`) satisfazem $Z_{\text{terreno}} \le C_{\text{efetiva}}$ são automaticamente sinalizados como **Atingidos no Cenário Atual/Simulado**.
+A sobrelevação do igarapé (0,065 × chuva por hora + 0,018 × chuva em 24 h), as projeções de 24 h, a fração municipal da dengue e o risco de leptospirose foram retirados em dezembro de 2026, por não terem referência que os sustente. Os valores do modelo HAND aparecem na tela como "dado simulado para teste" até serem calculados com relevo real.

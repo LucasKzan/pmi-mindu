@@ -1,6 +1,6 @@
 "use client";
 
-import { comUnidade } from '../../lib/formatar';
+import { comUnidade, diaEHora, handSimulado } from '../../lib/formatar';
 
 /** Diagnóstico atual e prognóstico */
 export default function Prognostico({
@@ -9,89 +9,92 @@ export default function Prognostico({
   situacao,
   meteo,
   ana,
+  nivelMindu,
+  falhou,
 }) {
+  if (!situacao) return <p className="px-5 md:px-8 py-4">{falhou ? "Sem conexão com o servidor. Nova tentativa em instantes." : "Consultando as fontes."}</p>;
+
   return (
-    <div className="p-4 overflow-y-auto space-y-4 flex-1 text-sm">
+    <div className="px-5 md:px-8 py-4 overflow-y-auto space-y-4 flex-1 text-base">
       {/* Banner de Ação do Alerta no Mapa */}
       {situacao && situacao.cor_alerta !== 'slate' && (
-        <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between gap-3 shadow-xs">
+        <div className="p-3.5 rounded bg-white border border-slate-300 flex items-center justify-between gap-3">
           <div>
-            <span className="font-black text-amber-950 uppercase text-xs block">
-              🚨 Áreas em Alerta
+            <span className="font-semibold text-slate-700 text-sm block">
+              Setores em atenção
             </span>
-            <span className="text-xs text-amber-900 font-medium">
+            <span className="text-sm text-slate-700 font-medium">
               Veja no mapa os setores críticos ativados pela cota e chuva em análise.
             </span>
           </div>
           <button
             onClick={() => verNoMapa(focarAlertas)}
-            className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-bold text-xs whitespace-nowrap transition-colors cursor-pointer shadow-xs shrink-0"
+            className="px-3 py-1.5 bg-[#24503d] hover:bg-mata text-white rounded font-semibold text-sm whitespace-nowrap transition-colors cursor-pointer shrink-0"
           >
-            🎯 Ver no Mapa
+            Ver no mapa
           </button>
         </div>
       )}
 
-      <div className="p-4 rounded-xl bg-[#081c15] text-white border border-[#1b4332] shadow-md">
+      <div className="pb-1">
         <div className="flex justify-between items-center mb-2">
-          <span className="text-xs font-black uppercase tracking-wider text-[#93c02b]">
+          <span className="text-sm font-semibold text-slate-700">
             1. Diagnóstico Hidrológico Atual (Tempo Real)
           </span>
-          <span className="text-xs text-emerald-200/80 font-medium">
-            {ana?.fonte_cota?.slice(0, 38)}...
+          <span className="text-sm text-slate-700 font-medium">
+            {ana?.fonte_cota}
           </span>
         </div>
-        <p className="text-sm text-slate-100 leading-relaxed font-normal">
-          {situacao
-            ? situacao.diagnostico_texto
-            : 'Carregando diagnóstico hidrometeorológico da Bacia do Mindu...'}
+        <p className="text-sm text-slate-700 leading-relaxed font-normal">
+          {situacao.diagnostico_texto}
         </p>
-        <div className="grid grid-cols-3 gap-2.5 mt-3.5 pt-3 border-t border-[#1b4332] text-center">
+        <div className="grid grid-cols-3 gap-2.5 mt-3.5 pt-3 border-t border-slate-300 text-center">
           <div>
-            <span className="block text-xs font-bold text-emerald-200/80 uppercase">
+            <span className="block text-sm font-semibold text-slate-700">
               Rio Negro (Est. 14990000)
             </span>
-            <span className="text-base font-black text-cyan-300">
+            <span className="text-base font-semibold text-slate-700">
               {comUnidade(situacao?.cota_rio_negro_m, ' m')}
             </span>
-            <span className="block text-xs text-emerald-200/90">Porto de Manaus (ANA)</span>
+            <span className="block text-sm text-slate-700">Porto de Manaus (ANA)</span>
           </div>
           <div>
-            <span className="block text-xs font-bold text-emerald-200/80 uppercase">
+            <span className="block text-sm font-semibold text-slate-700">
               Igarapé do Mindu (Local)
             </span>
-            <span className="text-base font-black text-amber-400">
-              {situacao?.sobreelevacao_chuva_m != null ? `+${situacao.sobreelevacao_chuva_m} m` : 'indisponível'}
-            </span>
-            <span className="block text-xs text-amber-200">Sem régua ANA ativa (estim.)</span>
+            <span className="text-base font-semibold text-slate-700">sem leitura</span>
+            <span className="block text-sm text-slate-700">{nivelMindu?.texto || 'Régua do CEMADEN indisponível.'}</span>
           </div>
           <div>
-            <span className="block text-xs font-bold text-emerald-200/80 uppercase">Área Suscetível (HAND)</span>
-            <span className="text-base font-black text-rose-400">
+            <span className="block text-sm font-semibold text-slate-700">Área Suscetível (HAND)</span>
+            <span className="text-base font-semibold text-slate-700">
               {comUnidade(situacao?.area_inundada_estimada_km2, ' km²')}
             </span>
-            <span className="block text-xs text-emerald-200/90">
+            <span className="block text-sm text-slate-700">
               {situacao?.modelo_hand?.corte_hand_ativo_m
                 ? `Corte HAND ≤ ${situacao.modelo_hand.corte_hand_ativo_m}m`
                 : 'Modelo HAND (limiar 10 ha)'}
             </span>
+            {handSimulado(situacao) && (
+              <span className="block text-sm font-semibold text-slate-700">Dado simulado para teste</span>
+            )}
           </div>
         </div>
 
       </div>
 
       {meteo?.previsao_3_dias?.length > 0 && (
-        <div className="p-3.5 rounded-xl bg-blue-50/80 border border-blue-200 shadow-sm">
-          <h4 className="text-xs font-black uppercase text-blue-900 mb-2.5">
-            2. Previsão Hidrometeorológica (Bacia do Mindu — 72h)
+        <div className="p-3.5 rounded bg-white border border-slate-300">
+          <h4 className="text-sm font-semibold text-slate-700 mb-2.5">
+            2. Previsão de Chuva em Manaus — 72h (modelo Open-Meteo)
           </h4>
           <div className="grid grid-cols-3 gap-2.5 text-center">
             {meteo.previsao_3_dias.map((d, i) => (
-              <div key={d.data} className="bg-white p-2.5 rounded-lg border border-blue-100 shadow-xs">
-                <div className="text-xs font-bold text-slate-600">
-                  {i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : d.data}
+              <div key={d.data} className="bg-white p-2.5 rounded border border-slate-300">
+                <div className="text-sm font-semibold text-slate-700">
+                  {i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : diaEHora(`${d.data}T12:00-04:00`).split(',')[0]}
                 </div>
-                <div className="text-base font-black text-blue-700 mt-0.5">
+                <div className="text-base font-semibold text-slate-700 mt-0.5">
                   {comUnidade(d.chuva_prevista_mm, ' mm')}
                 </div>
               </div>
@@ -102,26 +105,26 @@ export default function Prognostico({
 
       <div className="space-y-3">
         <div className="flex justify-between items-center">
-          <h4 className="text-xs font-black uppercase text-slate-800">
+          <h4 className="text-sm font-semibold text-slate-700">
             3. Prognóstico de Impacto e Protocolo de Resposta
           </h4>
-          <span className="text-xs font-bold text-red-600">
-            Tendência 24h: {situacao?.prognostico_24h?.tendencia || 'INDISPONÍVEL'}
+          <span className="text-sm font-semibold text-slate-700">
+            Tendência 24h: {(situacao?.prognostico_24h?.tendencia || 'indisponível').toLowerCase()}
           </span>
         </div>
 
         {situacao?.prognostico_24h?.matriz_prognostica?.map((item, idx) => (
           <div
             key={idx}
-            className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white transition-colors shadow-xs"
+            className="p-3.5 rounded border border-slate-300 bg-white hover:bg-white transition-colors"
           >
-            <div className="font-black text-slate-900 text-sm">{item.compartimento}</div>
-            <div className="text-xs text-amber-800 font-bold mt-0.5">
+            <div className="font-semibold text-slate-700 text-sm">{item.compartimento}</div>
+            <div className="text-sm text-slate-700 font-semibold mt-0.5">
               Fenômeno: {item.fenomeno}
             </div>
-            <p className="text-xs text-slate-700 mt-1 leading-relaxed">{item.impacto_previsto}</p>
-            <div className="mt-2 pt-2 border-t border-slate-200 text-xs text-emerald-900 font-medium">
-              🛡️ <b>Diretriz Defesa Civil:</b> {item.acao_defesa_civil}
+            <p className="text-sm text-slate-700 mt-1 leading-relaxed">{item.impacto_previsto}</p>
+            <div className="mt-2 pt-2 border-t border-slate-300 text-sm text-slate-700 font-medium">
+              <b>Diretriz Defesa Civil:</b> {item.acao_defesa_civil}
             </div>
           </div>
         ))}

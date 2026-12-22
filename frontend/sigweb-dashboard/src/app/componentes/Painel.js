@@ -1,51 +1,41 @@
 "use client";
 
-const TITULOS = {
-  SIMULADOR: ['🌊', 'Simulador Exploratório & Filtros Espaciais'],
-  PROGNOSIS: ['⚡', 'Condicionantes Hidrometeorológicos & Prognóstico'],
-  GRAFICOS: ['📊', 'Gráficos: Risco SGB, Uso do Solo & Saneamento'],
-  GERAL: ['📋', 'Laudos Técnicos SGB/CPRM'],
-  DATAHUB: ['📦', 'Hub de Extração de Dados (.CSV, .SHP, .GeoJSON, .KML)'],
-  CIDADAO: ['📱', 'Portal do Cidadão — Reportar Foco no Mapa'],
-  TELEGRAM: ['✈️', 'Canal de Alertas no Telegram — Sem Cadastro'],
-};
+import { AO_LADO_DO_MAPA, TITULOS, abasDaTela } from '../lib/telas';
+import Icone from './Icone';
 
-/** Moldura dos painéis: gaveta ao lado do mapa ou página por cima dele */
-export default function Painel({ tela, comoGaveta, complemento, aoFechar, children }) {
-  const [icone, titulo] = TITULOS[tela] ?? ['', ''];
+/** Moldura dos painéis: coluna ao lado do mapa ou página por cima dele */
+export default function Painel({ tela, irPara, aoFechar, children }) {
+  const abas = abasDaTela(tela);
+  const aoLado = AO_LADO_DO_MAPA.has(tela);
   return (
-    <div
-      className={
-        comoGaveta
-          ? 'absolute top-3 right-3 bottom-3 w-[94vw] sm:w-[460px] md:w-[500px] bg-white/98 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-300 z-30 flex flex-col overflow-hidden animate-drawer-in'
-          : 'absolute inset-0 bg-[#061812] z-30 p-3 sm:p-6 overflow-y-auto flex justify-center items-start'
-      }
+    <section
+      aria-label={TITULOS[tela]}
+      className={`bg-[#fbfdfb] text-[#14231c] flex flex-col z-30 border-marca max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:border-t-4 md:border-l-4 ${
+        aoLado ? 'max-md:h-[62%] md:w-[26rem] md:shrink-0' : 'max-md:top-0 md:absolute md:inset-0'
+      }`}
     >
-      <div
-        className={
-          comoGaveta
-            ? 'flex flex-col h-full w-full overflow-hidden'
-            : 'w-full max-w-5xl bg-white rounded-2xl shadow-2xl border border-[#1b4332] flex flex-col overflow-hidden my-auto max-h-full'
-        }
-      >
-        <div className="px-4 py-3 bg-[#081c15] text-white border-b border-[#1b4332] flex items-center justify-between shrink-0 gap-2">
-          <div className="flex items-center space-x-2">
-            <span className="text-base" aria-hidden="true">{icone}</span>
-            <h2 className="text-sm font-black uppercase tracking-wider text-emerald-100">
-              {titulo}
-              {complemento ? ` (${complemento})` : ''}
-            </h2>
+      <div className={`flex flex-wrap items-center gap-x-5 gap-y-1 px-5 pt-3 pb-2 border-b border-slate-300 shrink-0 ${aoLado ? '' : 'md:px-8'}`}>
+        <h2 className="text-xl font-semibold mr-auto">{TITULOS[tela]}</h2>
+        <button onClick={aoFechar} title="Voltar à situação (Esc)" className="flex items-center gap-1.5 border border-slate-500 rounded px-3 py-0.5 cursor-pointer hover:bg-slate-100">
+          <Icone nome="fechar" className="w-4 h-4" />
+          Fechar
+        </button>
+        {abas && (
+          <div className="flex gap-5 basis-full">
+            {abas.map(([id, nome]) => (
+              <button
+                key={id}
+                onClick={() => irPara(id)}
+                aria-current={id === tela ? 'page' : undefined}
+                className={`py-1 border-b-3 cursor-pointer ${id === tela ? 'border-[#2f6b1f] font-semibold' : 'border-transparent text-slate-600 hover:text-black'}`}
+              >
+                {nome}
+              </button>
+            ))}
           </div>
-          <button
-            onClick={aoFechar}
-            className="bg-[#1b4332] hover:bg-[#d9381e] text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer border border-[#589632]/50 shadow-sm shrink-0"
-            title="Fechar painel e voltar ao mapa limpo (Esc)"
-          >
-            ✕ Fechar
-          </button>
-        </div>
-        {children}
+        )}
       </div>
-    </div>
+      <div className={`flex-1 min-h-0 flex flex-col ${aoLado ? '' : 'w-full max-w-5xl mx-auto'}`}>{children}</div>
+    </section>
   );
 }

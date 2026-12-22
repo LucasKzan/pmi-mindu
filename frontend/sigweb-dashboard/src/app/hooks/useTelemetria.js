@@ -2,16 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getApiUrl } from '../config';
+import { horaCurta } from '../lib/formatar';
 
 const INTERVALO_MS = 300000;
 const ATRASO_CONTROLE_MS = 250;
-const SEM_SIMULACAO = { cota: null, chuva: null };
-
-const horaCurta = (d) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const SEM_SIMULACAO = { cota: null, chuva: null, chuva24: null };
+const simulando = (s) => Object.values(s).some((v) => v !== null);
 
 const tempoDesde = (data, agora) => {
   const seg = Math.floor((agora - data) / 1000);
-  if (seg < 45) return 'Agora';
+  if (seg < 45) return 'agora';
   if (seg < 90) return 'há 1 min';
   return `há ${Math.floor(seg / 60)} min`;
 };
@@ -20,7 +20,7 @@ const tempoDesde = (data, agora) => {
  * Telemetria em tempo real e cenários simulados.
  * Só a consulta mais recente vale: a anterior é cancelada.
  */
-export function useTelemetria(enviarAoMapa) {
+export function useTelemetria() {
   const [telemetria, setTelemetria] = useState(null);
   const [simulacao, setSimulacao] = useState(SEM_SIMULACAO);
   const [carregando, setCarregando] = useState(false);
@@ -37,10 +37,11 @@ export function useTelemetria(enviarAoMapa) {
     consultaRef.current?.abort();
     const ctrl = new AbortController();
     consultaRef.current = ctrl;
-    const { cota, chuva } = simulacaoRef.current;
+    const { cota, chuva, chuva24 } = simulacaoRef.current;
     const params = new URLSearchParams();
     if (cota !== null) params.append('simular_cota_m', cota);
     if (chuva !== null) params.append('simular_chuva_mm_h', chuva);
+    if (chuva24 !== null) params.append('simular_chuva_24h_mm', chuva24);
     setCarregando(true);
     try {
       const resp = await fetch(getApiUrl(`/api/hidrologia/tempo-real?${params.toString()}`), { signal: ctrl.signal });
@@ -51,27 +52,18 @@ export function useTelemetria(enviarAoMapa) {
       setFalhou(false);
       setUltimaOk(new Date());
       setAgora(new Date());
-      const analise = dados.analise_situacional;
-      if (dados.modo_simulacao && analise.cota_efetiva_impacto_m != null) {
-        enviarAoMapa({
-          type: 'SIMULATE_COTA',
-          cotaEfetiva: analise.cota_efetiva_impacto_m,
-          codigosCriticos: analise.codigos_setores_criticos,
-          reset: false,
-        });
-      }
     } catch (err) {
       if (ctrl.signal.aborted) return;
       console.warn('API de telemetria indisponível no momento:', err?.message || err);
       setFalhou(true);
     }
     setCarregando(false);
-  }, [enviarAoMapa]);
+  }, []);
 
   const simular = useCallback(
-    (cota, chuva, atraso = ATRASO_CONTROLE_MS) => {
-      simulacaoRef.current = { cota, chuva };
-      setSimulacao({ cota, chuva });
+    (mudanca, atraso = ATRASO_CONTROLE_MS) => {
+      simulacaoRef.current = { ...simulacaoRef.current, ...mudanca };
+      setSimulacao(simulacaoRef.current);
       consultaRef.current?.abort(); // o cenário mudou: a resposta pendente não vale mais
       clearTimeout(atrasoRef.current);
       atrasoRef.current = setTimeout(consultar, atraso);
@@ -80,15 +72,13 @@ export function useTelemetria(enviarAoMapa) {
   );
 
   const voltarAoTempoReal = useCallback(() => {
-    simular(null, null, 0);
-    enviarAoMapa({ type: 'SIMULATE_COTA', reset: true });
-  }, [simular, enviarAoMapa]);
+    simular(SEM_SIMULACAO, 0);
+  }, [simular]);
 
   useEffect(() => {
     const primeira = setTimeout(consultar, 0);
     const periodica = setInterval(() => {
-      const { cota, chuva } = simulacaoRef.current;
-      if (cota === null && chuva === null) consultar();
+      if (!simulando(simulacaoRef.current)) consultar();
     }, INTERVALO_MS);
     const relogio = setInterval(() => setAgora(new Date()), 15000);
     return () => {
@@ -101,23 +91,23 @@ export function useTelemetria(enviarAoMapa) {
   }, [consultar]);
 
   const emSimulacao =
-    simulacao.cota !== null || simulacao.chuva !== null || Boolean(telemetria?.modo_simulacao);
-  const aoVivo = !emSimulacao && !falhou && ultimaOk !== null;
+    simulando(simulacao) || Boolean(telemetria?.modo_simulacao);
 
   let rotuloStatus = 'Conectando...';
-  if (carregando) rotuloStatus = 'Sincronizando...';
+  if (carregando) rotuloStatus = 'Atualizando...';
   else if (falhou) rotuloStatus = ultimaOk ? `Sem atualização desde ${horaCurta(ultimaOk)}` : 'Sem conexão';
   else if (emSimulacao) rotuloStatus = 'Simulação';
-  else if (ultimaOk) rotuloStatus = `Ao Vivo • ${tempoDesde(ultimaOk, agora ?? ultimaOk)}`;
+  else if (ultimaOk) rotuloStatus = `Atualizado ${tempoDesde(ultimaOk, agora ?? ultimaOk)}`;
 
   return {
     telemetria,
     cotaSimulada: simulacao.cota,
     chuvaSimulada: simulacao.chuva,
+    chuva24Simulada: simulacao.chuva24,
     carregando,
     falhou,
     emSimulacao,
-    aoVivo,
+    agora,
     rotuloStatus,
     atualizar: consultar,
     simular,
