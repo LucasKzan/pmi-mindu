@@ -1,0 +1,34 @@
+"use client";
+
+import { handSimulado, numeroBR } from '../lib/formatar';
+
+/** Três números acima do mapa; cada um muda o que o mapa destaca */
+export default function Indicadores({ totais, situacao, foco, aoFocar }) {
+  const emAtencao = situacao?.setores_sgb_criticos_count;
+  const itens = [
+    ['RISCO', numeroBR(totais.pessoas), `pessoas em ${totais.setores} setores (SGB)`],
+    [
+      'ATENCAO',
+      emAtencao ?? '–',
+      !situacao ? 'setores em atenção' : emAtencao == null ? 'setores em atenção, sem dados' : `setores em atenção, ${numeroBR(situacao.pessoas_expostas_momento)} pessoas`,
+    ],
+    ['INUNDACAO', situacao?.domicilios_afetados_cota == null ? '–' : numeroBR(situacao.domicilios_afetados_cota), handSimulado(situacao) ? 'domicílios, HAND simulado' : 'domicílios, modelo HAND'],
+  ];
+  return (
+    <div className="grid grid-cols-3 border-b border-borda shrink-0">
+      {itens.map(([modo, valor, texto]) => (
+        <button
+          key={modo}
+          onClick={() => aoFocar(modo)}
+          aria-pressed={foco === modo}
+          className={`text-left px-4 py-1.5 border-l border-borda first:border-l-0 cursor-pointer hover:bg-folha max-md:px-2.5 ${
+            foco === modo ? 'bg-folha shadow-[inset_0_-3px_var(--color-marca)]' : ''
+          }`}
+        >
+          <b className="text-2xl leading-tight font-semibold mr-1.5 max-md:block max-md:text-xl">{valor}</b>
+          <small className="text-sm text-apoio">{texto}</small>
+        </button>
+      ))}
+    </div>
+  );
+}

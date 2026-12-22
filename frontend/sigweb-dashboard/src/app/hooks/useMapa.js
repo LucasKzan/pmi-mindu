@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef } from 'react';
  * Conversa com o mapa (public/mapa_oficial.html) por postMessage.
  * Enquanto o mapa não avisa que carregou (MAP_READY), os comandos ficam em fila.
  */
-export function useMapa() {
+export function useMapa({ aoEscolherEstacao } = {}) {
   const iframeRef = useRef(null);
   const prontoRef = useRef(false);
   const filaRef = useRef([]);
@@ -41,11 +41,13 @@ export function useMapa() {
         filaRef.current.splice(0).forEach(publicar);
       } else if (event.data?.type === 'MAP_CLICK_COORDS') {
         ouvinteDoPontoRef.current?.(event.data);
+      } else if (event.data?.type === 'ESTACAO_CLICADA') {
+        aoEscolherEstacao?.(event.data.id);
       }
     };
     window.addEventListener('message', ouvir);
     return () => window.removeEventListener('message', ouvir);
-  }, [publicar]);
+  }, [publicar, aoEscolherEstacao]);
 
   return { iframeRef, enviar, ouvirPonto };
 }

@@ -37,9 +37,9 @@ export default function BackendStatusBanner() {
   return (
     <div
       role="alert"
-      className="fixed top-0 inset-x-0 z-[9999] bg-amber-400 text-slate-950 text-xs font-bold px-3 py-1.5 text-center shadow-md"
+      className="shrink-0 w-full bg-white text-slate-900 text-sm font-medium px-4 py-1.5 text-center"
     >
-      ⏳ Conectando ao servidor de dados. Na primeira visita isso pode levar até 1 minuto; até lá, medições, alertas e relatos podem não aparecer.
+      Conectando ao servidor. Na primeira visita isso pode levar até 1 minuto.
     </div>
   );
 }

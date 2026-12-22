@@ -2,15 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import BackendStatusBanner from './BackendStatusBanner';
+import BarraSuperior from './componentes/BarraSuperior';
 import BuscaBairro from './componentes/BuscaBairro';
-import Cabecalho from './componentes/Cabecalho';
-import DockNavegacao from './componentes/DockNavegacao';
-import FaixaIndicadores from './componentes/FaixaIndicadores';
+import FaixaAvisoInmet from './componentes/FaixaAvisoInmet';
 import FaixaSimulacao from './componentes/FaixaSimulacao';
 import GuiaRapido from './componentes/GuiaRapido';
+import Indicadores from './componentes/Indicadores';
+import LinhaDoTempo from './componentes/LinhaDoTempo';
+import Menu from './componentes/Menu';
 import Painel from './componentes/Painel';
-import TelaInicial from './componentes/TelaInicial';
+import Situacao from './componentes/Situacao';
 import Cidadao from './componentes/paineis/Cidadao';
+import Fontes from './componentes/paineis/Fontes';
 import Graficos from './componentes/paineis/Graficos';
 import HubDados from './componentes/paineis/HubDados';
 import Laudos from './componentes/paineis/Laudos';
@@ -18,6 +21,7 @@ import Prognostico from './componentes/paineis/Prognostico';
 import Simulador from './componentes/paineis/Simulador';
 import Telegram from './componentes/paineis/Telegram';
 import { getApiUrl } from './config';
+import { useFontes } from './hooks/useFontes';
 import { useHubDados } from './hooks/useHubDados';
 import { useMapa } from './hooks/useMapa';
 import { useRelato } from './hooks/useRelato';
@@ -25,18 +29,20 @@ import { useTelaNaUrl } from './hooks/useTelaNaUrl';
 import { useTelemetria } from './hooks/useTelemetria';
 import { coordsPorBairro } from './lib/bairros';
 import { emitirBoletimPDF } from './lib/boletim';
+import { estacoesNoMapa } from './lib/estacoes';
 import { exportarGraficosPNG } from './lib/exportarGraficos';
+import { AO_LADO_DO_MAPA } from './lib/telas';
 
 export default function Dashboard() {
   const [analytics, setAnalytics] = useState(null);
 
-  // A tela vem do endereço: null = introdução, 'MAPA' = mapa livre, demais = painel aberto
+  // A tela vem do endereço: 'MAPA' = situação atual, demais = painel aberto (null só antes de hidratar)
   const { tela, irPara } = useTelaNaUrl();
-  const showIntroPortal = tela === null;
   const activeTab = tela === 'MAPA' ? null : tela;
-  const [focusCard, setFocusCard] = useState('TODOS');
+  const [foco, setFoco] = useState('TODOS');
+  const [setorAberto, setSetorAberto] = useState(null);
+  const [estacao, setEstacao] = useState(null);
   const [showHelpModal, setShowHelpModal] = useState(false);
-  const [showSetoresAtivados, setShowSetoresAtivados] = useState(false);
 
   // Filtros sincronizados com o mapa, os gráficos e a tabela
   const [filtroCurso, setFiltroCurso] = useState('TODOS');
@@ -54,7 +60,8 @@ export default function Dashboard() {
     historico: [],
   });
 
-  const { iframeRef, enviar: sendToMap, ouvirPonto } = useMapa();
+  const { iframeRef, enviar: sendToMap, ouvirPonto } = useMapa({ aoEscolherEstacao: setEstacao });
+  const { fontes, series, atualizar: atualizarFontes } = useFontes();
 
   const {
     telemetria,
@@ -63,12 +70,13 @@ export default function Dashboard() {
     chuva24Simulada,
     carregando: loadingTelemetria,
     emSimulacao,
-    aoVivo,
+    falhou,
+    agora,
     rotuloStatus,
     atualizar: atualizarTelemetria,
     simular,
     voltarAoTempoReal,
-  } = useTelemetria(sendToMap);
+  } = useTelemetria();
 
   const carregarContagemRelatosPublicos = () => {
     fetch(getApiUrl('/api/mapa/relatos?incluir_pendentes=false'))
@@ -117,15 +125,6 @@ export default function Dashboard() {
     filtroTipologia,
   });
 
-  // O mapa é criado na primeira vez que se sai da tela inicial e depois fica montado
-  const [mapaIniciado, setMapaIniciado] = useState(false);
-  if (!showIntroPortal && !mapaIniciado) setMapaIniciado(true);
-
-  // Painéis que abrem como gaveta, com o mapa visível ao lado
-  const gavetaAberta = activeTab === 'SIMULADOR' || activeTab === 'GERAL';
-  const ehGaveta = gavetaAberta || pickingPointOnMap;
-  const mapaVisivel = !showIntroPortal && (activeTab === null || ehGaveta);
-
   useEffect(() => {
     carregarContagemRelatosPublicos();
     carregarStatusTelegramPublico();
@@ -134,11 +133,6 @@ export default function Dashboard() {
       .then((data) => setAnalytics(data))
       .catch((err) => console.warn('Dados analíticos locais não carregados:', err));
   }, []);
-
-  // O mapa desloca a legenda e o seletor de camadas quando há gaveta à direita
-  useEffect(() => {
-    sendToMap({ type: 'DRAWER_STATE', isOpen: gavetaAberta });
-  }, [gavetaAberta, sendToMap]);
 
   useEffect(() => {
     if (activeTab === 'TELEGRAM') carregarStatusTelegramPublico();
@@ -172,8 +166,25 @@ export default function Dashboard() {
   const meteo = telemetria?.telemetria_tempo_real?.meteorologia_manaus;
   const ana = telemetria?.telemetria_tempo_real?.ana_hidrologia;
   const chuvaMedida = telemetria?.telemetria_tempo_real?.chuva_medida;
+  const estacaoDoGrafico = estacao ?? chuvaMedida?.estacoes?.find((e) => e.nome === chuvaMedida.estacao_24h)?.id;
   const nivelMindu = telemetria?.telemetria_tempo_real?.nivel_mindu;
   const arQueimadas = telemetria?.telemetria_tempo_real?.qualidade_ar_queimadas;
+
+  // O servidor decide quais setores estão em atenção e em que ordem
+  const setoresEmAtencao = useMemo(() => {
+    if (!analytics?.setores_risco || !situacao || situacao.cor_alerta === 'slate') return [];
+    const porCodigo = new Map(analytics.setores_risco.map((s) => [s.cod_setor, s]));
+    return situacao.codigos_setores_criticos.map((c) => porCodigo.get(c)).filter(Boolean);
+  }, [analytics, situacao]);
+
+  useEffect(() => {
+    sendToMap({
+      type: 'SITUACAO',
+      criticos: setoresEmAtencao.map((s) => s.cod_setor),
+      // Em simulação, a chuva medida sai do mapa para não se misturar com o cenário
+      estacoes: emSimulacao ? [] : estacoesNoMapa(chuvaMedida?.estacoes),
+    });
+  }, [setoresEmAtencao, chuvaMedida, emSimulacao, sendToMap]);
 
   const setoresFiltrados = useMemo(() => {
     if (!analytics?.setores_risco) return [];
@@ -217,17 +228,8 @@ export default function Dashboard() {
     chuva24Simulada !== null ? `${chuva24Simulada} mm em 24 h` : null,
   ].filter(Boolean).join(', ') || 'valores informados no simulador';
 
-  const temFiltroAtivo =
-    filtroCurso !== 'TODOS' ||
-    filtroGrau !== 'TODOS' ||
-    filtroTipologia !== 'TODOS' ||
-    filtroBairro !== 'TODOS' ||
-    focusCard !== 'TODOS' ||
-    cotaSimulada !== null ||
-    chuvaSimulada !== null ||
-    chuva24Simulada !== null;
-
-  const toggleDrawer = (destino) => irPara(activeTab === destino ? 'MAPA' : destino);
+  const temFiltro = [filtroCurso, filtroGrau, filtroTipologia, filtroBairro].some((f) => f !== 'TODOS');
+  const temFiltroAtivo = temFiltro || cotaSimulada !== null || chuvaSimulada !== null || chuva24Simulada !== null;
 
   // Fecha o painel para mostrar no mapa o resultado de uma ação
   const verNoMapa = (acao) => {
@@ -235,20 +237,9 @@ export default function Dashboard() {
     acao?.();
   };
 
-  // Só destaca áreas no mapa quando há avaliação válida
-  const focarAlertas = () => {
-    if (!situacao || situacao.cor_alerta === 'slate') return;
-    sendToMap({
-      type: 'FOCUS_ALERT_AREAS',
-      codigosCriticos: situacao.codigos_setores_criticos || [],
-      nivelAlerta: situacao.nivel_alerta,
-    });
-  };
-
-  const handleCardClick = (mode) => {
-    const nextMode = focusCard === mode ? 'TODOS' : mode;
-    setFocusCard(nextMode);
-    sendToMap({ type: 'FOCUS_MODE', mode: nextMode });
+  const mudarFoco = (modo) => {
+    setFoco(modo);
+    sendToMap({ type: 'FOCUS_MODE', mode: modo });
   };
 
   const limparFiltros = () => {
@@ -257,9 +248,13 @@ export default function Dashboard() {
     setFiltroTipologia('TODOS');
     setFiltroBairro('TODOS');
     setBuscaTexto('');
-    setFocusCard('TODOS');
     voltarAoTempoReal();
-    sendToMap({ type: 'FOCUS_MODE', mode: 'TODOS' });
+    mudarFoco('TODOS');
+  };
+
+  const abrirSetor = (setor) => {
+    setSetorAberto(setor?.cod_setor ?? null);
+    sendToMap(setor ? { type: 'ZOOM_SECTOR', lat: setor.lat, lng: setor.lng, cod_setor: setor.cod_setor } : { type: 'VER_BACIA' });
   };
 
   const focarSetorNoMapa = (setor) => {
@@ -267,102 +262,101 @@ export default function Dashboard() {
     sendToMap({ type: 'ZOOM_SECTOR', lat: setor.lat, lng: setor.lng, cod_setor: setor.cod_setor });
   };
 
+  const verLaudo = (setor) => {
+    setSetorSelecionado(setor);
+    irPara('GERAL');
+  };
+
   const navegarParaBairro = (nomeBairro) => {
     const coords = coordsPorBairro[nomeBairro];
     if (!coords) return;
-    setFiltroBairro(nomeBairro);
     sendToMap({ type: 'ZOOM_BAIRRO', nome: nomeBairro, lat: coords[0], lng: coords[1] });
   };
 
+  const emitirBoletim = () =>
+    emitirBoletimPDF({ resumo: analytics?.resumo, situacao, setoresFiltrados, totaisFiltrados, emSimulacao, descricaoCenario });
+
   return (
-    <div className="flex flex-col h-screen w-full bg-slate-100 text-slate-800 overflow-hidden">
+    <div className="flex flex-col h-dvh w-full bg-mata text-[#f1f7f3] font-medium tabular-nums overflow-hidden">
       <BackendStatusBanner />
 
-      <Cabecalho
-        activeTab={activeTab}
-        abrirPainel={irPara}
-        showIntroPortal={showIntroPortal}
-        irParaInicio={() => irPara(null)}
-        relatosCount={relatosCount}
-        loadingTelemetria={loadingTelemetria}
-        emSimulacao={emSimulacao}
-        aoVivo={aoVivo}
-        rotuloStatus={rotuloStatus}
-        atualizarTelemetria={atualizarTelemetria}
-        toggleDrawer={toggleDrawer}
-        focarAlertas={focarAlertas}
-        emitirBoletimPDF={() =>
-          emitirBoletimPDF({ resumo: analytics?.resumo, situacao, setoresFiltrados, totaisFiltrados, emSimulacao, descricaoCenario })
-        }
-        limparFiltros={limparFiltros}
-        situacao={situacao}
+      <BarraSuperior
         meteo={meteo}
-        chuvaMedida={chuvaMedida}
-        arQueimadas={arQueimadas}
-        temFiltroAtivo={temFiltroAtivo}
+        ar={arQueimadas}
+        fontes={fontes}
+        relatosCount={relatosCount}
+        temFiltroAtivo={temFiltro}
+        limparFiltros={limparFiltros}
+        abrir={irPara}
+        emitirBoletim={emitirBoletim}
       />
+      <FaixaAvisoInmet avisos={telemetria?.telemetria_tempo_real?.avisos_inmet?.avisos} />
+      {emSimulacao && <FaixaSimulacao voltarAoTempoReal={voltarAoTempoReal} descricaoCenario={descricaoCenario} />}
 
-      {emSimulacao && (
-        <FaixaSimulacao voltarAoTempoReal={voltarAoTempoReal} descricaoCenario={descricaoCenario} />
-      )}
+      <div className="flex-1 min-h-0 flex max-md:flex-col">
+        <Menu tela={tela} irPara={irPara} guiaAberto={showHelpModal} abrirGuia={() => setShowHelpModal(true)} />
 
-      {mapaVisivel && (
-        <FaixaIndicadores
-          focusCard={focusCard}
-          setFocusCard={setFocusCard}
-          showSetoresAtivados={showSetoresAtivados}
-          setShowSetoresAtivados={setShowSetoresAtivados}
-          sendToMap={sendToMap}
-          focarAlertas={focarAlertas}
-          handleCardClick={handleCardClick}
-          totaisFiltrados={totaisFiltrados}
-          situacao={situacao}
-        />
-      )}
+        <main className="relative flex-1 min-w-0 min-h-0 flex">
+          <div className="flex-1 min-w-0 flex max-md:block max-md:overflow-y-auto">
+            <div className="flex-1 min-w-0 flex flex-col">
+              <Indicadores totais={totaisFiltrados} situacao={situacao} foco={foco} aoFocar={(modo) => mudarFoco(foco === modo ? 'TODOS' : modo)} />
+              <div className="relative flex-1 min-h-0 max-md:flex-none max-md:h-[52dvh]">
+                {tela !== null && (
+                  <iframe
+                    ref={iframeRef}
+                    src={`/mapa_oficial.html?apiUrl=${encodeURIComponent(getApiUrl())}`}
+                    className="absolute inset-0 w-full h-full border-0"
+                    title="Mapa da sub-bacia do Mindu"
+                  />
+                )}
+                <BuscaBairro aoEscolher={navegarParaBairro} />
+                {pickingPointOnMap && (
+                  <div role="status" className="absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-white text-mata px-4 py-2 rounded border-2 border-mata flex items-center gap-3">
+                    Clique no mapa, na rua alagada.
+                    <button onClick={relato.cancelarMarcacao} className="border border-mata rounded px-3 cursor-pointer hover:bg-slate-200">
+                      Cancelar
+                    </button>
+                  </div>
+                )}
+              </div>
+              <LinhaDoTempo series={series} previsao={meteo?.previsao_horaria} estacao={estacaoDoGrafico} escolherEstacao={setEstacao} agora={agora} />
+            </div>
 
-      <main className="flex-1 relative w-full overflow-hidden">
-        {showIntroPortal && <TelaInicial abrirTela={irPara} />}
-
-        {mapaIniciado && (
-          <iframe
-            ref={iframeRef}
-            src={`/mapa_oficial.html?apiUrl=${encodeURIComponent(getApiUrl())}`}
-            className="w-full h-full border-0"
-            title="Mapa Oficial da Sub-Bacia do Mindu"
-          />
-        )}
-
-        <BuscaBairro aoEscolher={navegarParaBairro} />
-
-        {pickingPointOnMap && (
-          <div className="absolute top-3 left-1/2 -translate-x-1/2 z-30 bg-slate-950/95 text-white px-5 py-2.5 rounded-full shadow-2xl border-2 border-amber-400 flex items-center space-x-3 animate-bounce">
-            <span className="text-sm font-bold text-amber-300">🎯 Clique exatamente sobre a rua alagada no mapa!</span>
-            <button
-              onClick={relato.cancelarMarcacao}
-              className="bg-slate-800 hover:bg-red-600 text-white text-xs font-bold px-2.5 py-1 rounded-full cursor-pointer"
-            >
-              Cancelar
-            </button>
+            {!AO_LADO_DO_MAPA.has(tela) && (
+              <Situacao
+                situacao={situacao}
+                chuva={chuvaMedida}
+                ana={ana}
+                meteo={meteo}
+                setores={setoresEmAtencao}
+                setorAberto={setorAberto}
+                abrirSetor={abrirSetor}
+                verLaudo={verLaudo}
+                emSimulacao={emSimulacao}
+                falhou={falhou}
+                rotuloStatus={rotuloStatus}
+                abrir={irPara}
+                emitirBoletim={emitirBoletim}
+              />
+            )}
           </div>
-        )}
-
-        <DockNavegacao
-          activeTab={activeTab}
-          abrirGuia={() => setShowHelpModal(true)}
-          relatosCount={relatosCount}
-          telegramInfo={telegramInfo}
-          toggleDrawer={toggleDrawer}
-          totaisFiltrados={totaisFiltrados}
-          temFiltroAtivo={temFiltroAtivo}
-        />
 
         {activeTab && (
-          <Painel
-            tela={activeTab}
-            comoGaveta={ehGaveta}
-            complemento={activeTab === 'GERAL' ? `${totaisFiltrados.setores} áreas` : null}
-            aoFechar={fecharPaineis}
-          >
+          <Painel tela={activeTab} irPara={irPara} aoFechar={fecharPaineis}>
+            {activeTab === 'FONTES' && (
+              <Fontes
+                fontes={fontes}
+                nivelMindu={nivelMindu}
+                ana={ana}
+                rotuloStatus={rotuloStatus}
+                carregando={loadingTelemetria}
+                atualizar={() => {
+                  atualizarTelemetria();
+                  atualizarFontes();
+                }}
+              />
+            )}
+
             {activeTab === 'SIMULADOR' && (
               <Simulador
                 setores={analytics?.setores_risco}
@@ -382,13 +376,14 @@ export default function Dashboard() {
                 limparFiltros={limparFiltros}
                 listaBairros={listaBairros}
                 situacao={situacao}
+                cotaMedida={ana?.cota_rio_negro_m}
                 chuvaMedida={chuvaMedida}
                 temFiltroAtivo={temFiltroAtivo}
               />
             )}
 
             {activeTab === 'PROGNOSIS' && (
-              <Prognostico verNoMapa={verNoMapa} focarAlertas={focarAlertas} situacao={situacao} meteo={meteo} ana={ana} nivelMindu={nivelMindu} />
+              <Prognostico verNoMapa={verNoMapa} focarAlertas={() => mudarFoco('ATENCAO')} situacao={situacao} meteo={meteo} ana={ana} nivelMindu={nivelMindu} falhou={falhou} />
             )}
 
             {activeTab === 'GRAFICOS' && analytics && (
@@ -426,7 +421,8 @@ export default function Dashboard() {
             )}
           </Painel>
         )}
-      </main>
+        </main>
+      </div>
 
       {showHelpModal && <GuiaRapido aoFechar={() => setShowHelpModal(false)} />}
     </div>

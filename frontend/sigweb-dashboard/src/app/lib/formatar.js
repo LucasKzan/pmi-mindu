@@ -1,5 +1,5 @@
 // Dado ausente aparece como ausente, nunca como um valor padrão
-export const comUnidade = (v, unidade) => (v === null || v === undefined ? 'indisponível' : `${v}${unidade}`);
+export const comUnidade = (v, unidade) => (v === null || v === undefined ? 'indisponível' : `${v.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}${unidade}`);
 export const numeroBR = (v) => (v === null || v === undefined ? '—' : v.toLocaleString('pt-BR'));
 
 /** O arquivo do modelo HAND declara quando os valores são de teste */
@@ -16,3 +16,12 @@ export const horaDaLeitura = (iso) =>
         minute: '2-digit',
       }).replace(',', '')
     : 'sem leitura';
+
+const emManaus = (data, partes) => new Date(data).toLocaleString('pt-BR', { timeZone: 'America/Manaus', ...partes });
+
+/** "22h10" */
+export const horaCurta = (data) => emManaus(data, { hour: '2-digit', minute: '2-digit' }).replace(':', 'h');
+
+/** "22/12, 9h" */
+export const diaEHora = (data) =>
+  `${emManaus(data, { day: '2-digit', month: '2-digit' })}, ${horaCurta(data).replace(/^0/, '').replace(/h00$/, 'h')}`;

@@ -11,77 +11,49 @@
             width: 100%;
             margin: 0;
             padding: 0;
-            font-family: system-ui, -apple-system, sans-serif;
+            font-family: Barlow, "Segoe UI", system-ui, sans-serif;
         }
+        .leaflet-container { font-family: inherit; }
         .legend {
-            background: rgba(8, 28, 21, 0.94);
-            backdrop-filter: blur(8px);
-            padding: 12px 16px;
-            border-radius: 12px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.45);
-            font-size: 13px;
-            line-height: 24px;
-            color: #f1f5f9;
-            border: 1px solid #1b4332;
-        }
-        .legend strong {
-            display: block;
-            margin-bottom: 6px;
-            color: #93c02b;
-            font-size: 14px;
-            font-weight: 800;
-            letter-spacing: 0.04em;
-            border-bottom: 1px solid #1b4332;
-            padding-bottom: 5px;
-        }
-        .legend i {
-            width: 15px;
-            height: 15px;
-            float: left;
-            margin-right: 10px;
-            margin-top: 4px;
-            border-radius: 3px;
-        }
-        .leaflet-popup-content-wrapper {
-            background: #ffffff;
-            color: #0f172a;
-            border-radius: 14px;
-            box-shadow: 0 16px 36px -4px rgba(15, 23, 42, 0.35), 0 0 1px 1px rgba(15, 23, 42, 0.08);
-            font-size: 13px;
-            padding: 0;
-            overflow: hidden;
-            border: 1px solid #cbd5e1;
-        }
-        .leaflet-popup-content {
-            margin: 0;
-            line-height: 1.5;
-        }
-        .leaflet-popup-tip {
-            background: #ffffff;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-        }
-        .leaflet-container a.leaflet-popup-close-button {
-            top: 8px;
-            right: 8px;
-            padding: 4px;
-            color: #94a3b8;
-            font-weight: bold;
+            background: #fffffff0;
+            color: #1e2d25;
+            padding: 8px 14px;
+            border-radius: 4px;
             font-size: 15px;
-            border-radius: 999px;
-            width: 22px;
-            height: 22px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(4px);
-            transition: all 0.15s ease;
         }
-        .leaflet-container a.leaflet-popup-close-button:hover {
-            color: #0f172a;
-            background: #f1f5f9;
+        .legend summary { cursor: pointer; font-weight: 600; }
+        .legend span { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+        .legend i { width: 16px; height: 12px; border: 1px solid #0006; box-sizing: border-box; }
+        .leaflet-control-layers-toggle {
+            background: none !important;
+            width: auto !important;
+            height: auto !important;
+            padding: 6px 12px;
+            color: #14231c;
+            font-size: 16px;
+            text-decoration: none;
         }
-        /* Cartão Elegante dentro dos Pop-ups */
+        .leaflet-control-layers-toggle::after { content: "Camadas"; }
+        .leaflet-control-layers-toggle span { display: none; }
+        .leaflet-control-layers-expanded { font-size: 15px; line-height: 1.7; color: #14231c; }
+        .leaflet-tooltip { font-size: 14px; }
+        .pluviometro {
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #3987e566;
+            border: 2px solid #124a8c;
+            box-sizing: border-box;
+            font-weight: 700;
+            font-size: 16px;
+            color: #0b2f5c;
+            text-shadow: 0 0 3px #fff, 0 0 3px #fff;
+        }
+        .pluviometro.sem-leitura { background: #ffffffd0; border: 2px dashed #70766a; color: #4d5f55; }
+        .com-balao .legend { visibility: hidden; }
+        .leaflet-popup-content-wrapper { color: #14231c; border-radius: 4px; padding: 0; overflow: hidden; }
+        .leaflet-popup-content { margin: 0; line-height: 1.5; }
+        .leaflet-container a.leaflet-popup-close-button { top: 8px; right: 8px; color: #475569; font-size: 20px; }
         .sig-popup-card {
             padding: 14px 16px;
             font-family: inherit;
@@ -93,10 +65,8 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            font-weight: 800;
+            font-weight: 600;
             font-size: 13px;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
             padding: 8px 34px 8px 12px;
             border-radius: 8px;
             margin-bottom: 12px;
@@ -167,7 +137,7 @@
             justify-content: center;
             font-size: 13px;
             color: #ffffff;
-            font-weight: 800;
+            font-weight: 600;
             box-shadow: 0 4px 12px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.6);
             border: 2.5px solid #ffffff;
         }
@@ -185,70 +155,31 @@
 
         .filter-badge {
             position: absolute;
-            top: 12px;
-            left: 55px;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
             z-index: 1000;
-            background: rgba(8, 28, 21, 0.95);
-            color: #ffffff;
-            padding: 7px 16px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 700;
-            border: 1px solid #93c02b;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+            background: #ffffff;
+            color: #14231c;
+            padding: 6px 14px;
+            border-radius: 4px;
+            font-size: 15px;
+            font-weight: 600;
+            border: 1px solid #14231c;
             display: none;
         }
-        /* Deslocamento suave dos controles à direita quando a gaveta do painel estiver aberta */
-        .leaflet-right {
-            transition: margin-right 0.25s ease;
-        }
-        body.drawer-open .leaflet-right {
-            margin-right: 512px;
-        }
-        @media (max-width: 768px) {
-            body.drawer-open .leaflet-right {
-                margin-right: 0px;
-            }
-        }
-        /* Projetor: legenda maior */
-        @media (min-width: 1600px) and (min-height: 700px) {
-            .legend { font-size: 16px !important; line-height: 1.7 !important; }
-            .legend strong { font-size: 17px !important; }
+        /* Projetor: tudo maior. A medida é a do quadro do mapa, não a da tela */
+        @media (min-width: 1200px) and (min-height: 600px) {
+            .legend, .leaflet-control-layers-expanded { font-size: 20px; }
+            .legend i { width: 21px; height: 16px; }
+            .leaflet-control-layers-toggle, .pluviometro { font-size: 21px; }
+            .leaflet-tooltip, .leaflet-control-scale-line { font-size: 18px !important; }
         }
         /* Celular: zoom por pinça, sem os botões que brigam com a busca */
         @media (max-width: 768px) {
             .leaflet-control-zoom { display: none; }
-            .leaflet-bottom.leaflet-right .legend { margin-bottom: 56px; }
         }
-        /* Posicionamento elegante da Escala Gráfica no canto inferior esquerdo */
-        .leaflet-bottom.leaflet-left {
-            margin-bottom: 46px;
-            margin-left: 14px;
-        }
-        /* Estilo Profissional Cartográfico Minimalista e Ultra-Nítido */
-        .leaflet-control-scale {
-            margin: 0 !important;
-        }
-        .leaflet-control-scale-line {
-            background: rgba(8, 28, 21, 0.92) !important;
-            color: #ffffff !important;
-            border: 2px solid #93c02b !important;
-            border-top: none !important;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
-            font-size: 13px !important;
-            font-weight: 800 !important;
-            line-height: 1.25 !important;
-            letter-spacing: 0.06em !important;
-            padding: 4px 12px 5px 12px !important;
-            text-align: center !important;
-            white-space: nowrap !important;
-            border-radius: 0 0 5px 5px !important;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5) !important;
-            box-sizing: border-box !important;
-            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9) !important;
-            -webkit-font-smoothing: antialiased !important;
-            -moz-osx-font-smoothing: grayscale !important;
-        }
+        .leaflet-control-scale-line { font-size: 14px; }
     </style>
 </head>
 <body>
@@ -257,7 +188,11 @@
     <script src="/vendor/leaflet/leaflet.js"></script>
     <script src="/vendor/leaflet/leaflet-heat.js"></script>
     <script>
+        // O balão abre abaixo da busca e do botão Camadas
+        L.Popup.mergeOptions({ autoPanPaddingTopLeft: [10, 70], autoPanPaddingBottomRight: [10, 10] });
         const map = L.map('map').setView([-3.059891, -59.967774], 12);
+        // A legenda sai enquanto há um balão aberto, para não cobri-lo
+        map.on('popupopen popupclose', (e) => map.getContainer().classList.toggle('com-balao', e.type === 'popupopen'));
 
         // Painel exclusivo para que os pinos de alertas fiquem no topo absoluto acima de qualquer polígono/heatmap!
         map.createPane('alertasPane');
@@ -276,11 +211,13 @@
 
         // Grupos de Camadas
         const grpBacia = L.layerGroup().addTo(map);
-        const grpCursos = L.layerGroup().addTo(map);
-        const grpBairros = L.layerGroup().addTo(map);
+        const grpCursos = L.layerGroup();
+        const grpBairros = L.layerGroup();
         const grpBairrosIBGE = L.layerGroup();
         const grpDrenagem = L.layerGroup().addTo(map);
         const grpRiscoCPRM = L.layerGroup().addTo(map);
+        const grpPluviometros = L.layerGroup().addTo(map);
+        const grpContorno = L.layerGroup().addTo(map); // bairro escolhido na busca
         const grpHeatInundacao = L.layerGroup();
         const grpCienciaCidada = L.layerGroup().addTo(map);
         const grpQueimadas = L.layerGroup(); // Focos de Calor / Queimadas NASA FIRMS
@@ -295,21 +232,20 @@
             attribution: 'INPE — PRODES / TerraBrasilis (WMS Visualização)'
         });
 
-        const baseMaps = {
-            "Mapa Viário (Esri) [Base]": esriStreet,
-            "Satélite (Esri Imagery) [Base]": esriSat
-        };
+        const baseMaps = { 'Ruas': esriStreet, 'Satélite': esriSat };
 
         const overlayMaps = {
-            "Limite da Bacia (64,85 km²) [Derivada da Pesquisa]": grpBacia,
-            "Setores: Alto, Médio e Baixo Curso [Derivada da Pesquisa]": grpCursos,
-            "Bairros BHM (Contexto Domicílios) [Derivada da Pesquisa]": grpBairros,
-            "Bairros IBGE Censo 2022 [Oficial]": grpBairrosIBGE,
-            "Rede de Drenagem (175,27 km) [Oficial]": grpDrenagem,
-            "Setores de Risco SGB/CPRM (79 áreas) [Oficial]": grpRiscoCPRM,
-            "Índice de densidade de domicílios vulneráveis": grpHeatInundacao,
-            "Alertas Ciência Cidadã (API) [Teste / Curadoria]": grpCienciaCidada,
-            "WMS INPE TerraBrasilis — PRODES [Oficial • WMS Visualização]": wmsInpeProdes
+            'Setores de risco (SGB)': grpRiscoCPRM,
+            'Pluviômetros (posição aproximada)': grpPluviometros,
+            'Igarapés': grpDrenagem,
+            'Limite da bacia': grpBacia,
+            'Relatos confirmados': grpCienciaCidada,
+            'Alto, Médio e Baixo Curso': grpCursos,
+            'Bairros, por domicílios vulneráveis': grpBairros,
+            'Bairros do Censo 2022 (IBGE)': grpBairrosIBGE,
+            'Densidade de domicílios vulneráveis': grpHeatInundacao,
+            'Focos de calor (NASA)': grpQueimadas,
+            'Desmatamento (INPE PRODES)': wmsInpeProdes
         };
 
         L.control.layers(baseMaps, overlayMaps, { collapsed: true }).addTo(map);
@@ -377,13 +313,13 @@
                 .bindPopup(`
                     <div class="sig-popup-card" style="min-width: 220px;">
                         <div class="sig-popup-header" style="background:#dbeafe; color:#1e40af;">
-                            🎯 Ponto Marcado no Mapa
+                            Ponto Marcado no Mapa
                         </div>
                         ${bairroDetectado ? `<div class="sig-popup-row"><span>Bairro:</span><strong>${escaparHtml(bairroDetectado)}</strong></div>` : ''}
                         <div class="sig-popup-row"><span>Latitude:</span><code>${lat}</code></div>
                         <div class="sig-popup-row"><span>Longitude:</span><code>${lng}</code></div>
                         <div style="font-size:12px; color:#16a34a; font-weight:600; margin-top:6px; text-align:center;">
-                            ✓ Localização capturada para envio do relato!
+                            Localização capturada para envio do relato!
                         </div>
                     </div>
                 `)
@@ -414,9 +350,8 @@
             .then(geojson => {
                 const layer = L.geoJSON(geojson, {
                     style: {
-                        color: '#0f172a',
-                        weight: 3.5,
-                        dashArray: '6, 4',
+                        color: '#173f2f',
+                        weight: 3,
                         fillOpacity: 0.0
                     }
                 }).addTo(grpBacia);
@@ -433,9 +368,9 @@
                 style: (f) => {
                     const cod = f.properties.codigo;
                     const colors = {
-                        'alto_curso': '#f59e0b',
-                        'medio_curso': '#3b82f6',
-                        'baixo_curso': '#ef4444'
+                        'alto_curso': '#c9a227',
+                        'medio_curso': '#4f78c4',
+                        'baixo_curso': '#8d4f9e'
                     };
                     return {
                         color: colors[cod] || '#64748b',
@@ -449,7 +384,7 @@
                     l.bindPopup(`
                         <div class="sig-popup-card" style="min-width: 250px;">
                             <div class="sig-popup-header" style="background:#e0e7ff; color:#3730a3;">
-                                🌊 ${p.curso} da Bacia do Mindu
+                                ${p.curso} da Bacia do Mindu
                             </div>
                             <div class="sig-popup-row"><span>Área de Drenagem:</span><strong>${p.area_km2} km²</strong></div>
                             <div class="sig-popup-row"><span>Perfil Socioambiental:</span><strong style="max-width:140px; text-align:right;">${p.perfil_socioambiental}</strong></div>
@@ -478,16 +413,17 @@
                 filter: (f) => bairroFilter === 'TODOS' || f.properties.NOME === bairroFilter,
                 style: (f) => {
                     const d = f.properties.domicilios_inundacao || 0;
-                    let fill = '#fef08a';
-                    if (d > 3000) fill = '#991b1b';
-                    else if (d > 1500) fill = '#dc2626';
-                    else if (d > 300) fill = '#f97316';
-                    else if (d > 0) fill = '#facc15';
+                    // Roxo, porque vermelho e laranja ficam só para risco
+                    let fill = '#efe5f3';
+                    if (d > 3000) fill = '#5b2375';
+                    else if (d > 1500) fill = '#8d4f9e';
+                    else if (d > 300) fill = '#b98cc6';
+                    else if (d > 0) fill = '#dcc3e3';
                     return {
                         color: '#475569',
                         weight: bairroFilter === f.properties.NOME ? 3 : 1.2,
                         fillColor: fill,
-                        fillOpacity: d > 0 ? 0.35 : 0.08
+                        fillOpacity: d > 0 ? 0.5 : 0.08
                     };
                 },
                 onEachFeature: (f, l) => {
@@ -495,7 +431,7 @@
                     l.bindPopup(`
                         <div class="sig-popup-card" style="min-width: 230px;">
                             <div class="sig-popup-header" style="background:#fef3c7; color:#92400e;">
-                                📍 Bairro: ${p.NOME}
+                                Bairro: ${p.NOME}
                             </div>
                             <div class="sig-popup-row"><span>Zona Administrativa:</span><strong>${p.ZONAS}</strong></div>
                             <div class="sig-popup-row"><span>Área na Bacia:</span><strong>${p.area_km2} km²</strong></div>
@@ -531,7 +467,7 @@
                         l.bindPopup(`
                             <div class="sig-popup-card" style="min-width: 220px;">
                                 <div class="sig-popup-header" style="background:#ede9fe; color:#4338ca;">
-                                    🏛️ IBGE 2022: ${p.NM_BAIRRO}
+                                    IBGE 2022: ${p.NM_BAIRRO}
                                 </div>
                                 <div class="sig-popup-row"><span>Código IBGE:</span><code>${p.CD_BAIRRO}</code></div>
                                 <div class="sig-popup-row"><span>Domicílios Inundados:</span><strong style="color:#4338ca;">${p.domicilios_inundacao.toLocaleString('pt-BR')}</strong></div>
@@ -547,15 +483,32 @@
             .then(geojson => {
                 L.geoJSON(geojson, {
                     style: {
-                        color: '#0284c7',
-                        weight: 1.8,
+                        color: '#2f6fb0',
+                        weight: 1.6,
                         opacity: 0.85
                     }
                 }).addTo(grpDrenagem);
             });
 
         // 6. Setores de Risco SGB/CPRM (Com suporte a filtragem dinâmica!)
-        function renderRiscoCPRM(filters = {}) {
+        // Um setor só ganha cor de risco se o servidor o pôs em atenção, ou se a pessoa pediu para ver todos
+        const estado = { criticos: new Set(), foco: 'TODOS', filtros: {}, selecionado: null };
+        const temFiltro = () => Object.values(estado.filtros).some((v) => v && v !== 'TODOS');
+        const modoAdm = new URLSearchParams(window.location.search).get('modo') === 'adm';
+
+        function estiloDoSetor(p) {
+            const muitoAlto = /muito alto/i.test(p.GRAU_RISCO || '');
+            const pintar = estado.criticos.has(p.NUM_SETOR) || estado.foco === 'RISCO' || temFiltro() || modoAdm;
+            const selecionado = p.NUM_SETOR === estado.selecionado;
+            return {
+                color: selecionado ? '#000000' : !pintar ? '#5f655a' : muitoAlto ? '#7a0d07' : '#8a4b00',
+                weight: selecionado ? 4 : 1.5,
+                fillColor: !pintar ? '#8d9385' : muitoAlto ? '#d6261c' : '#f08c00',
+                fillOpacity: 0.8
+            };
+        }
+
+        function renderRiscoCPRM() {
             grpRiscoCPRM.clearLayers();
             if (!rawRiscoGeoJSON) return;
 
@@ -564,27 +517,19 @@
                 grauRisco = 'TODOS',
                 tipologia = 'TODOS',
                 bairro = 'TODOS'
-            } = filters;
+            } = estado.filtros;
 
             const filteredLayer = L.geoJSON(rawRiscoGeoJSON, {
                 filter: (f) => {
                     const p = f.properties;
+                    if (estado.foco === 'ATENCAO' && !estado.criticos.has(p.NUM_SETOR)) return false;
                     if (curso !== 'TODOS' && p.codigo_curso !== curso) return false;
                     if (grauRisco !== 'TODOS' && (p.GRAU_RISCO || '').toLowerCase() !== grauRisco.toLowerCase()) return false;
                     if (tipologia !== 'TODOS' && (p.TIPOLO_G1 || '').toLowerCase() !== tipologia.toLowerCase()) return false;
                     if (bairro !== 'TODOS' && p.bairro !== bairro) return false;
                     return true;
                 },
-                style: (f) => {
-                    const grau = (f.properties.GRAU_RISCO || '').toLowerCase();
-                    const isMuitoAlto = grau.includes('muito alto');
-                    return {
-                        color: isMuitoAlto ? '#7f1d1d' : '#b91c1c',
-                        weight: 2.5,
-                        fillColor: isMuitoAlto ? '#dc2626' : '#f97316',
-                        fillOpacity: 0.75
-                    };
-                },
+                style: (f) => estiloDoSetor(f.properties),
                 onEachFeature: (f, l) => {
                     const p = escaparProps(f.properties);
                     if (p.NUM_SETOR) {
@@ -595,7 +540,7 @@
                     l.bindPopup(`
                         <div class="sig-popup-card" style="max-width: 310px;">
                             <div class="sig-popup-header" style="background:${isMuitoAlto ? '#fee2e2' : '#ffedd5'}; color:${isMuitoAlto ? '#991b1b' : '#9a3412'};">
-                                ⚠️ Risco CPRM: ${p.GRAU_RISCO}
+                                Risco CPRM: ${p.GRAU_RISCO}
                             </div>
                             <div class="sig-popup-row"><span>Local:</span><strong style="max-width:170px; text-align:right;">${p.LOCAL || 'N/I'}</strong></div>
                             <div class="sig-popup-row"><span>Bairro:</span><strong>${p.bairro || 'N/I'} (${p.curso || ''})</strong></div>
@@ -613,6 +558,7 @@
                 }
             }).addTo(grpRiscoCPRM);
 
+            sectorLayersByCod[estado.selecionado]?.bringToFront();
             return filteredLayer;
         }
 
@@ -634,7 +580,7 @@
                     radius: 12,
                     blur: 14,
                     maxZoom: 16,
-                    gradient: {0.3: '#38bdf8', 0.6: '#facc15', 0.85: '#f97316', 1.0: '#dc2626'}
+                    gradient: {0.3: '#dcc3e3', 0.6: '#b98cc6', 0.85: '#8d4f9e', 1.0: '#5b2375'}
                 }).addTo(grpHeatInundacao);
             }
         }
@@ -645,6 +591,23 @@
                 rawPontosCota = pts;
                 renderHeatInundacao();
             });
+
+        // Chuva medida em 24 h: a área do círculo cresce com o volume
+        function renderPluviometros(estacoes) {
+            grpPluviometros.clearLayers();
+            (estacoes || []).forEach((e) => {
+                const texto = e.mm == null ? '–' : Number(e.mm).toLocaleString('pt-BR');
+                const d = Math.round(e.mm == null ? 34 : 38 + Math.sqrt(e.mm) * 6);
+                L.marker([e.lat, e.lng], {
+                    icon: L.divIcon({ className: `pluviometro${e.mm == null ? ' sem-leitura' : ''}`, iconSize: [d, d], html: texto }),
+                    alt: `Pluviômetro ${e.nome}`,
+                    pane: 'alertasPane'
+                })
+                    .bindTooltip(`${escaparHtml(e.nome)}: ${e.mm == null ? 'sem leitura recente' : texto + ' mm em 24 h'}<br>Posição aproximada, dentro do bairro`)
+                    .on('click', () => window.parent.postMessage({ type: 'ESTACAO_CLICADA', id: e.id }, window.location.origin))
+                    .addTo(grpPluviometros);
+            });
+        }
 
         // 8. Relatos Ciência Cidadã (API FastAPI - Dinâmico para localhost, Vercel ou Render)
         const urlParams = new URLSearchParams(window.location.search);
@@ -685,7 +648,7 @@
                         html: `
                             <div class="sigweb-pin-wrap">
                                 <div class="sigweb-pin-pulse red"></div>
-                                <div class="sigweb-pin-core red">🚨</div>
+                                <div class="sigweb-pin-core red">!</div>
                             </div>
                         `,
                         iconSize: [32, 32],
@@ -697,7 +660,7 @@
                         html: `
                             <div class="sigweb-pin-wrap">
                                 <div class="sigweb-pin-pulse amber"></div>
-                                <div class="sigweb-pin-core amber">⏳</div>
+                                <div class="sigweb-pin-core amber">?</div>
                             </div>
                         `,
                         iconSize: [32, 32],
@@ -721,7 +684,7 @@
                             l.bindPopup(`
                                 <div class="sig-popup-card" style="min-width: 240px; max-width: 280px;">
                                     <div class="sig-popup-header" style="background:${isPend ? '#fef3c7' : '#fee2e2'}; color:${isPend ? '#b45309' : '#b91c1c'};">
-                                        ${isPend ? '⏳ Relato em Análise (PENDENTE)' : '🚨 Alerta Confirmado (PÚBLICO)'}
+                                        ${isPend ? '⏳ Relato em Análise (PENDENTE)' : 'Alerta Confirmado (PÚBLICO)'}
                                     </div>
                                     <div class="sig-popup-row"><span>Bairro:</span><strong>${props.bairro}</strong></div>
                                     <div class="sig-popup-row"><span>Nível da Água:</span><strong style="color:#dc2626;">${props.nivel_agua}</strong></div>
@@ -733,7 +696,7 @@
                                             <a href="${API_URL}${props.foto}" target="_blank" title="Clique para ampliar a imagem">
                                                 <img src="${API_URL}${props.foto}" style="width:100%; max-height:140px; object-fit:cover; border-radius:8px; border:1px solid #e2e8f0; display:block; transition:transform 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
                                             </a>
-                                            <span style="font-size:12px; color:#64748b; text-align:center; display:block; margin-top:2px;">🔍 Clique na foto para ampliar</span>
+                                            <span style="font-size:12px; color:#64748b; text-align:center; display:block; margin-top:2px;">Clique na foto para ampliar</span>
                                         </div>
                                     ` : ''}
                                     <div class="sig-popup-row" style="margin-top:4px;">
@@ -779,7 +742,7 @@
                         circle.bindPopup(`
                             <div class="sig-popup-card" style="min-width: 250px;">
                                 <div class="sig-popup-header" style="background:#fee2e2; color:#991b1b;">
-                                    🛰️ Foco de Calor / Queimada
+                                    Foco de Calor / Queimada
                                 </div>
                                 <div class="sig-popup-row"><span>Satélite / Sensor:</span><strong>${f.sensor || 'VIIRS 375m'}</strong></div>
                                 <div class="sig-popup-row"><span>Localização:</span><strong>${f.municipio_proximo || 'Região Metropolitana'}</strong></div>
@@ -839,187 +802,71 @@
 
             const badge = document.getElementById('filter-indicator');
 
-            // A) Filtrar por Clique nos 4 Cards Inferiores (Modo de Foco)
+            const enquadrar = (camada, opcoes) => {
+                if (camada && camada.getBounds().isValid()) map.fitBounds(camada.getBounds(), opcoes);
+                else if (baciaBounds) map.fitBounds(baciaBounds, { padding: [20, 20] });
+            };
+            const mostrarAviso = (texto) => {
+                badge.innerText = texto;
+                badge.style.display = texto ? 'block' : 'none';
+            };
+
+            // A) Situação atual ou simulada: setores em atenção (quem decide é o servidor) e chuva medida
+            if (msg.type === 'SITUACAO') {
+                estado.criticos = new Set(msg.criticos || []);
+                renderRiscoCPRM();
+                renderPluviometros(msg.estacoes);
+            }
+
+            // B) Destaque escolhido nos indicadores: RISCO, ATENCAO, INUNDACAO ou TODOS
             if (msg.type === 'FOCUS_MODE') {
-                const mode = msg.mode;
-                // Limpar polígonos primeiro e reativar apenas o foco desejado (mantendo grpCienciaCidada sempre ativo!)
-                [grpCursos, grpBairros, grpDrenagem, grpRiscoCPRM, grpHeatInundacao].forEach(g => map.removeLayer(g));
-                if (!map.hasLayer(grpCienciaCidada)) map.addLayer(grpCienciaCidada);
-
-                if (mode === 'TODOS') {
-                    [grpCursos, grpBairros, grpDrenagem, grpRiscoCPRM, grpHeatInundacao].forEach(g => map.addLayer(g));
-                    badge.style.display = 'none';
-                    if (baciaBounds) map.fitBounds(baciaBounds, { padding: [20, 20] });
-                } else if (mode === 'RISCO_CPRM') {
-                    map.addLayer(grpRiscoCPRM);
-                    map.addLayer(grpCursos);
-                    const feicoes = rawRiscoGeoJSON?.features || [];
-                    const pessoas = feicoes.reduce((total, f) => total + Number(f.properties.NUM_PESS || 0), 0);
-                    badge.innerText = `🎯 Foco: ${feicoes.length} Setores de Risco SGB/CPRM (${pessoas.toLocaleString('pt-BR')} pessoas)`;
-                    badge.style.display = 'block';
-                } else if (mode === 'INUNDACAO') {
-                    map.addLayer(grpHeatInundacao);
-                    map.addLayer(grpBairros);
-                    badge.innerText = `🔥 Foco: ${rawPontosCota.length.toLocaleString('pt-BR')} Domicílios Afetados por Inundação`;
-                    badge.style.display = 'block';
-                } else if (mode === 'HIDROGRAFIA') {
-                    map.addLayer(grpDrenagem);
-                    map.addLayer(grpBacia);
-                    badge.innerText = '💧 Foco: Rede de Drenagem Oficial (175,27 km)';
-                    badge.style.display = 'block';
-                } else if (mode === 'CURSOS') {
-                    map.addLayer(grpCursos);
-                    map.addLayer(grpRiscoCPRM);
-                    badge.innerText = '⚖️ Foco: Desigualdade Intra-Bacia (Alto, Médio e Baixo Curso)';
-                    badge.style.display = 'block';
-                }
+                estado.foco = msg.mode;
+                map[msg.mode === 'INUNDACAO' ? 'addLayer' : 'removeLayer'](grpHeatInundacao);
+                if (!map.hasLayer(grpRiscoCPRM)) map.addLayer(grpRiscoCPRM);
+                const camada = renderRiscoCPRM();
+                enquadrar(msg.mode === 'ATENCAO' ? camada : null, { padding: [40, 40], maxZoom: 15 });
             }
 
-            // B) Filtrar Setores de Risco (Curso, Grau de Risco, Tipologia, Bairro)
+            // C) Filtros do simulador e dos gráficos
             if (msg.type === 'APPLY_FILTERS') {
-                const { curso, grauRisco, tipologia, bairro } = msg.filters;
+                const tinhaFiltro = temFiltro();
+                estado.filtros = msg.filters;
                 if (!map.hasLayer(grpRiscoCPRM)) map.addLayer(grpRiscoCPRM);
-                renderCursos(curso || 'TODOS');
-                renderBairros(bairro || 'TODOS');
-                const layer = renderRiscoCPRM(msg.filters);
-
-                const activeLabels = [];
-                if (curso && curso !== 'TODOS') activeLabels.push(curso.replace('_', ' ').toUpperCase());
-                if (grauRisco && grauRisco !== 'TODOS') activeLabels.push(`Risco: ${grauRisco}`);
-                if (tipologia && tipologia !== 'TODOS') activeLabels.push(`Tipo: ${tipologia}`);
-                if (bairro && bairro !== 'TODOS') activeLabels.push(`Bairro: ${bairro}`);
-
-                if (activeLabels.length > 0) {
-                    badge.innerText = '🔍 Filtro: ' + activeLabels.join(' | ');
-                    badge.style.display = 'block';
-                    if (layer && layer.getBounds().isValid()) {
-                        map.fitBounds(layer.getBounds(), { padding: [40, 40], maxZoom: 15 });
-                    }
-                } else {
-                    badge.style.display = 'none';
-                    if (baciaBounds) map.fitBounds(baciaBounds, { padding: [20, 20] });
+                renderCursos(msg.filters.curso || 'TODOS');
+                const camada = renderRiscoCPRM();
+                if (temFiltro()) {
+                    mostrarAviso(`Filtro ativo: ${camada ? camada.getLayers().length : 0} setores`);
+                    enquadrar(camada, { padding: [40, 40], maxZoom: 15 });
+                } else if (tinhaFiltro) {
+                    mostrarAviso('');
+                    enquadrar();
                 }
             }
 
-            // C) Dar Zoom em um Setor de Risco Específico clicado na Tabela
+            // D) Setor escolhido na lista ou nos laudos
             if (msg.type === 'ZOOM_SECTOR') {
-                const { lat, lng, cod_setor } = msg;
+                estado.selecionado = msg.cod_setor;
                 if (!map.hasLayer(grpRiscoCPRM)) map.addLayer(grpRiscoCPRM);
-                map.setView([lat, lng], 17, { animate: true });
-                setTimeout(() => {
-                    const targetLayer = sectorLayersByCod[cod_setor];
-                    if (targetLayer) {
-                        targetLayer.openPopup();
-                    }
-                }, 350);
+                map.closePopup();
+                renderRiscoCPRM();
+                const alvo = sectorLayersByCod[msg.cod_setor];
+                enquadrar(alvo || L.polyline([[msg.lat, msg.lng]]), { padding: [40, 40], maxZoom: 16 });
             }
 
-            // C.1) Zoom Direto por Bairro (Command Palette / Busca Rápida)
+            if (msg.type === 'VER_BACIA') {
+                estado.selecionado = null;
+                map.closePopup();
+                renderRiscoCPRM();
+                enquadrar();
+            }
+
+            // D.1) Bairro escolhido na busca
             if (msg.type === 'ZOOM_BAIRRO') {
-                const { nome, lat, lng } = msg;
-                if (!map.hasLayer(grpBairros)) map.addLayer(grpBairros);
-                renderBairros(nome || 'TODOS');
-                map.flyTo([lat, lng], 15, { animate: true, duration: 1.2 });
-                badge.innerText = `📍 Navegando para Bairro: ${nome}`;
-                badge.style.display = 'block';
-                setTimeout(() => {
-                    if (badge.innerText.includes(nome)) badge.style.display = 'none';
-                }, 4000);
-            }
-
-            // D) Simular Cota Altimétrica / Nível do Rio em Tempo Real no Mapa!
-            if (msg.type === 'SIMULATE_COTA') {
-                const { codigosCriticos, reset } = msg;
-                if (reset) {
-                    renderHeatInundacao();
-                    renderRiscoCPRM();
-                    badge.style.display = 'none';
-                    return;
-                }
-                grpRiscoCPRM.clearLayers();
-                if (rawRiscoGeoJSON) {
-                    const critSet = new Set(codigosCriticos || []);
-                    L.geoJSON(rawRiscoGeoJSON, {
-                        filter: (f) => critSet.has(f.properties.NUM_SETOR), // quem decide é o servidor
-                        style: {
-                            color: '#7f1d1d',
-                            weight: 3,
-                            fillColor: '#dc2626',
-                            fillOpacity: 0.8
-                        },
-                        onEachFeature: (f, l) => {
-                            const p = escaparProps(f.properties);
-                            l.bindPopup(`
-                                <div class="sig-popup-card" style="min-width: 230px;">
-                                    <div class="sig-popup-header" style="background:#fee2e2; color:#991b1b;">
-                                        🚨 Ativado no cenário simulado
-                                    </div>
-                                    <div class="sig-popup-row"><span>Local:</span><strong>${p.LOCAL}</strong></div>
-                                    <div class="sig-popup-row"><span>Bairro:</span><strong>${p.bairro}</strong></div>
-                                    <div class="sig-popup-row"><span>Cota Média:</span><strong>~${p.cota_media_m || 30}m</strong></div>
-                                    <div class="sig-popup-row"><span>Pessoas:</span><strong style="color:#dc2626;">${p.NUM_PESS} hab.</strong></div>
-                                </div>
-                            `);
-                        }
-                    }).addTo(grpRiscoCPRM);
-                }
-                badge.innerText = `🌊 Cenário simulado: ${(codigosCriticos || []).length} setores ativados`;
-                badge.style.display = 'block';
-            }
-
-            // D.1) Focar especificamente nas áreas ativadas pelo Alerta Operacional
-            if (msg.type === 'FOCUS_ALERT_AREAS') {
-                const { codigosCriticos, nivelAlerta } = msg;
-                const isVerde = (nivelAlerta || '').toUpperCase().includes('VERDE');
-                [grpCursos, grpBairros, grpDrenagem, grpRiscoCPRM, grpHeatInundacao].forEach(g => map.removeLayer(g));
-                if (!map.hasLayer(grpCienciaCidada)) map.addLayer(grpCienciaCidada);
-                map.addLayer(grpHeatInundacao);
-                map.addLayer(grpBairros);
-                grpRiscoCPRM.clearLayers();
-                let boundsCriticos = null;
-                if (rawRiscoGeoJSON) {
-                    const critSet = new Set(codigosCriticos || []);
-                    const lCrit = L.geoJSON(rawRiscoGeoJSON, {
-                        filter: (f) => critSet.size === 0 ? true : critSet.has(f.properties.NUM_SETOR),
-                        style: {
-                            color: isVerde ? '#065f46' : '#7f1d1d',
-                            weight: 3,
-                            fillColor: isVerde ? '#10b981' : '#dc2626',
-                            fillOpacity: 0.65
-                        },
-                        onEachFeature: (f, l) => {
-                            const p = escaparProps(f.properties);
-                            const isVerde = (nivelAlerta || '').toUpperCase().includes('VERDE');
-                            const bgHeader = isVerde ? '#059669' : '#dc2626';
-                            const iconHeader = isVerde ? '🛡️' : '🚨';
-                            l.bindPopup(`
-                                <div class="sig-popup-card">
-                                    <div class="sig-popup-header" style="background:${bgHeader}; color:#ffffff;">
-                                        ${iconHeader} Área sob ${escaparHtml(nivelAlerta || 'ALERTA')}
-                                    </div>
-                                    <div class="sig-popup-row"><span>Setor SGB:</span><code>${p.NUM_SETOR}</code></div>
-                                    <div class="sig-popup-row"><span>Local:</span><strong>${p.LOCAL}</strong></div>
-                                    <div class="sig-popup-row"><span>Bairro:</span><strong>${p.bairro}</strong></div>
-                                    <div class="sig-popup-row"><span>Grau de Risco:</span><strong style="color:${isVerde ? '#059669' : '#b91c1c'};">${p.GRAU_RISCO}</strong></div>
-                                    <div class="sig-popup-row"><span>Pessoas Expostas:</span><strong style="color:${isVerde ? '#0284c7' : '#dc2626'};">${Number(p.NUM_PESS || 0).toLocaleString('pt-BR')}</strong></div>
-                                    <div class="sig-popup-row"><span>Edificações:</span><strong>${p.NUM_EDIF || '-'}</strong></div>
-                                    <div class="sig-popup-row"><span>Cota Média:</span><strong>~${p.cota_media_m || 30}m</strong></div>
-                                </div>
-                            `);
-                        }
-                    }).addTo(grpRiscoCPRM);
-                    map.addLayer(grpRiscoCPRM);
-                    if (lCrit.getBounds().isValid()) {
-                        boundsCriticos = lCrit.getBounds();
-                    }
-                }
-                badge.innerText = `${isVerde ? '🛡️' : '🚨'} ${nivelAlerta || 'ALERTA'}: Exibindo ${codigosCriticos?.length || rawRiscoGeoJSON?.features.length || 0} setores sob acompanhamento`;
-                badge.style.display = 'block';
-                if (boundsCriticos) {
-                    map.fitBounds(boundsCriticos, { padding: [35, 35], maxZoom: 15 });
-                } else if (baciaBounds) {
-                    map.fitBounds(baciaBounds, { padding: [20, 20] });
-                }
+                grpContorno.clearLayers();
+                const feicoes = (rawBairrosIBGEGeoJSON?.features || []).filter((f) => (f.properties.NM_BAIRRO || '').toUpperCase() === msg.nome);
+                const contorno = L.geoJSON(feicoes, { interactive: false, style: { color: '#14231c', weight: 3, dashArray: '6, 5', fill: false } }).addTo(grpContorno);
+                if (contorno.getBounds().isValid()) enquadrar(contorno, { padding: [30, 30] });
+                else map.flyTo([msg.lat, msg.lng], 15, { duration: 0.6 });
             }
 
             // E) Recarregar pinos de Ciência Cidadã e focar no relato!
@@ -1033,10 +880,10 @@
                 carregarRelatosCienciaCidada(incPend);
                 if (msg.lat && msg.lng) {
                     map.setView([msg.lat, msg.lng], 16, { animate: true });
-                    badge.innerText = msg.customText || `📍 Ponto focado em (${msg.lat}, ${msg.lng})`;
+                    badge.innerText = msg.customText || `Ponto focado em (${msg.lat}, ${msg.lng})`;
                     badge.style.display = 'block';
                 } else if (msg.cleared) {
-                    badge.innerText = '🗑️ Alertas comunitários removidos com sucesso.';
+                    badge.innerText = 'Alertas comunitários removidos com sucesso.';
                     badge.style.display = 'block';
                     setTimeout(() => { badge.style.display = 'none'; }, 3500);
                 }
@@ -1046,7 +893,7 @@
             if (msg.type === 'START_PICK_POINT') {
                 pickingModeActive = true;
                 document.getElementById('map').style.cursor = 'crosshair';
-                badge.innerText = '🎯 MODO MIRA ATIVO: Clique exatamente na rua/local do alagamento no mapa!';
+                badge.innerText = 'Clique no mapa, na rua alagada';
                 badge.style.display = 'block';
             }
 
@@ -1057,10 +904,6 @@
                 badge.style.display = 'none';
             }
 
-            // G) Deslocar controles à direita quando a gaveta flutuante abrir no painel principal
-            if (msg.type === 'DRAWER_STATE') {
-                document.body.classList.toggle('drawer-open', Boolean(msg.isOpen));
-            }
         });
 
         // Avisa o painel quando as camadas base terminaram de carregar (com ou sem falha)
@@ -1078,42 +921,19 @@
             position: 'bottomleft'
         }).addTo(map);
 
-        // Legenda Cartográfica Recolhível + Indicação de Norte
         const legend = L.control({ position: 'bottomright' });
         legend.onAdd = function () {
-            const div = L.DomUtil.create('div', 'legend');
+            const div = L.DomUtil.create('details', 'legend');
             L.DomEvent.disableClickPropagation(div);
+            div.open = window.innerWidth > 600; // no celular começa fechada para não cobrir o mapa
             div.innerHTML = `
-                <div id="legend-header" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer; gap:12px;">
-                    <strong style="margin:0; border:0; padding:0;">🧭 N▲ | Legenda Cartográfica</strong>
-                    <span id="legend-toggle-btn" style="font-size:12px; font-weight:700; background:#1b4332; padding:2px 8px; border-radius:6px; border:1px solid #589632; color:#bbf7d0;">▼ Recolher</span>
-                </div>
-                <div id="legend-body" style="margin-top:8px; padding-top:8px; border-top:1px solid #1b4332;">
-                    <i style="border: 2px dashed #f8fafc; background: transparent;"></i> Limite da Bacia (64,85 km²)<br>
-                    <i style="background: #0284c7; height: 4px; margin-top: 8px;"></i> Rede de Drenagem (175,3 km)<br>
-                    <i style="background: #dc2626; border: 1px solid #7f1d1d;"></i> Risco Muito Alto (SGB/CPRM)<br>
-                    <i style="background: #f97316; border: 1px solid #b91c1c;"></i> Risco Alto (SGB/CPRM)<br>
-                    <i style="background: linear-gradient(90deg, #38bdf8, #facc15, #dc2626);"></i> Índice de densidade de domicílios vulneráveis<br>
-                    <i style="background: #f59e0b; opacity:0.6;"></i> Alto Curso | <i style="background: #3b82f6; opacity:0.6; float:none; display:inline-block;"></i> Médio | <i style="background: #ef4444; opacity:0.6; float:none; display:inline-block;"></i> Baixo
-                </div>
+                <summary>Legenda</summary>
+                <span><i style="background:#d6261c"></i>Risco muito alto</span>
+                <span><i style="background:#f08c00"></i>Risco alto</span>
+                <span><i style="background:#a9aea0"></i>Setor fora de atenção agora</span>
+                <span><i style="background:#3987e588; border-radius:50%; height:16px"></i>Chuva medida em 24 h, em mm</span>
+                <span><i style="border:0; border-top:3px solid #2f6fb0; height:0"></i>Igarapés</span>
             `;
-            // No celular a legenda começa recolhida para não cobrir o mapa
-            if (window.innerWidth <= 768) {
-                div.querySelector('#legend-body').style.display = 'none';
-                div.querySelector('#legend-toggle-btn').innerText = '▲ Expandir';
-            }
-            setTimeout(() => {
-                const hdr = div.querySelector('#legend-header');
-                const body = div.querySelector('#legend-body');
-                const btn = div.querySelector('#legend-toggle-btn');
-                if (hdr && body && btn) {
-                    hdr.addEventListener('click', () => {
-                        const isHidden = body.style.display === 'none';
-                        body.style.display = isHidden ? 'block' : 'none';
-                        btn.innerText = isHidden ? '▼ Recolher' : '▲ Expandir';
-                    });
-                }
-            }, 50);
             return div;
         };
         legend.addTo(map);
