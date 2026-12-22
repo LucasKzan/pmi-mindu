@@ -60,6 +60,34 @@ python analysis/11_hand_anadem.py --baixar-hand-ana
 O terceiro comando é opcional: baixa cerca de 200 MB e grava a comparação com a ANA. O teste `tests/test_hand_anadem.py` confere o cálculo em relevos sintéticos de resposta conhecida. O resultado saiu idêntico com dois conjuntos de versões das bibliotecas.
 
 ## Conferências
+### Quadro-resumo
+Configuração de referência: drenagem de 10 ha e corte de 4 m. Os detalhes estão nas subseções seguintes.
+
+| Conferência | O que foi comparado | Resultado | O que permite afirmar |
+|---|---|---|---|
+| HAND oficial da ANA | Cálculo do SIGWEB x HAND publicado pela ANA, célula a célula | 89,3% das células coincidem; IoU de 67,7%; bacia dentro do corte: 23,8% (ANA) e 31,6% (SIGWEB) | O cálculo reproduz o padrão espacial do produto oficial, com área maior |
+| Rede de drenagem | Canais calculados x rede mapeada, tolerância de 60 m | 86,3% dos canais perto da rede; ao acaso seriam 35,0% | A drenagem calculada segue a rede mapeada bem acima do acaso |
+| Áreas de risco do SGB/CPRM | Área dos setores de risco dentro do corte | 85,5% nos 27 setores com processo hídrico; 9,3% nos 52 só de deslizamento ou erosão | O HAND distingue fundos de vale de encostas |
+| Verificação do programa | Relevos sintéticos de resposta conhecida | 6 de 6 testes aprovados | O código calcula o HAND como definido |
+
+**Como ler os números.** A coincidência de células inclui as áreas que os dois mapas deixam de fora, por isso é sempre mais alta que o IoU, que mede só a sobreposição das manchas. Convém citar os dois. Nenhuma das conferências usa registros de inundação observada: elas mostram **coerência**, não acurácia na previsão de alagamentos.
+
+### Texto de apoio para a dissertação
+Rascunho para adaptar, com revisão do autor e do orientador:
+
+> O HAND foi calculado sobre o modelo digital de terreno ANADEM, com resolução de 30 m (LAIPELT et al., 2024), segundo o método de Rennó et al. (2008) e Nobre et al. (2011). Na configuração de referência (área de contribuição mínima de 10 ha e corte de 4 m), 31,6% da sub-bacia foi classificada como topograficamente suscetível. A comparação com o HAND publicado pela ANA sobre o mesmo modelo indicou coincidência em 89,3% das células e IoU de 67,7%, com menor área suscetível no produto da ANA (23,8%). Dos canais calculados, 86,3% situam-se a até 60 m da rede de drenagem mapeada, ante 35,0% esperados ao acaso. Quanto às áreas de risco do Serviço Geológico do Brasil, 85,5% da área dos setores associados a processos hídricos está dentro do corte, contra 9,3% da área dos setores exclusivamente de deslizamento ou erosão. Esses resultados indicam coerência espacial, mas não constituem validação com inundações observadas. O erro médio quadrático do ANADEM no Amazonas, de 4,50 m (ANA, 2025), é da mesma ordem dos cortes adotados e impede conclusões em escala de edificação.
+
+### Verificação do programa
+`tests/test_hand_anadem.py` tem seis testes, em relevos artificiais de resposta conhecida:
+1. num vale em V, o HAND é igual à altura da encosta acima do canal;
+2. um limiar maior de drenagem produz menos canais;
+3. uma depressão falsa é preenchida até o ponto de saída, sem HAND negativo;
+4. uma célula que não chega à drenagem fica sem valor;
+5. cada domicílio recebe o valor da célula em que está;
+6. a extensão da drenagem é a soma dos trechos.
+
+Eles rodam com as bibliotecas de análise instaladas. Sem elas, como na verificação automática do GitHub (CI), a suíte geral pula esse arquivo e segue com os demais testes. A verificação de qualidade do código (`ruff`) não apontou problemas.
+
 ### Com o HAND publicado pela ANA
 A ANA publica um HAND pronto para a América do Sul, feito sobre o mesmo ANADEM. É a conferência mais forte do cálculo, mas não testa o relevo, que é o mesmo.
 
