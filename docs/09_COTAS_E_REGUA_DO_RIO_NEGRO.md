@@ -1,6 +1,6 @@
 # Cotas do terreno e régua do Rio Negro: diagnóstico
 
-**Situação:** diagnóstico e proposta. Este trabalho não alterou dado, API ou tela.
+**Situação:** diagnóstico e proposta. A única mudança no sistema é o aviso da proposta 1; nenhum dado foi alterado.
 
 ## Resposta
 **Não, as cotas do projeto não podem ser comparadas diretamente com a régua do Porto de Manaus.** São duas referências diferentes, e os dois erros empurram para o mesmo lado: inundar mais do que o real.
@@ -67,7 +67,7 @@ A ondulação geoidal explica **11,9 m**. Sobram cerca de **4 m** sem explicaç�
 Pelo ANADEM, só 5 domicílios ficariam abaixo da cheia de 2021 (0 a 403 com a folga). No ponto de São Jorge medido pelo SGB (20,62 m), o ANADEM marca 20,97 m. É um bom sinal, mas é um ponto só.
 
 ## Proposta de correção
-**1. Mostrar a cheia de 2021 como referência, sem criar alerta por domicílio (recomendado).** Quando a régua passar do limiar, informar que o setor SR_173 foi alcançado pela cheia de 2021 (30,02 m), citando o SGB. Isso não exige publicar o polígono. Limite: a mancha vale para 30,02 m; em 27,50 m, indica área a mais.
+**1. Mostrar a cheia de 2021 como referência, sem criar alerta por domicílio.** *Aprovada e implementada em 22/12/2026.* Quando a régua passar do limiar, informar que o setor SR_173 foi alcançado pela cheia de 2021 (30,02 m), citando o SGB. Isso não exige publicar o polígono. Limite: a mancha vale para 30,02 m; em 27,50 m, indica área a mais.
 
 **2. Manter fora a comparação de cotas**, já retirada da `main`.
 

@@ -312,6 +312,16 @@ LIMIARES = {
 }
 
 
+# Único setor de risco da bacia que toca a mancha da cheia de 2021 mapeada pelo SGB (docs/09).
+# É registro do que já aconteceu, com o rio em 30,02 m: não ativa setor nem soma pessoas.
+CHEIA_2021 = {
+    "cod_setor": "AM_MANAUS_SR_173_SGB",
+    "local": "Vila Amazonas, Nossa Senhora das Graças",
+    "cota_cheia_m": 30.02,
+    "fonte_url": "https://rigeo.sgb.gov.br/handle/doc/23747",
+}
+
+
 def _cor_por_limiares(cota_rio_m: float | None, chuva_1h_mm: float | None, chuva_24h_mm: float | None) -> str:
     """Dado ausente nunca dispara gatilho."""
     pares = ((cota_rio_m, "cota_rio_m"), (chuva_1h_mm, "chuva_1h_mm"), (chuva_24h_mm, "chuva_24h_mm"))
@@ -495,6 +505,7 @@ def calcular_diagnostico_prognostico(
         "chuva_1h_mm": chuva_mm_h,
         "chuva_24h_mm": chuva_24h_mm,
         "gatilhos_ativos": _gatilhos_ativos(cota_rio_m, chuva_mm_h, chuva_24h_mm),
+        "referencia_cheia_2021": CHEIA_2021 if tem_cota and cota_rio_m >= LIMIARES["cota_rio_m"]["alerta"] else None,
         "domicilios_afetados_cota": domicilios_atingidos_agora,
         "area_inundada_estimada_km2": None if area_inundada_km2 is None else round(area_inundada_km2, 2),
         "modelo_hand": {
