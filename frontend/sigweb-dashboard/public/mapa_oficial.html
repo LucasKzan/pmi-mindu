@@ -624,11 +624,10 @@
             });
 
         // 7. Heatmap dos 17.964 Domicílios Afetados por Inundação (com suporte a Cota Altimétrica!)
-        function renderHeatPorCota(cotaMax = 999) {
+        function renderHeatInundacao() {
             grpHeatInundacao.clearLayers();
             if (!rawPontosCota.length || !window.L || !L.heatLayer) return;
             const filtrados = rawPontosCota
-                .filter(pt => pt[2] <= cotaMax)
                 .map(pt => [pt[0], pt[1]]);
             if (filtrados.length > 0) {
                 heatLayerRef = L.heatLayer(filtrados, {
@@ -644,7 +643,7 @@
             .then(r => r.json())
             .then(pts => {
                 rawPontosCota = pts;
-                renderHeatPorCota(999);
+                renderHeatInundacao();
             });
 
         // 8. Relatos Ciência Cidadã (API FastAPI - Dinâmico para localhost, Vercel ou Render)
@@ -930,14 +929,13 @@
 
             // D) Simular Cota Altimétrica / Nível do Rio em Tempo Real no Mapa!
             if (msg.type === 'SIMULATE_COTA') {
-                const { cotaEfetiva, codigosCriticos, reset } = msg;
+                const { codigosCriticos, reset } = msg;
                 if (reset) {
-                    renderHeatPorCota(999);
+                    renderHeatInundacao();
                     renderRiscoCPRM();
                     badge.style.display = 'none';
                     return;
                 }
-                renderHeatPorCota(cotaEfetiva);
                 grpRiscoCPRM.clearLayers();
                 if (rawRiscoGeoJSON) {
                     const critSet = new Set(codigosCriticos || []);
@@ -954,7 +952,7 @@
                             l.bindPopup(`
                                 <div class="sig-popup-card" style="min-width: 230px;">
                                     <div class="sig-popup-header" style="background:#fee2e2; color:#991b1b;">
-                                        🚨 Atingido na Cota ${cotaEfetiva}m
+                                        🚨 Ativado no cenário simulado
                                     </div>
                                     <div class="sig-popup-row"><span>Local:</span><strong>${p.LOCAL}</strong></div>
                                     <div class="sig-popup-row"><span>Bairro:</span><strong>${p.bairro}</strong></div>
@@ -965,13 +963,13 @@
                         }
                     }).addTo(grpRiscoCPRM);
                 }
-                badge.innerText = `🌊 Cota Simulada: ${cotaEfetiva}m (Exibindo domicílios e áreas atingidas <= ${cotaEfetiva}m)`;
+                badge.innerText = `🌊 Cenário simulado: ${(codigosCriticos || []).length} setores ativados`;
                 badge.style.display = 'block';
             }
 
             // D.1) Focar especificamente nas áreas ativadas pelo Alerta Operacional
             if (msg.type === 'FOCUS_ALERT_AREAS') {
-                const { codigosCriticos, nivelAlerta, cota } = msg;
+                const { codigosCriticos, nivelAlerta } = msg;
                 const isVerde = (nivelAlerta || '').toUpperCase().includes('VERDE');
                 [grpCursos, grpBairros, grpDrenagem, grpRiscoCPRM, grpHeatInundacao].forEach(g => map.removeLayer(g));
                 if (!map.hasLayer(grpCienciaCidada)) map.addLayer(grpCienciaCidada);

@@ -93,7 +93,7 @@ export default function Cabecalho({
         {/* Meteorologia Manaus */}
         <div
           className="flex items-center gap-2 px-3.5 h-full text-emerald-100 font-semibold cursor-help hover:bg-[#133527] transition-colors text-xs"
-          title="Condições Meteorológicas em Tempo Real (Open-Meteo / INMET): exibe temperatura do ar (°C), umidade relativa (%) e taxa de precipitação instantânea (mm/h) sobre Manaus."
+          title="Condições do tempo em Manaus (Open-Meteo, modelo de previsão): exibe temperatura do ar (°C), umidade relativa (%) e taxa de precipitação instantânea (mm/h) sobre Manaus."
         >
           <svg className="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />

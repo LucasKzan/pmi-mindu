@@ -114,7 +114,7 @@ def buscar_meteorologia_tempo_real_manaus():
 
             return {
                 "online": True,
-                "fonte_meteo": "Open-Meteo / INMET Telemetria Bacia do Mindu (-3.06°, -59.97°)",
+                "fonte_meteo": "Open-Meteo (modelo de previsão, sem medição local)",
                 "horario_consulta": curr.get("time", datetime.now().strftime("%Y-%m-%dT%H:%M")),
                 "temperatura_c": temp_c,
                 "umidade_pct": umidade,
@@ -169,17 +169,15 @@ def buscar_historico_online_manaus(dias: int = 30):
             for i in range(len(datas)):
                 p_mm = _numero(precip[i])
                 if p_mm is None:
-                    status_dia, risco = "SEM DADOS", "SEM DADOS"
+                    status_dia = "SEM DADOS"
                 else:
                     status_dia = "EMERGÊNCIA (CHUVA)" if p_mm >= 40 else ("ALERTA (CHUVA)" if p_mm >= 15 else "SEM GATILHO PLUVIAL")
-                    risco = "MUITO ALTO" if p_mm >= 25 else ("MODERADO" if p_mm >= 10 else "BAIXO")
                 registros.append({
                     "data": datas[i],
                     "tipo_registro": "PREVISÃO (Open-Meteo)" if i >= len(datas) - 3 else "HISTÓRICO (modelo Open-Meteo)",
                     "chuva_acumulada_mm": p_mm,
                     "horas_de_chuva": _numero(horas_chuva[i]),
                     "temp_max_c": _numero(temp_max[i]),
-                    "risco_epidemiologico_leptospirose": risco,
                     "classificacao_evento": status_dia,
                     "lat_estacao": -3.0599,
                     "lng_estacao": -59.9678
@@ -193,8 +191,7 @@ def buscar_historico_online_manaus(dias: int = 30):
 def buscar_infodengue_manaus_online():
     """
     Consulta AO VIVO a API oficial InfoDengue (Fiocruz / Ministério da Saúde) para
-    Manaus (geocodigo=1302603), trazendo a série epidemiológica semanal e cruzando
-    com a vulnerabilidade hídrica da Bacia do Mindu!
+    Manaus (geocodigo=1302603), trazendo a série epidemiológica semanal do município.
     """
     ano = datetime.now().year
     url = f"https://info.dengue.mat.br/api/alertcity?geocode=1302603&disease=dengue&format=json&ew_start=1&ew_end=53&ey_start={ano - 1}&ey_end={ano}"
@@ -211,11 +208,10 @@ def buscar_infodengue_manaus_online():
                     linhas.append({
                         "semana_epidemiologica": d.get("SE"),
                         "data_inicio_semana": dt_str,
-                        "municipio": "Manaus (Recorte Bacia do Mindu)",
+                        "municipio": "Manaus (município inteiro)",
                         "geocodigo_ibge": 1302603,
                         "casos_notificados_manaus": _numero(d.get("casos"), 0),
                         "casos_estimados_nowcast": _numero(d.get("casos_est")),
-                        "estimativa_fracao_bacia_mindu": None if d.get("casos") is None else int(round(float(d["casos"]) * 0.22)),
                         "nivel_alerta_fiocruz": mapa_nivel.get(nivel, "NÃO INFORMADO"),
                         "indice_transmissao_rt": _numero(d.get("Rt"), 2),
                         "temperatura_media_c": _numero(d.get("tempmed")),

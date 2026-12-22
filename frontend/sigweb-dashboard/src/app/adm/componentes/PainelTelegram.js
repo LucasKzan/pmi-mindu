@@ -77,7 +77,7 @@ export default function PainelTelegram({
             onClick={() => dispararBoletimTelegram('HIDROLOGICO')}
             className="bg-sky-600 hover:bg-sky-700 text-white font-extrabold px-3 py-1.5 rounded-lg text-[11px] shadow-sm transition-colors cursor-pointer"
           >
-            📡 Disparar Boletim Hidrológico (ANA + INMET)
+            📡 Disparar Boletim Hidrológico (ANA + Open-Meteo)
           </button>
         </div>
 

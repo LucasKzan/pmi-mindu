@@ -1,6 +1,6 @@
 "use client";
 
-import { comUnidade } from '../../lib/formatar';
+import { comUnidade, handSimulado } from '../../lib/formatar';
 
 /** Diagnóstico atual e prognóstico */
 export default function Prognostico({
@@ -60,10 +60,8 @@ export default function Prognostico({
             <span className="block text-xs font-bold text-emerald-200/80 uppercase">
               Igarapé do Mindu (Local)
             </span>
-            <span className="text-base font-black text-amber-400">
-              {situacao?.sobreelevacao_chuva_m != null ? `+${situacao.sobreelevacao_chuva_m} m` : 'indisponível'}
-            </span>
-            <span className="block text-xs text-amber-200">Sem régua ANA ativa (estim.)</span>
+            <span className="text-base font-black text-amber-400">sem leitura</span>
+            <span className="block text-xs text-amber-200">Sem régua na ANA</span>
           </div>
           <div>
             <span className="block text-xs font-bold text-emerald-200/80 uppercase">Área Suscetível (HAND)</span>
@@ -75,6 +73,9 @@ export default function Prognostico({
                 ? `Corte HAND ≤ ${situacao.modelo_hand.corte_hand_ativo_m}m`
                 : 'Modelo HAND (limiar 10 ha)'}
             </span>
+            {handSimulado(situacao) && (
+              <span className="block text-xs font-bold text-amber-300">Dado simulado para teste</span>
+            )}
           </div>
         </div>
 
@@ -83,7 +84,7 @@ export default function Prognostico({
       {meteo?.previsao_3_dias?.length > 0 && (
         <div className="p-3.5 rounded-xl bg-blue-50/80 border border-blue-200 shadow-sm">
           <h4 className="text-xs font-black uppercase text-blue-900 mb-2.5">
-            2. Previsão Hidrometeorológica (Bacia do Mindu — 72h)
+            2. Previsão de Chuva em Manaus — 72h (modelo Open-Meteo)
           </h4>
           <div className="grid grid-cols-3 gap-2.5 text-center">
             {meteo.previsao_3_dias.map((d, i) => (

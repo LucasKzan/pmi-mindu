@@ -1,6 +1,6 @@
 "use client";
 
-import { comUnidade, numeroBR } from '../lib/formatar';
+import { comUnidade, handSimulado, numeroBR } from '../lib/formatar';
 
 /** Indicadores do mapa e gaveta dos setores ativados */
 export default function FaixaIndicadores({
@@ -61,8 +61,8 @@ export default function FaixaIndicadores({
             </span>
             <div className="text-lg font-extrabold text-amber-400 leading-tight mt-0.5">
               {numeroBR(situacao?.domicilios_afetados_cota)}{' '}
-              <span className="text-xs font-semibold text-emerald-200/90 hidden sm:inline">
-                est. • Terreno 5–115m
+              <span className="text-xs font-semibold text-emerald-200/90 block sm:inline">
+                {handSimulado(situacao) ? 'dom. • dado simulado para teste' : 'dom. estimados'}
               </span>
             </div>
           </div>
@@ -132,13 +132,13 @@ export default function FaixaIndicadores({
                 <span className="w-3 h-3 rounded-full bg-[#93c02b] animate-pulse shrink-0" />
                 <div>
                   <h4 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2 flex-wrap">
-                    📍 Pontos Afetados no Momento — Cota Efetiva: {comUnidade(situacao?.cota_efetiva_impacto_m, 'm')}
+                    📍 Setores Ativados no Momento — Rio Negro: {comUnidade(situacao?.cota_rio_negro_m, 'm')}
                     <span className="bg-[#589632]/30 text-[#93c02b] border border-[#589632]/60 text-xs px-2.5 py-0.5 rounded-full font-bold">
                       {situacao?.todos_setores_criticos?.length || situacao?.top_setores_criticos?.length || 0} Setores Identificados
                     </span>
                   </h4>
                   <p className="text-xs text-emerald-200/90 font-medium mt-0.5">
-                    Poligonais SGB/CPRM atingidas diretamente pelo nível do rio e remanso no Igarapé do Mindu. Clique em qualquer local para focar no mapa.
+                    Setores de risco do SGB/CPRM ativados pelos limiares de chuva e de nível do rio. Não é medição de alagamento. Clique em qualquer local para focar no mapa.
                   </p>
                 </div>
               </div>

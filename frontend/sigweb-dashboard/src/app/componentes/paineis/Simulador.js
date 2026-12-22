@@ -1,6 +1,8 @@
 "use client";
 
+import { handSimulado } from '../../lib/formatar';
 import { contarPor } from '../../lib/totais';
+
 /** Simulador de cota e chuva e filtros do mapa */
 export default function Simulador({
   setores,
@@ -14,6 +16,7 @@ export default function Simulador({
   setFiltroBairro,
   cotaSimulada,
   chuvaSimulada,
+  chuva24Simulada,
   simular,
   voltarAoTempoReal,
   limparFiltros,
@@ -32,14 +35,14 @@ export default function Simulador({
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => {
-                simular(30.02, 50, 0);
+                simular({ cota: 30.02, chuva: 50, chuva24: 60 }, 0);
               }}
               className="text-xs font-black bg-gradient-to-r from-red-600 to-amber-600 text-white px-2.5 py-1 rounded shadow-sm hover:brightness-110 cursor-pointer flex items-center gap-1"
-              title="Modo Apresentação / Banca: pré-carrega de imediato o cenário recorde da grande cheia de 2021 (30,02 m) com tempestade de 50 mm/h"
+              title="Modo Apresentação / Banca: pré-carrega de imediato o cenário recorde da grande cheia de 2021 (30,02 m) com uma chuva hipotética de 50 mm/h e 60 mm em 24 h"
             >
               <span>🏛️ Cheia Recorde 2021</span>
             </button>
-            {(cotaSimulada !== null || chuvaSimulada !== null) && (
+            {(cotaSimulada !== null || chuvaSimulada !== null || chuva24Simulada !== null) && (
               <button
                 onClick={() => {
                   voltarAoTempoReal();
@@ -72,7 +75,7 @@ export default function Simulador({
                 : situacao?.cota_rio_negro_m ?? 28
             }
             onChange={(e) => {
-              simular(parseFloat(e.target.value), chuvaSimulada);
+              simular({ cota: parseFloat(e.target.value) });
             }}
             className="w-full accent-blue-500 cursor-pointer h-2 bg-[#1b4332] rounded-lg"
           />
@@ -86,6 +89,7 @@ export default function Simulador({
             {situacao?.modelo_hand?.corte_hand_ativo_m
               ? `Corte HAND ativo: ≤ ${situacao.modelo_hand.corte_hand_ativo_m}m — condicionante de jusante no Baixo Curso.`
               : 'Modelo HAND (limiar 10 ha) — condicionante de jusante no Baixo Curso.'}
+            {handSimulado(situacao) && <b className="text-amber-300"> Valores do HAND simulados para teste.</b>}
           </p>
         </div>
 
@@ -109,15 +113,48 @@ export default function Simulador({
                 : Math.round(meteo?.chuva_momento_mm_h || 0)
             }
             onChange={(e) => {
-              simular(cotaSimulada, parseFloat(e.target.value));
+              simular({ chuva: parseFloat(e.target.value) });
             }}
             className="w-full accent-amber-500 cursor-pointer h-2 bg-[#1b4332] rounded-lg"
           />
           <div className="flex justify-between text-xs text-emerald-200/80 font-medium mt-1">
             <span>0 mm/h</span>
-            <span>30 mm/h (Alerta)</span>
+            <span>15 mm/h (Alerta)</span>
+            <span>40 mm/h (Emergência)</span>
             <span>80 mm/h (Extremo)</span>
           </div>
+        </div>
+
+        <div>
+          <div className="flex justify-between text-sm mb-1.5 font-medium">
+            <label htmlFor="chuva-24h" className="text-slate-300">Chuva acumulada em 24 h:</label>
+            <span className="font-black text-amber-400">
+              {chuva24Simulada !== null
+                ? `${chuva24Simulada} mm (Simulado)`
+                : meteo?.previsao_24h_mm != null ? `${meteo.previsao_24h_mm} mm (Previsto)` : 'indisponível'}
+            </span>
+          </div>
+          <input
+            id="chuva-24h"
+            type="range"
+            min="0"
+            max="150"
+            step="5"
+            value={chuva24Simulada ?? Math.round(meteo?.previsao_24h_mm || 0)}
+            onChange={(e) => {
+              simular({ chuva24: parseFloat(e.target.value) });
+            }}
+            className="w-full accent-amber-500 cursor-pointer h-2 bg-[#1b4332] rounded-lg"
+          />
+          <div className="flex justify-between text-xs text-emerald-200/80 font-medium mt-1">
+            <span>0 mm</span>
+            <span>30 mm (Alerta)</span>
+            <span>60 mm (Emergência)</span>
+            <span>150 mm</span>
+          </div>
+          <p className="text-[11px] text-emerald-200/75 mt-1.5">
+            Limiares de chuva são critério exploratório do projeto, não da Defesa Civil.
+          </p>
         </div>
       </div>
 

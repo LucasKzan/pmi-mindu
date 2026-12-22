@@ -72,7 +72,7 @@ class TestFontesIndisponiveis(BaseAPI):
     def test_dados_parciais(self):
         calmo = main.calcular_diagnostico_prognostico(None, 0.0, 0.0)
         self.assertEqual(calmo["nivel_alerta"], "DADOS INCOMPLETOS")
-        self.assertIsNone(calmo["cota_efetiva_impacto_m"])
+        self.assertIsNone(calmo["domicilios_afetados_cota"])
         chuva = main.calcular_diagnostico_prognostico(None, 45.0, 70.0)
         self.assertEqual(chuva["cor_alerta"], "red")
         self.assertIn("DADOS INCOMPLETOS", chuva["nivel_alerta"])

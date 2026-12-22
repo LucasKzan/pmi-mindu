@@ -60,6 +60,7 @@ export default function Dashboard() {
     telemetria,
     cotaSimulada,
     chuvaSimulada,
+    chuva24Simulada,
     carregando: loadingTelemetria,
     emSimulacao,
     aoVivo,
@@ -211,7 +212,8 @@ export default function Dashboard() {
   const descricaoCenario = [
     cotaSimulada !== null ? `cota de ${cotaSimulada.toLocaleString('pt-BR')} m` : null,
     chuvaSimulada !== null ? `chuva de ${chuvaSimulada} mm/h` : null,
-  ].filter(Boolean).join(' e ') || 'valores informados no simulador';
+    chuva24Simulada !== null ? `${chuva24Simulada} mm em 24 h` : null,
+  ].filter(Boolean).join(', ') || 'valores informados no simulador';
 
   const temFiltroAtivo =
     filtroCurso !== 'TODOS' ||
@@ -220,7 +222,8 @@ export default function Dashboard() {
     filtroBairro !== 'TODOS' ||
     focusCard !== 'TODOS' ||
     cotaSimulada !== null ||
-    chuvaSimulada !== null;
+    chuvaSimulada !== null ||
+    chuva24Simulada !== null;
 
   const toggleDrawer = (destino) => irPara(activeTab === destino ? 'MAPA' : destino);
 
@@ -237,7 +240,6 @@ export default function Dashboard() {
       type: 'FOCUS_ALERT_AREAS',
       codigosCriticos: situacao.codigos_setores_criticos || [],
       nivelAlerta: situacao.nivel_alerta,
-      cota: situacao.cota_efetiva_impacto_m,
     });
   };
 
@@ -371,6 +373,7 @@ export default function Dashboard() {
                 setFiltroBairro={setFiltroBairro}
                 cotaSimulada={cotaSimulada}
                 chuvaSimulada={chuvaSimulada}
+                chuva24Simulada={chuva24Simulada}
                 simular={simular}
                 voltarAoTempoReal={voltarAoTempoReal}
                 limparFiltros={limparFiltros}

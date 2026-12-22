@@ -1,10 +1,9 @@
-import { comUnidade, numeroBR } from './formatar';
+import { comUnidade, handSimulado, numeroBR } from './formatar';
 
 /** Abre o boletim situacional para impressão em PDF */
 export function emitirBoletimPDF({ resumo, situacao, setoresFiltrados, totaisFiltrados, emSimulacao, descricaoCenario }) {
   const dataHora = new Date().toLocaleString('pt-BR');
   const cotaAtual = comUnidade(situacao?.cota_rio_negro_m, 'm');
-  const cotaEfetiva = comUnidade(situacao?.cota_efetiva_impacto_m, 'm');
   const domAfetados = numeroBR(situacao?.domicilios_afetados_cota);
   const alertaStr = situacao?.nivel_alerta === 'ATENÇÃO / MONITORAMENTO (VERDE)'
     ? 'MONITORAMENTO (VERDE)'
@@ -87,11 +86,11 @@ export function emitirBoletimPDF({ resumo, situacao, setoresFiltrados, totaisFil
 
       <div class="kpi-grid">
         <div class="kpi">
-          <span>Cota Rio Negro / Efetiva</span>
-          <strong>${cotaAtual} / ${cotaEfetiva}</strong>
+          <span>Cota do Rio Negro</span>
+          <strong>${cotaAtual}</strong>
         </div>
         <div class="kpi">
-          <span>Domicílios na Cota Atual</span>
+          <span>Domicílios (modelo HAND${handSimulado(situacao) ? ', dado simulado para teste' : ''})</span>
           <strong>${domAfetados} / ${numeroBR(resumo?.total_domicilios_inundacao)}</strong>
         </div>
         <div class="kpi">

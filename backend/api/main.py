@@ -312,9 +312,6 @@ def calcular_diagnostico_prognostico(cota_rio_m: float | None, chuva_mm_h: float
     hipsometria = analytics.get("hipsometria", {}) if analytics else {}
     modelo_hand = _carregar_modelo_hand()
 
-    sobreelevacao_chuva_m = round((chuva_mm_h * 0.065) + (chuva_24h_mm * 0.018), 2) if tem_chuva and tem_chuva_24h else None
-    cota_efetiva_impacto_m = round(cota_rio_m + sobreelevacao_chuva_m, 2) if tem_cota and sobreelevacao_chuva_m is not None else None
-
     # Seleção da faixa do Modelo HAND (Height Above Nearest Drainage) conforme condição hidrometeorológica
     if cota_g >= 29.0 or chuva_g >= 40 or chuva24_g >= 60:
         config_hand_codigo = "CFG-06-L2-H3"
@@ -326,28 +323,22 @@ def calcular_diagnostico_prognostico(cota_rio_m: float | None, chuva_mm_h: float
         config_hand_codigo = "CFG-04-L2-H1"
         corte_hand_ativo_m = 2.0
 
-    # Cálculo baseado no Modelo HAND (área suscetível real por setor e estimativa proporcional de domicílios)
-    area_inundada_km2 = 0.0
-    domicilios_atingidos_agora = 0
+    # Cálculo baseado no Modelo HAND (área suscetível por setor e estimativa proporcional de domicílios)
+    # Sem o arquivo do modelo não há estimativa: fica None, nunca um valor fixo
+    area_inundada_km2 = domicilios_atingidos_agora = None
     configs_hand = modelo_hand.get("configuracoes_hand", [])
     setores_ref = modelo_hand.get("setores_referencia", {})
     cfg_ativa = next((c for c in configs_hand if c.get("codigo") == config_hand_codigo), None)
 
     if cfg_ativa and setores_ref:
+        area_inundada_km2, domicilios_atingidos_agora = 0.0, 0
         areas_setor = cfg_ativa.get("areas_por_setor", {})
         for cod_setor, vals in areas_setor.items():
             area_ha = float(vals.get("area_suscetivel_ha", 0.0))
             prop_pct = float(vals.get("proporcao_setor_pct", 0.0)) / 100.0
             area_inundada_km2 += area_ha / 100.0
             dom_setor_total = int(setores_ref.get(cod_setor, {}).get("domicilios_inundacao_contexto", 0))
-            # No Baixo Curso, se a cota do Rio Negro está abaixo da cota de alerta (< 27.5m) e sem chuva forte,
-            # a ativação fica restrita à faixa imediata de drenagem (fator 0.35 sobre a proporção topográfica).
-            fator_ativacao = 1.0 if (cod_setor != "baixo_curso" or cota_g >= 27.5 or chuva_g >= 15) else 0.35
-            domicilios_atingidos_agora += int(round(dom_setor_total * prop_pct * fator_ativacao))
-    else:
-        # Fallback caso o JSON HAND não esteja disponível
-        area_inundada_km2 = 8.73 if corte_hand_ativo_m == 2.0 else (12.13 if corte_hand_ativo_m == 4.0 else 15.53)
-        domicilios_atingidos_agora = 1980 if corte_hand_ativo_m == 2.0 else (3320 if corte_hand_ativo_m == 4.0 else 4250)
+            domicilios_atingidos_agora += int(round(dom_setor_total * prop_pct))
 
     setores_criticos = []
     pessoas_afetadas_agora = 0
@@ -421,12 +412,6 @@ def calcular_diagnostico_prognostico(cota_rio_m: float | None, chuva_mm_h: float
         domicilios_atingidos_agora = area_inundada_km2 = corte_hand_ativo_m = config_hand_codigo = None
         pessoas_afetadas_agora = edificacoes_afetadas_agora = None
 
-    cota_prog_24h = round(cota_rio_m + (chuva_24h_mm * 0.045), 2) if tem_cota and tem_chuva_24h else None
-    dom_prog_24h = (
-        int(round(domicilios_atingidos_agora * (1.25 if chuva_24h_mm >= 30 else 1.05)))
-        if tem_chuva_24h and domicilios_atingidos_agora is not None else None
-    )
-
     prognostico_acoes = [
         {
             "compartimento": "Baixo Curso (São Raimundo, Glória, Aparecida)",
@@ -462,11 +447,10 @@ def calcular_diagnostico_prognostico(cota_rio_m: float | None, chuva_mm_h: float
         "dados_completos": dados_completos,
         "cor_alerta": cor_alerta,
         "cota_rio_negro_m": cota_rio_m,
-        "sobreelevacao_chuva_m": sobreelevacao_chuva_m,
-        "cota_efetiva_impacto_m": cota_efetiva_impacto_m,
         "domicilios_afetados_cota": domicilios_atingidos_agora,
         "area_inundada_estimada_km2": None if area_inundada_km2 is None else round(area_inundada_km2, 2),
         "modelo_hand": {
+            "natureza_dados": modelo_hand.get("natureza_dados"),
             "modelo_utilizado": "HAND (Height Above Nearest Drainage — Limiar 10 ha)",
             "config_hand_codigo": config_hand_codigo,
             "corte_hand_ativo_m": corte_hand_ativo_m,
@@ -489,8 +473,6 @@ def calcular_diagnostico_prognostico(cota_rio_m: float | None, chuva_mm_h: float
             "aviso_contagens_5_9_1": "Números exibidos são estimativas contextuais/exploratórias, não contagens verificadas de pessoas ou imóveis afetados."
         },
         "prognostico_24h": {
-            "cota_efetiva_projetada_24h_m": cota_prog_24h,
-            "domicilios_projetados_24h": dom_prog_24h,
             "tendencia": "INDISPONÍVEL" if not tem_chuva_24h else ("AGRAVAMENTO (SUBIDA)" if chuva_24h_mm > 10 else "ESTABILIDADE"),
             "matriz_prognostica": [] if sem_dados else prognostico_acoes
         },
@@ -754,10 +736,22 @@ def download_dataset_hub(
 # ROTAS LEGADAS DE TEMPO REAL E EXPORTAÇÃO RÁPIDA
 # =========================================================================
 
+def _ha_simulacao(*valores) -> bool:
+    return any(v is not None for v in valores)
+
+
+def _chuva_24h_do_cenario(meteo: dict, chuva_mm_h: float | None, chuva_24h_mm: float | None):
+    """No cenário simulado, o acumulado é o informado; sem ele, conta só a hora de chuva simulada."""
+    if chuva_24h_mm is not None:
+        return chuva_24h_mm
+    return meteo["previsao_24h_mm"] if chuva_mm_h is None else chuva_mm_h
+
+
 @app.get("/api/hidrologia/tempo-real")
 def obter_monitoramento_tempo_real(
     simular_cota_m: float | None = Query(None),
-    simular_chuva_mm_h: float | None = Query(None)
+    simular_chuva_mm_h: float | None = Query(None),
+    simular_chuva_24h_mm: float | None = Query(None)
 ):
     ana_data = buscar_telemetria_ana_manaus()
     meteo_data = buscar_meteorologia_tempo_real_manaus()
@@ -766,7 +760,7 @@ def obter_monitoramento_tempo_real(
 
     cota_usada = simular_cota_m if simular_cota_m is not None else ana_data["cota_rio_negro_m"]
     chuva_usada = simular_chuva_mm_h if simular_chuva_mm_h is not None else meteo_data["chuva_momento_mm_h"]
-    chuva_24h = meteo_data["previsao_24h_mm"] if simular_chuva_mm_h is None else round(simular_chuva_mm_h * 2.5, 1)
+    chuva_24h = _chuva_24h_do_cenario(meteo_data, simular_chuva_mm_h, simular_chuva_24h_mm)
 
     analise = calcular_diagnostico_prognostico(
         cota_rio_m=cota_usada,
@@ -776,7 +770,7 @@ def obter_monitoramento_tempo_real(
     analise_json = {k: v for k, v in analise.items() if k != "todos_setores_criticos"}
 
     return {
-        "modo_simulacao": simular_cota_m is not None or simular_chuva_mm_h is not None,
+        "modo_simulacao": _ha_simulacao(simular_cota_m, simular_chuva_mm_h, simular_chuva_24h_mm),
         "telemetria_tempo_real": {
             "ana_hidrologia": ana_data,
             "estacoes_monitoramento": {
@@ -794,9 +788,8 @@ def obter_monitoramento_tempo_real(
                     "estacao_nome": "Calha do Igarapé do Mindu (Recorte Bacia)",
                     "orgao": "ANA HidroWeb / CEMADEN / INMET",
                     "nivel_m": None,
-                    "sobreelevacao_pluvial_estimada_m": analise_json.get("sobreelevacao_chuva_m", 0.0),
                     "unidade": "m",
-                    "natureza": "Sem régua fluviométrica telemétrica ativa na API ANA; resposta pluvial estimada",
+                    "natureza": "Sem régua fluviométrica telemétrica ativa na API ANA",
                     "papel_bacia": "Drenagem urbana principal (Alto, Médio e Baixo Curso)"
                 }
             },
@@ -850,6 +843,7 @@ def exportar_dados_csv_on_demand(
     tipo: str = Query("simulacao"),
     simular_cota_m: float | None = Query(None),
     simular_chuva_mm_h: float | None = Query(None),
+    simular_chuva_24h_mm: float | None = Query(None),
     curso: str = Query("TODOS"),
     grau_risco: str = Query("TODOS"),
     tipologia: str = Query("TODOS"),
@@ -868,7 +862,7 @@ def exportar_dados_csv_on_demand(
         meteo_data = buscar_meteorologia_tempo_real_manaus()
         cota_usada = simular_cota_m if simular_cota_m is not None else ana_data["cota_rio_negro_m"]
         chuva_usada = simular_chuva_mm_h if simular_chuva_mm_h is not None else meteo_data["chuva_momento_mm_h"]
-        chuva_24h = meteo_data["previsao_24h_mm"] if simular_chuva_mm_h is None else round(simular_chuva_mm_h * 2.5, 1)
+        chuva_24h = _chuva_24h_do_cenario(meteo_data, simular_chuva_mm_h, simular_chuva_24h_mm)
 
         if cota_usada is None and chuva_usada is None and chuva_24h is None:
             raise HTTPException(status_code=503, detail="Fontes de cota e chuva indisponíveis: não há cenário para exportar.")
@@ -879,12 +873,10 @@ def exportar_dados_csv_on_demand(
         if criticos:
             for s in criticos:
                 linhas.append({
-                    "CENARIO": "SIMULADO PELO USUARIO" if simular_cota_m is not None or simular_chuva_mm_h is not None else "TEMPO REAL OFICIAL",
+                    "CENARIO": "SIMULADO PELO USUARIO" if _ha_simulacao(simular_cota_m, simular_chuva_mm_h, simular_chuva_24h_mm) else "TEMPO REAL OFICIAL",
                     "NIVEL_ALERTA_BACIA": analise["nivel_alerta"],
                     "COTA_RIO_NEGRO_M": cota_usada,
                     "CHUVA_MM_H": chuva_usada,
-                    "COTA_EFETIVA_IMPACTO_M": analise["cota_efetiva_impacto_m"],
-                    "DOMICILIOS_ATINGIDOS_NA_BACIA": analise["domicilios_afetados_cota"],
                     "CODIGO_SETOR_SGB": s["cod_setor"],
                     "LOCAL_ENDERECO": s["local"],
                     "BAIRRO": s["bairro"],
@@ -903,8 +895,6 @@ def exportar_dados_csv_on_demand(
                 "NIVEL_ALERTA_BACIA": analise["nivel_alerta"],
                 "COTA_RIO_NEGRO_M": cota_usada,
                 "CHUVA_MM_H": chuva_usada,
-                "COTA_EFETIVA_IMPACTO_M": analise["cota_efetiva_impacto_m"],
-                "DOMICILIOS_ATINGIDOS_NA_BACIA": analise["domicilios_afetados_cota"],
                 "OBSERVACAO": "Nenhum setor SGB/CPRM ultrapassou o limiar crítico neste cenário." if analise["dados_completos"] else "Dados incompletos: não é possível descartar setores críticos."
             })
         return gerar_streaming_csv(linhas, f"relatorio_simulacao_prognostico_mindu_{agora_str}.csv")

@@ -37,7 +37,7 @@ export default function HubDados({
           >
             <optgroup label="🌐 Conectores Externos (Consultados Online via API)">
               <option value="clima_hidrologia_online">
-                🌧️ Série Histórica Climática &amp; Hidrológica (API Open-Meteo / ANA)
+                🌧️ Série de Chuva e Temperatura (modelo Open-Meteo)
               </option>
               <option value="saude_infodengue_online">
                 🏥 Vigilância Epidemiológica — Dengue &amp; Clima em Manaus (API InfoDengue Fiocruz)
@@ -77,7 +77,7 @@ export default function HubDados({
 
         {hubDataset === 'clima_hidrologia_online' && (
           <div className="p-2.5 rounded-lg bg-sky-50 border border-sky-200 text-xs text-sky-900 leading-snug">
-            <b>Nota Metodológica (Chuva &amp; Nível):</b> Séries pluviométricas (CEMADEN/INMET/Open-Meteo) e fluviométricas (ANA Est. 14990000 - Rio Negro) alimentam gráficos e indicadores; não constituem polígonos de inundação. Registros CEMADEN originais são em UTC.
+            <b>Nota Metodológica (Chuva &amp; Nível):</b> Valores estimados pelo modelo Open-Meteo para Manaus. Não são medição de pluviômetro nem indicam área inundada.
           </div>
         )}
 
