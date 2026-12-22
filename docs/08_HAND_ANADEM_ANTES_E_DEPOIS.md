@@ -1,6 +1,6 @@
 # HAND do Mindu com relevo real: antes e depois
 
-**Situação:** proposta para revisão do orientador. O painel e a API continuam com os valores antigos; nada foi trocado.
+**Situação:** PENDENTE, aguardando a resposta do orientador (desde 22 dez. 2026). O painel e a API continuam com os valores antigos; nada foi trocado.
 
 ## Resumo
 - Os valores antigos de HAND eram **simulados**: frações fixas multiplicadas pela área de cada setor. Os novos são **calculados** sobre o ANADEM, o modelo de terreno de 30 m da ANA/UFRGS.
@@ -144,6 +144,8 @@ O ANADEM está em média **16,0 m acima** da cota gravada nos pontos de domicíl
 | Rede de drenagem | Acervo dos pesquisadores | Não confirmado |
 
 ## Decisões para o orientador
+**Pendente.** Até a resposta, nenhum valor é trocado no painel, na API ou na modelagem antiga.
+
 1. Aceitar a troca dos valores simulados pelos calculados.
 2. Manter 10 ha como limiar de referência, ou adotar o de 5 ha (extensão mais próxima da rede mapeada) ou o de 20 ha (mais próximo da ANA).
 3. Publicar o HAND próprio, com o da ANA como conferência, ou o contrário.
