@@ -175,10 +175,6 @@
             .leaflet-control-layers-toggle, .pluviometro { font-size: 21px; }
             .leaflet-tooltip, .leaflet-control-scale-line { font-size: 18px !important; }
         }
-        /* Celular: zoom por pinça, sem os botões que brigam com a busca */
-        @media (max-width: 768px) {
-            .leaflet-control-zoom { display: none; }
-        }
         .leaflet-control-scale-line { font-size: 14px; }
     </style>
 </head>
@@ -190,7 +186,8 @@
     <script>
         // O balão abre abaixo da busca e do botão Camadas
         L.Popup.mergeOptions({ autoPanPaddingTopLeft: [10, 70], autoPanPaddingBottomRight: [10, 10] });
-        const map = L.map('map').setView([-3.059891, -59.967774], 12);
+        const map = L.map('map', { minZoom: 10 }).setView([-3.059891, -59.967774], 12);
+        map.zoomControl.setPosition('bottomleft'); // longe da busca, que fica no alto à esquerda
         // A legenda sai enquanto há um balão aberto, para não cobri-lo
         map.on('popupopen popupclose', (e) => map.getContainer().classList.toggle('com-balao', e.type === 'popupopen'));
 
@@ -258,6 +255,8 @@
         let rawPontosCota = [];
         let heatLayerRef = null;
         let baciaBounds = null;
+        let enquadrePendente = null;
+        map.on('zoomend', () => enquadrePendente?.());
         let pickingModeActive = false;
         let tempPickedMarker = null;
         const sectorLayersByCod = {};
@@ -357,6 +356,7 @@
                 }).addTo(grpBacia);
                 baciaBounds = layer.getBounds();
                 map.fitBounds(baciaBounds, { padding: [20, 20] });
+                map.setMaxBounds(baciaBounds.pad(1)); // não deixa arrastar até perder a bacia de vista
             });
 
         // Função para renderizar Compartimentos (com filtro opcional)
@@ -803,6 +803,11 @@
             const badge = document.getElementById('filter-indicator');
 
             const enquadrar = (camada, opcoes) => {
+                enquadrePendente = null;
+                if (map._animatingZoom) { // o Leaflet ignora pedidos durante a animação: o último espera ela acabar
+                    enquadrePendente = () => enquadrar(camada, opcoes);
+                    return;
+                }
                 if (camada && camada.getBounds().isValid()) map.fitBounds(camada.getBounds(), opcoes);
                 else if (baciaBounds) map.fitBounds(baciaBounds, { padding: [20, 20] });
             };
@@ -856,8 +861,8 @@
             if (msg.type === 'VER_BACIA') {
                 estado.selecionado = null;
                 map.closePopup();
-                renderRiscoCPRM();
-                enquadrar();
+                const camada = renderRiscoCPRM();
+                enquadrar(temFiltro() ? camada : null, { padding: [40, 40], maxZoom: 15 });
             }
 
             // D.1) Bairro escolhido na busca
@@ -867,6 +872,11 @@
                 const contorno = L.geoJSON(feicoes, { interactive: false, style: { color: '#14231c', weight: 3, dashArray: '6, 5', fill: false } }).addTo(grpContorno);
                 if (contorno.getBounds().isValid()) enquadrar(contorno, { padding: [30, 30] });
                 else map.flyTo([msg.lat, msg.lng], 15, { duration: 0.6 });
+            }
+
+            if (msg.type === 'LIMPAR_BAIRRO') {
+                grpContorno.clearLayers();
+                enquadrar();
             }
 
             // E) Recarregar pinos de Ciência Cidadã e focar no relato!
@@ -926,14 +936,28 @@
             const div = L.DomUtil.create('details', 'legend');
             L.DomEvent.disableClickPropagation(div);
             div.open = window.innerWidth > 600; // no celular começa fechada para não cobrir o mapa
-            div.innerHTML = `
-                <summary>Legenda</summary>
-                <span><i style="background:#d6261c"></i>Risco muito alto</span>
-                <span><i style="background:#f08c00"></i>Risco alto</span>
-                <span><i style="background:#a9aea0"></i>Setor fora de atenção agora</span>
-                <span><i style="background:#3987e588; border-radius:50%; height:16px"></i>Chuva medida em 24 h, em mm</span>
-                <span><i style="border:0; border-top:3px solid #2f6fb0; height:0"></i>Igarapés</span>
-            `;
+            // Só entram as camadas ligadas no mapa
+            const itens = [
+                [grpRiscoCPRM, 'background:#d6261c', 'Risco muito alto'],
+                [grpRiscoCPRM, 'background:#f08c00', 'Risco alto'],
+                [grpRiscoCPRM, 'background:#a9aea0', 'Setor fora de atenção agora'],
+                [grpPluviometros, 'background:#3987e588; border-radius:50%; height:16px', 'Chuva medida em 24 h, em mm'],
+                [grpDrenagem, 'border:0; border-top:3px solid #2f6fb0; height:0', 'Igarapés'],
+                [grpCursos, 'background:#c9a227', 'Alto Curso'],
+                [grpCursos, 'background:#4f78c4', 'Médio Curso'],
+                [grpCursos, 'background:#8d4f9e', 'Baixo Curso'],
+                [grpBairros, 'background:linear-gradient(90deg, #dcc3e3, #5b2375)', 'Bairro: menos a mais domicílios'],
+                [grpBairrosIBGE, 'border:2px solid #6366f1', 'Bairro do Censo 2022'],
+                [grpHeatInundacao, 'background:linear-gradient(90deg, #dcc3e3, #5b2375)', 'Densidade de domicílios'],
+                [grpQueimadas, 'background:#ef4444; border:2px solid #fbbf24; border-radius:50%; height:16px', 'Foco de calor'],
+            ];
+            const atualizar = () => {
+                const ligados = itens.filter(([camada]) => map.hasLayer(camada));
+                div.style.display = ligados.length ? '' : 'none';
+                div.innerHTML = '<summary>Legenda</summary>' + ligados.map(([, estilo, nome]) => `<span><i style="${estilo}"></i>${nome}</span>`).join('');
+            };
+            map.on('overlayadd overlayremove', atualizar);
+            atualizar();
             return div;
         };
         legend.addTo(map);

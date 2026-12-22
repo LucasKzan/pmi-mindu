@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
 
 // Endereço (?tela=) de cada tela. 'MAPA' é a situação atual, sem painel.
 const ENDERECOS = {
@@ -41,6 +41,15 @@ export function useTelaNaUrl() {
     window.history.pushState(null, '', url);
     window.dispatchEvent(new Event(EVENTO));
   }, []);
+
+  // Endereço de tela que não existe abre o mapa: tira o valor errado da barra
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const pedida = url.searchParams.get('tela');
+    if (pedida === null || TELAS[pedida]) return;
+    url.searchParams.delete('tela');
+    window.history.replaceState(null, '', url);
+  }, [tela]);
 
   return { tela, irPara };
 }

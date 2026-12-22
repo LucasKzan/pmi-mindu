@@ -8,7 +8,7 @@ Site: https://pmi-mindu.vercel.app
 
 ## Para que serve
 
-O Igarapé do Mindu atravessa bairros densamente povoados de Manaus, e muitos moradores ficam expostos a alagamentos, tanto pela chuva local quanto pela subida do Rio Negro. Na **v2.0**, o projeto parte de uma página inicial introdutória que direciona para módulos em páginas dedicadas — carregando o mapa apenas quando necessário — reunindo três frentes:
+O Igarapé do Mindu atravessa bairros densamente povoados de Manaus, e muitos moradores ficam expostos a alagamentos, tanto pela chuva local quanto pela subida do Rio Negro. Na **v2.0**, o site abre direto na situação atual, com o mapa ao centro, e reúne três frentes:
 
 1. **Situação atual.** Cota do Rio Negro, chuva, previsão e condição do ar, vindas de fontes públicas e atualizadas automaticamente.
 2. **Onde o risco é maior.** Setores de risco mapeados pelo SGB/CPRM, índice de densidade de domicílios vulneráveis e a desigualdade de exposição entre os bairros e setores (Alto, Médio e Baixo Curso) da bacia.
@@ -19,12 +19,12 @@ A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (2
 ## O que dá para fazer
 
 **Na visão pública**
-- Navegar pela página inicial introdutória e abrir cada módulo em visão dedicada (Telemetria e Prognóstico, Estatísticas e Setores, Hub de Dados e Ciência Cidadã/Alertas), exibindo o mapa completo em Mapa Interativo, Simulador de Cenários ou ao marcar um ponto de relato.
+- Ver a situação atual em uma tela: mapa, setores em atenção e chuva por hora. O menu leva a Simulador, Setores e Dados; a situação de cada fonte fica no alto da tela.
 - Ver o mapa da bacia com camadas de risco, drenagem, setores (Alto, Médio e Baixo Curso), bairros e relatos aprovados.
 - **Simular cenários:** informar uma cota do Rio Negro e uma chuva e ver quais setores seriam ativados e a estimativa baseada no modelo HAND.
 - Ver o prognóstico para as próximas horas e os laudos de cada setor de risco.
 - Baixar os dados em CSV (com colunas `latitude` e `longitude` em WGS 84), GeoJSON, Shapefile, GeoPackage ou KML.
-- Gerar um boletim situacional em PDF (disponível nas visões com mapa).
+- Gerar um boletim situacional em PDF.
 - Relatar um alagamento marcando o ponto no mapa.
 - Receber alertas pelo canal do Telegram.
 
@@ -45,7 +45,7 @@ A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (2
 ```
 
 - **API (`backend/api`).** Escrita em Python com FastAPI e organizada em módulos (`main.py`, `fontes.py`, `exportacao.py`, `cache.py`, `backup.py`, `retencao.py`, `seguranca.py`). Consulta as fontes externas, calcula o diagnóstico, atende o site, guarda os relatos num banco SQLite e conversa com o Telegram.
-- **Site (`frontend/sigweb-dashboard`).** Next.js 16 e React 19, organizado em `componentes/`, `hooks/` e `lib/` dentro de `src/app/`. O mapa (Leaflet) roda numa página própria, embutida no site apenas quando necessário e controlada por mensagens entre as duas.
+- **Site (`frontend/sigweb-dashboard`).** Next.js 16 e React 19, organizado em `componentes/`, `hooks/` e `lib/` dentro de `src/app/`. O mapa (Leaflet) roda numa página própria, embutida no site e controlada por mensagens entre as duas.
 - **Dados (`data/`).** Três áreas: `raw` (originais preservados), `processed` (tratados e recortados para a bacia) e `products` (produtos finais, com catálogo de metadados ISO 19115 e tabela de linhagem). O site publicado lê as cópias em `frontend/sigweb-dashboard/public/data`.
 - **Análises (`analysis/`).** Scripts que transformam os dados originais nos produtos finais, incluindo auditoria ISO 19115/19157, verificação WMS, modelagem HAND, atualização de fontes oficiais e processamento CEMADEN/INMET.
 - **Operação e DevSecOps (`scripts/`, `.github/workflows/`, `.githooks/`, `Dockerfile`).** Imagem de deploy da API (Render), rotinas de backup e verificação de segredos, hooks locais e esteira de CI/CodeQL com Ruff, Bandit e Gitleaks.
@@ -106,7 +106,7 @@ npm --prefix frontend/sigweb-dashboard run dev
 
 Abra http://localhost:3000. A área restrita fica em http://localhost:3000/adm.
 
-Testes (11 suítes em `tests/`): `python -m unittest discover -s tests`
+Testes da API (em `tests/`): `python -m unittest discover -s tests`. Testes do site: `npm --prefix frontend/sigweb-dashboard test`
 
 ## Estrutura
 
@@ -117,7 +117,7 @@ Testes (11 suítes em `tests/`): `python -m unittest discover -s tests`
 | `data/` | dados originais (`raw`), tratados (`processed`) e produtos finais (`products`) |
 | `analysis/` | scripts de processamento, auditoria ISO, WMS, HAND e chuva CEMADEN/INMET |
 | `scripts/` | backup (`backup_sigweb.py`), geração de dados do mapa, hooks e verificação de segredos |
-| `tests/` | 11 arquivos de testes automatizados |
+| `tests/` | testes automatizados da API e dos dados |
 | `docs/` | documentação técnica, dissertação, operação e segurança (veja `docs/README.md`) |
 | `infra/` | modelo futuro de banco PostgreSQL/PostGIS (não usado hoje) |
 | `.github/workflows/` | automação de CI (`ci.yml`) e análise de segurança (`codeql.yml`) |

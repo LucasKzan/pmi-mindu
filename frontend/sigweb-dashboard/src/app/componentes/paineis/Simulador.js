@@ -1,7 +1,7 @@
 "use client";
 
 import { comUnidade, handSimulado, numeroBR } from '../../lib/formatar';
-import { contarPor } from '../../lib/totais';
+import { contarOpcao } from '../../lib/filtros';
 
 function Controle({ id, nome, valor, real, unidade, min, max, passo, inicial, marcas, mudar }) {
   return (
@@ -41,6 +41,7 @@ function Filtro({ nome, valor, mudar, children }) {
 /** Simulador de cota e chuva e filtros do mapa */
 export default function Simulador({
   setores,
+  filtros,
   filtroCurso,
   setFiltroCurso,
   filtroGrau,
@@ -63,7 +64,7 @@ export default function Simulador({
 }) {
   const simulando = cotaSimulada !== null || chuvaSimulada !== null || chuva24Simulada !== null;
   const botao = 'border border-slate-500 rounded px-3 py-1 cursor-pointer hover:bg-slate-100';
-  const conta = (campo, v) => `${v} (${contarPor(setores, campo, v)})`;
+  const conta = (filtro, v, nome = v) => `${nome} (${contarOpcao(setores, filtros, filtro, v)})`;
   return (
     <div className="px-5 py-4 overflow-y-auto space-y-6 flex-1">
       <section className="space-y-4">
@@ -106,7 +107,7 @@ export default function Simulador({
           <h3 className="text-lg font-semibold">Filtrar setores no mapa</h3>
           {temFiltroAtivo && (
             <button onClick={limparFiltros} className="underline cursor-pointer">
-              Limpar tudo
+              Limpar filtros
             </button>
           )}
         </div>
@@ -117,14 +118,14 @@ export default function Simulador({
           <option value="baixo_curso">Baixo Curso</option>
         </Filtro>
         <Filtro nome="Grau de risco" valor={filtroGrau} mudar={setFiltroGrau}>
-          <option value="TODOS">Todos ({setores?.length ?? '–'})</option>
-          <option value="Muito alto">{conta('grau_risco', 'Muito alto')}</option>
-          <option value="Alto">{conta('grau_risco', 'Alto')}</option>
+          <option value="TODOS">{conta('grau', 'TODOS', 'Todos')}</option>
+          <option value="Muito alto">{conta('grau', 'Muito alto')}</option>
+          <option value="Alto">{conta('grau', 'Alto')}</option>
         </Filtro>
         <Filtro nome="Tipo de processo" valor={filtroTipologia} mudar={setFiltroTipologia}>
           <option value="TODOS">Todos</option>
           {['Deslizamento', 'Enchente', 'Alagamento', 'Erosão', 'Inundação'].map((t) => (
-            <option key={t} value={t}>{conta('tipologia_principal', t)}</option>
+            <option key={t} value={t}>{conta('tipologia', t)}</option>
           ))}
         </Filtro>
         <Filtro nome="Bairro" valor={filtroBairro} mudar={setFiltroBairro}>

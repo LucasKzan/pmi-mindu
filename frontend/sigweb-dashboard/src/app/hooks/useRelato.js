@@ -11,12 +11,12 @@ import { coordsPorBairro } from '../lib/bairros';
 export function useRelato({ enviarAoMapa, ouvirPonto, abrirFormulario, fecharPaineis, aoEnviar, noMapaLivre }) {
   const [pickingPointOnMap, setPickingPointOnMap] = useState(false);
   const [pontoMarcadoManualmente, setPontoMarcadoManualmente] = useState(false);
-  const [relatoBairro, setRelatoBairro] = useState('CIDADE NOVA');
-  const [relatoNivel, setRelatoNivel] = useState('Água no joelho (30cm a 60cm)');
+  const [relatoBairro, setRelatoBairro] = useState('');
+  const [relatoNivel, setRelatoNivel] = useState('');
   const [relatoDesc, setRelatoDesc] = useState('');
   const [relatoTel, setRelatoTel] = useState('');
-  const [relatoLat, setRelatoLat] = useState(-3.0355);
-  const [relatoLng, setRelatoLng] = useState(-59.9625);
+  const [relatoLat, setRelatoLat] = useState('');
+  const [relatoLng, setRelatoLng] = useState('');
   const [enviandoRelato, setEnviandoRelato] = useState(false);
   const [feedbackCidadao, setFeedbackCidadao] = useState(null);
   const [usarCentroBairro, setUsarCentroBairro] = useState(false);
@@ -62,10 +62,10 @@ export function useRelato({ enviarAoMapa, ouvirPonto, abrirFormulario, fecharPai
     abrirFormulario();
   };
 
-  // Trocar o bairro só move a coordenada se o ponto não foi marcado
+  // Trocar o bairro só move a coordenada se a pessoa pediu o centro do bairro
   const escolherBairro = (bairro) => {
     setRelatoBairro(bairro);
-    if (!pontoMarcadoManualmente && coordsPorBairro[bairro]) {
+    if (usarCentroBairro && coordsPorBairro[bairro]) {
       setRelatoLat(coordsPorBairro[bairro][0]);
       setRelatoLng(coordsPorBairro[bairro][1]);
     }
@@ -77,6 +77,9 @@ export function useRelato({ enviarAoMapa, ouvirPonto, abrirFormulario, fecharPai
     if (marcado && coordsPorBairro[relatoBairro]) {
       setRelatoLat(coordsPorBairro[relatoBairro][0]);
       setRelatoLng(coordsPorBairro[relatoBairro][1]);
+    } else {
+      setRelatoLat('');
+      setRelatoLng('');
     }
   };
 
@@ -119,6 +122,10 @@ export function useRelato({ enviarAoMapa, ouvirPonto, abrirFormulario, fecharPai
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const dataResp = await resp.json();
       setRelatoDesc('');
+      setRelatoBairro('');
+      setRelatoNivel('');
+      setRelatoLat('');
+      setRelatoLng('');
       setPontoMarcadoManualmente(false);
       setUsarCentroBairro(false);
       aoEnviar();

@@ -3,16 +3,18 @@
 import { handSimulado, numeroBR } from '../lib/formatar';
 
 /** Três números acima do mapa; cada um muda o que o mapa destaca */
-export default function Indicadores({ totais, situacao, foco, aoFocar }) {
+export default function Indicadores({ totais, filtrando, situacao, foco, aoFocar }) {
   const emAtencao = situacao?.setores_sgb_criticos_count;
+  // Os filtros só valem para o primeiro número; os outros dois vêm do servidor, para a bacia toda
+  const escopo = filtrando ? ', bacia inteira' : '';
   const itens = [
-    ['RISCO', numeroBR(totais.pessoas), `pessoas em ${totais.setores} setores (SGB)`],
+    ['RISCO', numeroBR(totais.pessoas), `pessoas em ${totais.setores} setores ${filtrando ? 'filtrados' : '(SGB)'}`],
     [
       'ATENCAO',
       emAtencao ?? '–',
-      !situacao ? 'setores em atenção' : emAtencao == null ? 'setores em atenção, sem dados' : `setores em atenção por chuva, ${numeroBR(situacao.pessoas_expostas_momento)} pessoas`,
+      !situacao ? 'setores em atenção' : emAtencao == null ? 'setores em atenção, sem dados' : `setores em atenção por chuva, ${numeroBR(situacao.pessoas_expostas_momento)} pessoas${escopo}`,
     ],
-    ['INUNDACAO', situacao?.domicilios_afetados_cota == null ? '–' : numeroBR(situacao.domicilios_afetados_cota), handSimulado(situacao) ? 'domicílios, HAND simulado' : 'domicílios, modelo HAND'],
+    ['INUNDACAO', situacao?.domicilios_afetados_cota == null ? '–' : numeroBR(situacao.domicilios_afetados_cota), `${handSimulado(situacao) ? 'domicílios, HAND simulado' : 'domicílios, modelo HAND'}${escopo}`],
   ];
   return (
     <div className="grid grid-cols-3 border-b border-borda shrink-0">
