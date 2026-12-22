@@ -1,6 +1,4 @@
 import os
-import shutil
-import json
 import geopandas as gpd
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # raiz do projeto

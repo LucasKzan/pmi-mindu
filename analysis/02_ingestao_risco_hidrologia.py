@@ -1,7 +1,6 @@
 import os
 import json
 import requests
-import geopandas as gpd
 
 # Definindo caminhos
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -51,8 +50,6 @@ def mapear_risco_cprm():
     # ou diretamente do repositório de shapefiles da CPRM.
     # Como as URLs WFS mudam, em um ambiente de produção baixaríamos o shapefile oficial
     # de "Setorização de Risco Alto e Muito Alto" para o Amazonas.
-    
-    arquivo_local_mock = os.path.join(RAW_DATA_DIR, 'cprm_risco_manaus_mock.geojson')
     
     print("Atenção: Os dados de manchas de inundação detalhados (Cota de 100 anos)")
     print("geralmente requerem solicitação formal à Defesa Civil Municipal ou download")

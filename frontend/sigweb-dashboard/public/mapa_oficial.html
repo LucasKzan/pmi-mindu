@@ -623,7 +623,7 @@
             const limpa = String(url || '').replace(/\/+$/, ''); // evita "//api/..." (404)
             return APIS_PERMITIDAS.has(limpa) ? limpa : null;
         };
-        let API_URL = apiPermitida(urlParams.get('apiUrl')) || (
+        const API_URL = apiPermitida(urlParams.get('apiUrl')) || (
             ['localhost', '127.0.0.1'].includes(window.location.hostname) ? 'http://localhost:8000' : API_PUBLICADA
         );
 
@@ -791,13 +791,6 @@
             if (msg.type === 'SET_ADM_TOKEN') {
                 tokenAdm = msg.token || null;
                 carregarRelatosCienciaCidada(Boolean(tokenAdm));
-            }
-
-            // Configuração dinâmica da URL da API vinda do React
-            if (msg.type === 'SET_API_URL' && apiPermitida(msg.apiUrl)) {
-                API_URL = apiPermitida(msg.apiUrl);
-                carregarRelatosCienciaCidada();
-                carregarFocosQueimadasNASA();
             }
 
             const badge = document.getElementById('filter-indicator');

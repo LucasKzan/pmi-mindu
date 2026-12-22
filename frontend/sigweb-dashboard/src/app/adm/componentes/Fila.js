@@ -4,7 +4,6 @@ import { getApiUrl } from '../../config';
 
 /** Fila de moderação dos relatos */
 export default function Fila({
-  relatos,
   loading,
   filtroStatus,
   setFiltroStatus,

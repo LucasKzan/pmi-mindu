@@ -410,7 +410,6 @@ def executar_modelagem_completa():
 
             # Ordenação separada preservando empates (Seção 5.7.1)
             def ranquear(chave: str) -> dict:
-                valores = sorted({resultados_setor[c][chave] for c in setores_meta}, reverse=True)
                 ranks = {}
                 for c in setores_meta:
                     v = resultados_setor[c][chave]

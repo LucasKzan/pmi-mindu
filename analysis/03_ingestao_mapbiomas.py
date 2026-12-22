@@ -70,5 +70,5 @@ if __name__ == "__main__":
         print("\n=== Processo Finalizado ===")
         print("Os arquivos GeoTIFF baixados serão cruzados com a malha censitária")
         print("para provar a correlação entre bairros de alta renda e a supressão das APPs.")
-    except Exception as e:
+    except Exception:
         print("\nO script foi interrompido. Resolva a autenticação do Earth Engine e tente novamente.")
