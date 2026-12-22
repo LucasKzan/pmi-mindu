@@ -171,6 +171,8 @@ export default function Dashboard() {
   const situacao = telemetria?.analise_situacional;
   const meteo = telemetria?.telemetria_tempo_real?.meteorologia_manaus;
   const ana = telemetria?.telemetria_tempo_real?.ana_hidrologia;
+  const chuvaMedida = telemetria?.telemetria_tempo_real?.chuva_medida;
+  const nivelMindu = telemetria?.telemetria_tempo_real?.nivel_mindu;
   const arQueimadas = telemetria?.telemetria_tempo_real?.qualidade_ar_queimadas;
 
   const setoresFiltrados = useMemo(() => {
@@ -295,6 +297,7 @@ export default function Dashboard() {
         limparFiltros={limparFiltros}
         situacao={situacao}
         meteo={meteo}
+        chuvaMedida={chuvaMedida}
         arQueimadas={arQueimadas}
         temFiltroAtivo={temFiltroAtivo}
       />
@@ -379,13 +382,13 @@ export default function Dashboard() {
                 limparFiltros={limparFiltros}
                 listaBairros={listaBairros}
                 situacao={situacao}
-                meteo={meteo}
+                chuvaMedida={chuvaMedida}
                 temFiltroAtivo={temFiltroAtivo}
               />
             )}
 
             {activeTab === 'PROGNOSIS' && (
-              <Prognostico verNoMapa={verNoMapa} focarAlertas={focarAlertas} situacao={situacao} meteo={meteo} ana={ana} />
+              <Prognostico verNoMapa={verNoMapa} focarAlertas={focarAlertas} situacao={situacao} meteo={meteo} ana={ana} nivelMindu={nivelMindu} />
             )}
 
             {activeTab === 'GRAFICOS' && analytics && (

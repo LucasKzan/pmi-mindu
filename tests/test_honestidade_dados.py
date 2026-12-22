@@ -18,6 +18,7 @@ SEM_FONTE = ("sobreelevacao", "cota_efetiva", "domicilios_projetados", "leptospi
 SEM_REDE = {
     "buscar_telemetria_ana_manaus": {"cota_rio_negro_m": 20.0, "fonte_cota": "teste"},
     "buscar_meteorologia_tempo_real_manaus": {"chuva_momento_mm_h": 0.0, "previsao_24h_mm": 5.0},
+    "buscar_chuva_cemaden": {"max_1h_mm": 0.0, "max_24h_mm": 0.0},
     "buscar_qualidade_ar_queimadas_manaus": {},
     "buscar_focos_queimadas_nasa": [],
 }

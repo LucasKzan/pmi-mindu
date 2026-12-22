@@ -22,7 +22,7 @@ export default function Simulador({
   limparFiltros,
   listaBairros,
   situacao,
-  meteo,
+  chuvaMedida,
   temFiltroAtivo,
 }) {
   return (
@@ -99,7 +99,7 @@ export default function Simulador({
             <span className="font-black text-amber-400">
               {chuvaSimulada !== null
                 ? `${chuvaSimulada} mm/h`
-                : meteo?.chuva_momento_mm_h != null ? `${meteo.chuva_momento_mm_h} mm/h (Real)` : 'indisponível'}
+                : chuvaMedida?.max_1h_mm != null ? `${chuvaMedida.max_1h_mm} mm/h (Medido)` : 'indisponível'}
             </span>
           </div>
           <input
@@ -110,7 +110,7 @@ export default function Simulador({
             value={
               chuvaSimulada !== null
                 ? chuvaSimulada
-                : Math.round(meteo?.chuva_momento_mm_h || 0)
+                : Math.round(chuvaMedida?.max_1h_mm || 0)
             }
             onChange={(e) => {
               simular({ chuva: parseFloat(e.target.value) });
@@ -131,7 +131,7 @@ export default function Simulador({
             <span className="font-black text-amber-400">
               {chuva24Simulada !== null
                 ? `${chuva24Simulada} mm (Simulado)`
-                : meteo?.previsao_24h_mm != null ? `${meteo.previsao_24h_mm} mm (Previsto)` : 'indisponível'}
+                : chuvaMedida?.max_24h_mm != null ? `${chuvaMedida.max_24h_mm} mm (Medido)` : 'indisponível'}
             </span>
           </div>
           <input
@@ -140,7 +140,7 @@ export default function Simulador({
             min="0"
             max="150"
             step="5"
-            value={chuva24Simulada ?? Math.round(meteo?.previsao_24h_mm || 0)}
+            value={chuva24Simulada ?? Math.round(chuvaMedida?.max_24h_mm || 0)}
             onChange={(e) => {
               simular({ chuva24: parseFloat(e.target.value) });
             }}

@@ -9,6 +9,7 @@ export default function Prognostico({
   situacao,
   meteo,
   ana,
+  nivelMindu,
 }) {
   return (
     <div className="p-4 overflow-y-auto space-y-4 flex-1 text-sm">
@@ -61,7 +62,7 @@ export default function Prognostico({
               Igarapé do Mindu (Local)
             </span>
             <span className="text-base font-black text-amber-400">sem leitura</span>
-            <span className="block text-xs text-amber-200">Sem régua na ANA</span>
+            <span className="block text-xs text-amber-200">{nivelMindu?.texto || 'Régua do CEMADEN indisponível.'}</span>
           </div>
           <div>
             <span className="block text-xs font-bold text-emerald-200/80 uppercase">Área Suscetível (HAND)</span>

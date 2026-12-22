@@ -4,3 +4,15 @@ export const numeroBR = (v) => (v === null || v === undefined ? '—' : v.toLoca
 
 /** O arquivo do modelo HAND declara quando os valores são de teste */
 export const handSimulado = (situacao) => /simulad/i.test(situacao?.modelo_hand?.natureza_dados || '');
+
+/** "2026-12-21T22:10-04:00" -> "21/12 22:10", sempre em hora de Manaus */
+export const horaDaLeitura = (iso) =>
+  iso
+    ? new Date(iso).toLocaleString('pt-BR', {
+        timeZone: 'America/Manaus',
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).replace(',', '')
+    : 'sem leitura';

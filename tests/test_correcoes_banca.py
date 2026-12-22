@@ -35,15 +35,17 @@ class TestDisparoInicial(BaseAPI):
 
 class TestBoletim(BaseAPI):
     def test_boletim_usa_o_mesmo_nivel_do_site(self):
-        # 20 mm em 24h sem chuva agora: o site diz verde
+        # Sem chuva medida e com 45 mm previstos, a situação atual continua verde
         token = self.entrar()
-        meteo = {"previsao_24h_mm": 20.0, "chuva_momento_mm_h": 0.0, "temperatura_c": None,
+        meteo = {"previsao_24h_mm": 45.0, "chuva_momento_mm_h": 0.0, "temperatura_c": None,
                  "umidade_pct": None, "probabilidade_chuva_24h_pct": None}
         with mock.patch.object(main, "buscar_telemetria_ana_manaus", return_value={"cota_rio_negro_m": 20.0}), \
                 mock.patch.object(main, "buscar_meteorologia_tempo_real_manaus", return_value=meteo), \
+                mock.patch.object(main, "buscar_chuva_cemaden", return_value={"max_1h_mm": 0.0, "max_24h_mm": 0.0}), \
                 mock.patch.object(main, "disparar_telegram_broadcast", return_value={"status": "ok"}) as envio:
             self.assertEqual(chamar("POST", "/api/adm/telegram/disparar-boletim", {}, token=token)[0], 200)
-        esperado = main.calcular_diagnostico_prognostico(20.0, 0.0, 20.0)["nivel_alerta"]
+        esperado = main.calcular_diagnostico_prognostico(20.0, 0.0, 0.0)["nivel_alerta"]
+        self.assertIn("VERDE", esperado)
         self.assertIn(f"Estágio Operacional:</b> {esperado}\n", envio.call_args.kwargs["texto_html"])
 
 

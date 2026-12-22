@@ -5,12 +5,20 @@ Sem resposta, cada função devolve vazio ou None: nunca um valor substituto.
 import csv
 import io
 import json
-import time
 import urllib.request
 from cache import com_cache
 from datetime import datetime
 from datetime import timedelta
+from datetime import timezone
 from defusedxml import ElementTree as ET
+
+
+FUSO_MANAUS = timezone(timedelta(hours=-4))
+FUSO_BRASILIA = timezone(timedelta(hours=-3))
+
+
+def iso_manaus(data: datetime) -> str:
+    return data.astimezone(FUSO_MANAUS).isoformat(timespec="minutes")
 
 
 def _numero(valor, casas: int = 1):
@@ -31,10 +39,11 @@ def _soma_completa(valores: list, esperado: int):
 @com_cache(600, lambda r: r["online"])
 def buscar_telemetria_ana_manaus():
     """Cota do Rio Negro na ANA. Sem leitura real, devolve a cota como None (nunca um valor substituto)."""
-    hoje = datetime.now().strftime("%d/%m/%Y")
-    ontem = (datetime.now() - timedelta(days=2)).strftime("%d/%m/%Y")
+    agora = datetime.now(FUSO_BRASILIA)  # a ANA consulta e responde em hora de Brasília
+    hoje = agora.strftime("%d/%m/%Y")
+    ontem = (agora - timedelta(days=2)).strftime("%d/%m/%Y")
     url_ana = (
-        f"http://telemetriaws1.ana.gov.br/ServiceANA.asmx/DadosHidrometeorologicos"
+        f"https://telemetriaws1.ana.gov.br/ServiceANA.asmx/DadosHidrometeorologicos"
         f"?codEstacao=14990000&dataInicio={ontem}&dataFim={hoje}"
     )
     estacao = {
@@ -46,20 +55,34 @@ def buscar_telemetria_ana_manaus():
     }
     try:
         req = urllib.request.Request(url_ana, headers={"User-Agent": "PMI-MINDU/1.0"})
-        with urllib.request.urlopen(req, timeout=4.0) as resp:
+        # A ANA costuma levar de 4 a 8 segundos para responder
+        with urllib.request.urlopen(req, timeout=12.0) as resp:
             root = ET.fromstring(resp.read())
-            for item in root.iter("DadosHidrometereologicos"):
-                nivel_elem = item.find("Nivel")
-                data_elem = item.find("DataHora")
-                if nivel_elem is not None and nivel_elem.text and nivel_elem.text.strip():
-                    return {
-                        "online": True,
-                        "cota_rio_negro_m": round(float(nivel_elem.text.strip()) / 100.0, 2),
-                        "data_leitura": data_elem.text.strip() if data_elem is not None and data_elem.text else None,
-                        "fonte_cota": "ANA Hidrotelemetria (Estação 14990000 - Porto de Manaus) [ONLINE]",
-                        "natureza": "Observação",
-                        **estacao
-                    }
+        leituras = []
+        for item in root.iter("DadosHidrometereologicos"):
+            nivel = _numero(item.findtext("Nivel"), 2)
+            if nivel is not None:
+                hora = datetime.strptime(item.findtext("DataHora").strip(), "%Y-%m-%d %H:%M:%S").replace(tzinfo=FUSO_BRASILIA)
+                leituras.append((hora, round(nivel / 100.0, 2)))
+        if leituras:
+            leituras.sort()
+            hora, cota = leituras[-1]
+            # A comparação usa a leitura mais próxima de 24 h antes, com até 1 h de diferença
+            antes = min(leituras, key=lambda x: abs(hora - timedelta(hours=24) - x[0]))
+            comparavel = abs(hora - timedelta(hours=24) - antes[0]) <= timedelta(hours=1)
+            return {
+                "online": True,
+                "cota_rio_negro_m": cota,
+                "data_leitura": iso_manaus(hora),
+                "variacao_24h_m": round(cota - antes[1], 2) if comparavel else None,
+                "serie": [
+                    {"hora": iso_manaus(h), "nivel_m": n}
+                    for h, n in leituras if h.minute == 0 or h == hora
+                ],
+                "fonte_cota": "ANA Hidrotelemetria (Estação 14990000 - Porto de Manaus) [ONLINE]",
+                "natureza": "Observação",
+                **estacao
+            }
     except Exception:
         pass
 
@@ -67,6 +90,8 @@ def buscar_telemetria_ana_manaus():
         "online": False,
         "cota_rio_negro_m": None,
         "data_leitura": None,
+        "variacao_24h_m": None,
+        "serie": [],
         "fonte_cota": "ANA indisponível: sem leitura da estação 14990000",
         "natureza": "Sem dados",
         **estacao
@@ -283,20 +308,15 @@ def buscar_infraestrutura_osm_mindu():
 
 
 # Cache em memória para focos de calor da NASA FIRMS (evita bater na NASA toda hora)
-_CACHE_QUEIMADAS_NASA = {"timestamp": 0.0, "dados": None}
 
 
-def buscar_focos_queimadas_nasa(raio_amplo: bool = False):
+@com_cache(900, lambda r: r is not None)
+def buscar_focos_queimadas_nasa():
     """
     Conecta ao Open Data da NASA FIRMS (Satélite NOAA-20 / Sensor VIIRS 375m; o Suomi NPP deixou de entregar dados)
     para extrair focos de queimada/anomalias térmicas em tempo real.
     Filtra para o Estado do Amazonas e para o raio metropolitano de Manaus.
     """
-    global _CACHE_QUEIMADAS_NASA
-    agora_ts = time.time()
-    if _CACHE_QUEIMADAS_NASA["dados"] is not None and (agora_ts - _CACHE_QUEIMADAS_NASA["timestamp"] < 900): # 15 min cache
-        return _CACHE_QUEIMADAS_NASA["dados"]
-
     url_nasa = "https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_South_America_7d.csv"
     itens = []
     linhas_lidas = 0
@@ -334,7 +354,6 @@ def buscar_focos_queimadas_nasa(raio_amplo: bool = False):
     # Arquivo sem nenhuma detecção em toda a América do Sul indica falha da fonte, não ausência de focos
     if linhas_lidas == 0:
         return None
-    _CACHE_QUEIMADAS_NASA = {"timestamp": agora_ts, "dados": itens}
     return itens
 
 

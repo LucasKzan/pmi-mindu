@@ -70,4 +70,10 @@ O diagnóstico (`calcular_diagnostico_prognostico` em `backend/api/main.py`) com
 | Chuva em 1 h | 15 mm | 40 mm | Critério exploratório do projeto |
 | Chuva em 24 h | 30 mm | 60 mm | Critério exploratório do projeto |
 
+**Medido e previsto não se misturam.** A situação atual usa a chuva medida: o maior valor entre os pluviômetros do CEMADEN de Flores, Jorge Teixeira, Cidade de Deus, Bairro da União e Igarapé do Mindu. Leitura com mais de 2 horas não entra. A chuva prevista (modelo Open-Meteo) só aparece no prognóstico de 24 h. Fonte fora do ar aparece como "indisponível", sem valor substituto.
+
+**Régua do Mindu.** O CEMADEN tem uma estação no igarapé (130260302H). Entre 18 e 22/12/2026, as 97 leituras consultadas repetiram 35,001, por isso o sistema informa "sensor possivelmente travado" e não mostra nível.
+
+**Horários.** O CEMADEN informa em UTC; a ANA e o INMET, em hora de Brasília. O sistema converte tudo para a hora de Manaus.
+
 A sobrelevação do igarapé (0,065 × chuva por hora + 0,018 × chuva em 24 h), as projeções de 24 h, a fração municipal da dengue e o risco de leptospirose foram retirados em dezembro de 2026, por não terem referência que os sustente. Os valores do modelo HAND aparecem na tela como "dado simulado para teste" até serem calculados com relevo real.

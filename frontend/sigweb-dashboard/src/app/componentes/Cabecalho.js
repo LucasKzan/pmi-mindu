@@ -1,6 +1,6 @@
 "use client";
 
-import { comUnidade } from '../lib/formatar';
+import { comUnidade, horaDaLeitura } from '../lib/formatar';
 
 /** Barra superior: identidade, telemetria e ações principais */
 export default function Cabecalho({
@@ -20,6 +20,7 @@ export default function Cabecalho({
   limparFiltros,
   situacao,
   meteo,
+  chuvaMedida,
   arQueimadas,
   temFiltroAtivo,
 }) {
@@ -93,16 +94,28 @@ export default function Cabecalho({
         {/* Meteorologia Manaus */}
         <div
           className="flex items-center gap-2 px-3.5 h-full text-emerald-100 font-semibold cursor-help hover:bg-[#133527] transition-colors text-xs"
-          title="Condições do tempo em Manaus (Open-Meteo, modelo de previsão): exibe temperatura do ar (°C), umidade relativa (%) e taxa de precipitação instantânea (mm/h) sobre Manaus."
+          title="Condições do tempo em Manaus (Open-Meteo, modelo de previsão): temperatura do ar (°C) e umidade relativa (%)."
         >
           <svg className="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
           </svg>
           <span>
             {meteo?.online
-              ? `${comUnidade(meteo.temperatura_c, '°C')} • ${comUnidade(meteo.umidade_pct, '%')} • ${comUnidade(meteo.chuva_momento_mm_h, ' mm/h')}`
+              ? `${comUnidade(meteo.temperatura_c, '°C')} • ${comUnidade(meteo.umidade_pct, '%')}`
               : 'Meteorologia indisponível'}
           </span>
+        </div>
+
+        {/* Chuva medida nos pluviômetros da bacia */}
+        <div
+          className="flex items-center gap-1.5 px-3 h-full text-cyan-100 font-semibold cursor-help hover:bg-[#133527] transition-colors text-xs whitespace-nowrap"
+          title={
+            chuvaMedida?.online
+              ? `Maior chuva medida em 1 hora nos pluviômetros do CEMADEN na bacia (${chuvaMedida.estacao_1h}). Última leitura: ${horaDaLeitura(chuvaMedida.ultima_leitura)}.`
+              : 'Nenhum pluviômetro do CEMADEN na bacia com leitura nas últimas 2 horas.'
+          }
+        >
+          <span>Chuva 1 h: {comUnidade(chuvaMedida?.max_1h_mm, ' mm')}</span>
         </div>
 
         {/* Cota Rio Negro (Estação 14990000) */}
