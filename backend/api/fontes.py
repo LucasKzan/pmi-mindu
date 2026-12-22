@@ -128,6 +128,7 @@ def buscar_meteorologia_tempo_real_manaus():
             )
             janela = slice(0, 0) if inicio is None else slice(inicio, inicio + 24)
             precip_hourly = hourly.get("precipitation", [])[janela]
+            horas = hourly.get("time", [])[janela]
             prob_hourly = hourly.get("precipitation_probability", [])[janela]
             chuva_prox_6h = _soma_completa(precip_hourly[:6], 6)
             chuva_prox_24h = _soma_completa(precip_hourly, 24)
@@ -147,6 +148,9 @@ def buscar_meteorologia_tempo_real_manaus():
                 "previsao_6h_mm": chuva_prox_6h,
                 "previsao_24h_mm": chuva_prox_24h,
                 "probabilidade_chuva_24h_pct": prob_max_24h,
+                "previsao_horaria": [
+                    {"hora": f"{hora}-04:00", "mm": mm} for hora, mm in zip(horas, precip_hourly, strict=False)
+                ],
                 "previsao_3_dias": [
                     {"data": daily_dates[i], "chuva_prevista_mm": daily_sums[i]}
                     for i in range(min(len(daily_dates), len(daily_sums)))
@@ -163,6 +167,7 @@ def buscar_meteorologia_tempo_real_manaus():
             "previsao_6h_mm": None,
             "previsao_24h_mm": None,
             "probabilidade_chuva_24h_pct": None,
+            "previsao_horaria": [],
             "previsao_3_dias": []
         }
 

@@ -321,6 +321,11 @@ def _cor_por_limiares(cota_rio_m: float | None, chuva_1h_mm: float | None, chuva
     return "emerald"
 
 
+def _gatilhos_ativos(cota_rio_m: float | None, chuva_1h_mm: float | None, chuva_24h_mm: float | None) -> list[str]:
+    valores = {"cota_rio_m": cota_rio_m, "chuva_1h_mm": chuva_1h_mm, "chuva_24h_mm": chuva_24h_mm}
+    return [nome for nome, v in valores.items() if v is not None and v >= LIMIARES[nome]["alerta"]]
+
+
 def _prognostico(cor_atual: str, cota_rio_m: float | None, previsao_24h_mm: float | None) -> dict:
     """O que pode vir nas próximas 24 h, só com a chuva prevista pelo modelo."""
     if previsao_24h_mm is None:
@@ -415,6 +420,9 @@ def calcular_diagnostico_prognostico(
             pessoas_afetadas_agora += s["pessoas"]
             edificacoes_afetadas_agora += s["edificacoes"]
 
+    # Ordem de atenção: grau de risco do SGB e, depois, número de pessoas (critério exploratório do projeto)
+    setores_criticos.sort(key=lambda s: (s["grau_risco"].lower() != "muito alto", -s["pessoas"]))
+
     if cor_gatilho == "red":
         nivel_alerta = "EMERGÊNCIA (VERMELHO)"
         cor_alerta = "red"
@@ -491,6 +499,9 @@ def calcular_diagnostico_prognostico(
         "dados_completos": dados_completos,
         "cor_alerta": cor_alerta,
         "cota_rio_negro_m": cota_rio_m,
+        "chuva_1h_mm": chuva_mm_h,
+        "chuva_24h_mm": chuva_24h_mm,
+        "gatilhos_ativos": _gatilhos_ativos(cota_rio_m, chuva_mm_h, chuva_24h_mm),
         "domicilios_afetados_cota": domicilios_atingidos_agora,
         "area_inundada_estimada_km2": None if area_inundada_km2 is None else round(area_inundada_km2, 2),
         "modelo_hand": {
