@@ -1,6 +1,5 @@
 import os
 import geobr
-import geopandas as gpd
 
 # Definindo caminhos
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

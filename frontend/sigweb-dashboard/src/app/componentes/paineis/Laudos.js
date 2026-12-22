@@ -12,7 +12,8 @@ export default function Laudos({
   setBuscaTexto,
   setorSelecionado,
   setSetorSelecionado,
-  setoresFiltrados,
+  laudos,
+  filtrando,
   focarSetorNoMapa,
 }) {
   return (
@@ -22,6 +23,7 @@ export default function Laudos({
           type="text"
           value={buscaTexto}
           onChange={(e) => setBuscaTexto(e.target.value)}
+          aria-label="Buscar nos laudos"
           placeholder="Buscar rua, bairro ou palavra do laudo"
           className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded focus:outline-none focus:border-blue-600 font-medium"
         />
@@ -44,7 +46,17 @@ export default function Laudos({
       )}
 
       <div className="flex-1 overflow-y-auto divide-y divide-gray-100">
-        {setoresFiltrados.map((s) => (
+        {laudos.length === 0 && (
+          <p role="status" className="px-5 py-4">
+            Nenhum laudo encontrado{filtrando && ' com os filtros ativos'}.{' '}
+            {buscaTexto && (
+              <button onClick={() => setBuscaTexto('')} className="underline cursor-pointer">
+                Limpar busca
+              </button>
+            )}
+          </p>
+        )}
+        {laudos.map((s) => (
           <button
             key={s.cod_setor}
             onClick={() => focarSetorNoMapa(s)}

@@ -120,10 +120,13 @@ export default function Cidadao({
               2. Bairro Detectado / Informado:
             </label>
             <select
+              required
               value={relatoBairro}
               onChange={(e) => escolherBairro(e.target.value)}
               className="w-full bg-white border border-slate-300 rounded px-3 py-2 text-sm font-semibold text-slate-700"
             >
+              <option value="" disabled>Escolha o bairro</option>
+              {relatoBairro && !coordsPorBairro[relatoBairro] && <option value={relatoBairro}>{relatoBairro}</option>}
               {Object.keys(coordsPorBairro).map((b) => (
                 <option key={b} value={b}>
                   {b}
@@ -137,10 +140,12 @@ export default function Cidadao({
               3. Severidade / Nível da Água:
             </label>
             <select
+              required
               value={relatoNivel}
               onChange={(e) => setRelatoNivel(e.target.value)}
               className="w-full bg-white border border-slate-300 rounded px-3 py-2 text-sm font-medium text-slate-700"
             >
+              <option value="" disabled>Escolha o nível</option>
               <option value="Lâmina na rua / Tornozelo (até 15cm)">
                 Lâmina na rua / Tornozelo (até 15cm)
               </option>
@@ -181,10 +186,11 @@ export default function Cidadao({
             <input
               type="checkbox"
               checked={usarCentroBairro}
+              disabled={!coordsPorBairro[relatoBairro]}
               onChange={(e) => confirmarCentroBairro(e.target.checked)}
               className="mt-0.5"
             />
-            <span>Não marquei no mapa: usar o centro do bairro <b>{relatoBairro}</b> como local aproximado.</span>
+            <span>Não marquei no mapa: usar o centro do bairro {relatoBairro && <b>{relatoBairro}</b>} como local aproximado.</span>
           </label>
         )}
 

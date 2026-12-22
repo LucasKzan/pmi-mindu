@@ -31,7 +31,8 @@ import { coordsPorBairro } from './lib/bairros';
 import { emitirBoletimPDF } from './lib/boletim';
 import { estacoesNoMapa } from './lib/estacoes';
 import { exportarGraficosPNG } from './lib/exportarGraficos';
-import { AO_LADO_DO_MAPA } from './lib/telas';
+import { buscarLaudos, filtrarSetores, temFiltro } from './lib/filtros';
+import { AO_LADO_DO_MAPA, TITULOS, grupoDaTela } from './lib/telas';
 
 export default function Dashboard() {
   const [analytics, setAnalytics] = useState(null);
@@ -186,25 +187,12 @@ export default function Dashboard() {
     });
   }, [setoresEmAtencao, chuvaMedida, emSimulacao, sendToMap]);
 
-  const setoresFiltrados = useMemo(() => {
-    if (!analytics?.setores_risco) return [];
-    return analytics.setores_risco.filter((s) => {
-      if (filtroCurso !== 'TODOS' && s.codigo_curso !== filtroCurso) return false;
-      if (filtroGrau !== 'TODOS' && s.grau_risco.toLowerCase() !== filtroGrau.toLowerCase()) return false;
-      if (filtroTipologia !== 'TODOS' && s.tipologia_principal.toLowerCase() !== filtroTipologia.toLowerCase()) return false;
-      if (filtroBairro !== 'TODOS' && s.bairro !== filtroBairro) return false;
-      if (buscaTexto.trim() !== '') {
-        const q = buscaTexto.toLowerCase();
-        const match =
-          s.local.toLowerCase().includes(q) ||
-          s.bairro.toLowerCase().includes(q) ||
-          s.cod_setor.toLowerCase().includes(q) ||
-          s.descricao.toLowerCase().includes(q);
-        if (!match) return false;
-      }
-      return true;
-    });
-  }, [analytics, filtroCurso, filtroGrau, filtroTipologia, filtroBairro, buscaTexto]);
+  const filtros = useMemo(
+    () => ({ curso: filtroCurso, grau: filtroGrau, tipologia: filtroTipologia, bairro: filtroBairro }),
+    [filtroCurso, filtroGrau, filtroTipologia, filtroBairro]
+  );
+  const setoresFiltrados = useMemo(() => filtrarSetores(analytics?.setores_risco, filtros), [analytics, filtros]);
+  const laudos = useMemo(() => buscarLaudos(setoresFiltrados, buscaTexto), [setoresFiltrados, buscaTexto]);
 
   const totaisFiltrados = useMemo(() => {
     const pessoas = setoresFiltrados.reduce((acc, s) => acc + s.pessoas, 0);
@@ -228,8 +216,7 @@ export default function Dashboard() {
     chuva24Simulada !== null ? `${chuva24Simulada} mm em 24 h` : null,
   ].filter(Boolean).join(', ') || 'valores informados no simulador';
 
-  const temFiltro = [filtroCurso, filtroGrau, filtroTipologia, filtroBairro].some((f) => f !== 'TODOS');
-  const temFiltroAtivo = temFiltro || cotaSimulada !== null || chuvaSimulada !== null || chuva24Simulada !== null;
+  const filtrando = temFiltro(filtros);
 
   // Fecha o painel para mostrar no mapa o resultado de uma ação
   const verNoMapa = (acao) => {
@@ -247,15 +234,32 @@ export default function Dashboard() {
     setFiltroGrau('TODOS');
     setFiltroTipologia('TODOS');
     setFiltroBairro('TODOS');
-    setBuscaTexto('');
-    voltarAoTempoReal();
-    mudarFoco('TODOS');
   };
 
   const abrirSetor = (setor) => {
     setSetorAberto(setor?.cod_setor ?? null);
     sendToMap(setor ? { type: 'ZOOM_SECTOR', lat: setor.lat, lng: setor.lng, cod_setor: setor.cod_setor } : { type: 'VER_BACIA' });
   };
+
+  // Ao sair de Setores, por qualquer caminho, o mapa deixa o setor escolhido e volta à bacia
+  const [grupoAnterior, setGrupoAnterior] = useState(null);
+  const grupo = tela && grupoDaTela(tela);
+  if (grupo !== grupoAnterior) {
+    setGrupoAnterior(grupo);
+    if (grupoAnterior === 'GERAL') {
+      setSetorSelecionado(null);
+      setSetorAberto(null);
+    }
+  }
+  useEffect(() => {
+    if (grupo !== 'GERAL') return undefined;
+    return () => sendToMap({ type: 'VER_BACIA' });
+  }, [grupo, sendToMap]);
+
+  // Nome da tela na aba do navegador
+  useEffect(() => {
+    document.title = activeTab ? `${TITULOS[activeTab]} | SIGWEB Mindu` : 'SIGWEB Mindu: situação da bacia (Manaus/AM)';
+  }, [activeTab]);
 
   const focarSetorNoMapa = (setor) => {
     setSetorSelecionado(setor);
@@ -285,7 +289,7 @@ export default function Dashboard() {
         ar={arQueimadas}
         fontes={fontes}
         relatosCount={relatosCount}
-        temFiltroAtivo={temFiltro}
+        temFiltroAtivo={filtrando}
         limparFiltros={limparFiltros}
         abrir={irPara}
         emitirBoletim={emitirBoletim}
@@ -299,7 +303,7 @@ export default function Dashboard() {
         <main className="relative flex-1 min-w-0 min-h-0 flex">
           <div className="flex-1 min-w-0 flex max-md:block max-md:overflow-y-auto">
             <div className="flex-1 min-w-0 flex flex-col">
-              <Indicadores totais={totaisFiltrados} situacao={situacao} foco={foco} aoFocar={(modo) => mudarFoco(foco === modo ? 'TODOS' : modo)} />
+              <Indicadores totais={totaisFiltrados} filtrando={filtrando} situacao={situacao} foco={foco} aoFocar={(modo) => mudarFoco(foco === modo ? 'TODOS' : modo)} />
               <div className="relative flex-1 min-h-0 max-md:flex-none max-md:h-[52dvh]">
                 {tela !== null && (
                   <iframe
@@ -309,7 +313,7 @@ export default function Dashboard() {
                     title="Mapa da sub-bacia do Mindu"
                   />
                 )}
-                <BuscaBairro aoEscolher={navegarParaBairro} />
+                <BuscaBairro aoEscolher={navegarParaBairro} aoLimpar={() => sendToMap({ type: 'LIMPAR_BAIRRO' })} />
                 {pickingPointOnMap && (
                   <div role="status" className="absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-white text-mata px-4 py-2 rounded border-2 border-mata flex items-center gap-3">
                     Clique no mapa, na rua alagada.
@@ -360,6 +364,7 @@ export default function Dashboard() {
             {activeTab === 'SIMULADOR' && (
               <Simulador
                 setores={analytics?.setores_risco}
+                filtros={filtros}
                 filtroCurso={filtroCurso}
                 setFiltroCurso={setFiltroCurso}
                 filtroGrau={filtroGrau}
@@ -378,7 +383,7 @@ export default function Dashboard() {
                 situacao={situacao}
                 cotaMedida={ana?.cota_rio_negro_m}
                 chuvaMedida={chuvaMedida}
-                temFiltroAtivo={temFiltroAtivo}
+                temFiltroAtivo={filtrando}
               />
             )}
 
@@ -397,7 +402,7 @@ export default function Dashboard() {
                 setFiltroBairro={setFiltroBairro}
                 verNoMapa={verNoMapa}
                 exportarGraficosPNG={() => exportarGraficosPNG({ analytics })}
-                temFiltroAtivo={temFiltroAtivo}
+                temFiltroAtivo={filtrando}
               />
             )}
 
@@ -407,7 +412,8 @@ export default function Dashboard() {
                 setBuscaTexto={setBuscaTexto}
                 setorSelecionado={setorSelecionado}
                 setSetorSelecionado={setSetorSelecionado}
-                setoresFiltrados={setoresFiltrados}
+                laudos={laudos}
+                filtrando={filtrando}
                 focarSetorNoMapa={focarSetorNoMapa}
               />
             )}

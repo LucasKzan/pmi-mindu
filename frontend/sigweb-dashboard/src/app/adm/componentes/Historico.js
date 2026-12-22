@@ -2,7 +2,6 @@
 
 /** Relatos por dia e por bairro no período */
 export default function Historico({
-  relatos,
   historico,
   histDias,
   setHistDias,

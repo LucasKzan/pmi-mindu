@@ -7,24 +7,29 @@ import Icone from './Icone';
 const BAIRROS = Object.keys(coordsPorBairro);
 
 /** Busca de bairro flutuante sobre o mapa */
-export default function BuscaBairro({ aoEscolher }) {
+export default function BuscaBairro({ aoEscolher, aoLimpar }) {
   const [texto, setTexto] = useState('');
+  const [escolhido, setEscolhido] = useState(null); // continua no campo enquanto o contorno está no mapa
   const [aberta, setAberta] = useState(false);
-  const encontrados = BAIRROS.filter((b) => b.toLowerCase().includes(texto.toLowerCase()));
+  const encontrados = texto === escolhido ? BAIRROS : BAIRROS.filter((b) => b.toLowerCase().includes(texto.toLowerCase()));
 
   const limpar = () => {
     setTexto('');
     setAberta(false);
+    if (escolhido) aoLimpar();
+    setEscolhido(null);
   };
 
   const escolher = (bairro) => {
-    limpar();
+    setTexto(bairro);
+    setEscolhido(bairro);
+    setAberta(false);
     aoEscolher(bairro);
   };
 
   return (
     <div
-      className="absolute top-3 left-14 max-md:left-3 z-20 w-64 max-w-[calc(100%-9rem)]"
+      className="absolute top-3 left-3 z-20 w-64 max-w-[calc(100%-9rem)]"
       onKeyDown={(e) => {
         if (e.key === 'Escape' && aberta) {
           e.stopPropagation();
@@ -37,7 +42,10 @@ export default function BuscaBairro({ aoEscolher }) {
           <input
             type="text"
             value={texto}
-            onFocus={() => setAberta(true)}
+            onFocus={(e) => {
+              e.target.select();
+              setAberta(true);
+            }}
             onChange={(e) => {
               setTexto(e.target.value);
               setAberta(true);

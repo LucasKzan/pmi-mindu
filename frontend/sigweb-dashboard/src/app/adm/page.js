@@ -893,7 +893,6 @@ export default function AdminCuradoriaPage() {
 
             {abaAdm === 'FILA' && (
               <Fila
-                relatos={relatos}
                 loading={loading}
                 filtroStatus={filtroStatus}
                 setFiltroStatus={setFiltroStatus}
@@ -972,7 +971,6 @@ export default function AdminCuradoriaPage() {
             {/* MÓDULO: HISTÓRICO DE RELATOS POR PERÍODO */}
             {abaAdm === 'HISTORICO' && (
               <Historico
-                relatos={relatos}
                 historico={historico}
                 histDias={histDias}
                 setHistDias={setHistDias}

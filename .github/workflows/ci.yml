@@ -69,6 +69,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Lint
         run: npm run lint
+      - name: Testes
+        run: npm test
       - name: Build
         run: npm run build
       - name: Vulnerabilidades nas dependências (produção)
