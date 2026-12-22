@@ -39,6 +39,23 @@ class TestRioNegroSoComoNivel(unittest.TestCase):
         self.assertEqual(seco["codigos_setores_criticos"], cheio["codigos_setores_criticos"])
 
 
+class TestReferenciaDaCheiaDe2021(unittest.TestCase):
+    """Mancha oficial do SGB: aparece como fato passado, sem virar alerta nem contagem."""
+
+    def test_so_aparece_a_partir_da_cota_de_inundacao(self):
+        for cota, aparece in ((None, False), (27.49, False), (27.5, True), (30.02, True)):
+            referencia = main.calcular_diagnostico_prognostico(cota, 0.0, 0.0)["referencia_cheia_2021"]
+            self.assertEqual(referencia is not None, aparece, cota)
+
+    def test_cita_a_fonte_e_nao_soma_pessoas(self):
+        analise = main.calcular_diagnostico_prognostico(30.02, 0.0, 0.0)
+        referencia = analise["referencia_cheia_2021"]
+        self.assertEqual((referencia["cod_setor"], referencia["cota_cheia_m"]), ("AM_MANAUS_SR_173_SGB", 30.02))
+        self.assertEqual(referencia["local"], "Vila Amazonas, Nossa Senhora das Graças")
+        self.assertIn("rigeo.sgb.gov.br", referencia["fonte_url"])
+        self.assertEqual((analise["codigos_setores_criticos"], analise["pessoas_expostas_momento"]), ([], 0))
+
+
 class TestMotivoDaSituacao(unittest.TestCase):
     def test_diz_quais_valores_usou_e_o_que_passou_do_limiar(self):
         analise = main.calcular_diagnostico_prognostico(20.0, 22.0, 48.0)

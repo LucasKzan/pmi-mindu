@@ -147,6 +147,14 @@ export default function Situacao({
                 ? 'Nenhum setor em atenção por chuva. O nível do rio não indica quais setores seriam atingidos. Defesa Civil: 199.'
                 : 'Nenhum setor em atenção por chuva.'}</p>
         )}
+        {situacao?.referencia_cheia_2021 && (
+          <p className="mt-3">
+            Na cheia de 2021, com o rio em {comUnidade(situacao.referencia_cheia_2021.cota_cheia_m, ' m')}, a água alcançou parte da {situacao.referencia_cheia_2021.local}. É registro do passado, não previsão.{' '}
+            <a href={situacao.referencia_cheia_2021.fonte_url} target="_blank" rel="noreferrer" className={ELO}>
+              Mancha do SGB
+            </a>
+          </p>
+        )}
       </section>
 
       <div className="md:hidden px-4.5 pb-3.5 flex gap-5">

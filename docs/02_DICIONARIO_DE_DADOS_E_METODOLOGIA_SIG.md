@@ -70,6 +70,8 @@ O diagnóstico (`calcular_diagnostico_prognostico` em `backend/api/main.py`) com
 | Chuva em 1 h | 15 mm | 40 mm | Critério exploratório do projeto |
 | Chuva em 24 h | 30 mm | 60 mm | Critério exploratório do projeto |
 
+**Cheia de 2021 como referência.** Com o Rio Negro a partir de 27,50 m, a tela informa que a cheia de 2021 (30,02 m) alcançou parte do setor `AM_MANAUS_SR_173_SGB`, único da bacia que toca a mancha mapeada pelo SGB. É registro do passado: não ativa o setor nem soma pessoas. Ver `docs/09_COTAS_E_REGUA_DO_RIO_NEGRO.md`.
+
 **Medido e previsto não se misturam.** A situação atual usa a chuva medida: o maior valor entre os pluviômetros do CEMADEN de Flores, Jorge Teixeira, Cidade de Deus, Bairro da União e Igarapé do Mindu. Leitura com mais de 2 horas não entra. A chuva prevista (modelo Open-Meteo) só aparece no prognóstico de 24 h. Fonte fora do ar aparece como "indisponível", sem valor substituto.
 
 **Régua do Mindu.** O CEMADEN tem uma estação no igarapé (130260302H). Entre 18 e 22/12/2026, as 97 leituras consultadas repetiram 35,001, por isso o sistema informa "sensor possivelmente travado" e não mostra nível.
