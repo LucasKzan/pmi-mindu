@@ -4,7 +4,7 @@ import Icone from './Icone';
 
 const TOPICOS = [
   ['Situação', 'A coluna da direita diz como está agora e quais setores olhar primeiro. Toque em um setor para vê-lo no mapa. Os três números acima do mapa mudam o que ele destaca.'],
-  ['Como a lista é ordenada', 'Entram os setores do SGB cujo limiar de chuva, ou de nível do Rio Negro no Baixo Curso, foi atingido. Vale a maior chuva medida na bacia. Primeiro vem o grau de risco e depois o número de pessoas. É um critério exploratório do projeto.'],
+  ['Como a lista é ordenada', 'Entram os setores do SGB cujo limiar de chuva foi atingido. Vale a maior chuva medida na bacia. O Rio Negro entra só como nível, com as cotas de inundação do SGB, sem apontar setores. Primeiro vem o grau de risco e depois o número de pessoas. É um critério exploratório do projeto.'],
   ['Chuva por hora', 'Barra cheia é chuva medida pelo CEMADEN. Barra hachurada é previsão de modelo. Escolha o pluviômetro no título do gráfico ou no mapa, onde a posição deles é aproximada.'],
   ['Simulador', 'Mude o nível do rio e a chuva para ver quais setores entrariam em atenção. Uma faixa avisa que o cenário não é real.'],
   ['Relatar alagamento', 'Marque o ponto no mapa e descreva a situação. O relato só aparece depois da curadoria. Para enviar foto, use o bot do Telegram.'],

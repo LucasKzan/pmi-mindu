@@ -124,16 +124,11 @@ class TestValidacaoTecnicaPMIMindu(unittest.TestCase):
         self.assertAlmostEqual(res_ok["proporcao_indicacao_excedente"], 0.25, delta=0.001)
 
     def test_06_backend_nao_aplica_superficie_uniforme_rio_negro(self):
-        """Seção 5.6.4: nível alto do Rio Negro sem chuva NÃO deve ativar setores do Alto/Médio Curso."""
+        """Seção 5.6.4: nível alto do Rio Negro sem chuva NÃO ativa nenhum setor."""
         import main as api_main
         diag = api_main.calcular_diagnostico_prognostico(cota_rio_m=29.5, chuva_mm_h=0.0, chuva_24h_mm=0.0)
         self.assertIn("metadados_hidrometeorologicos_5_6_4", diag)
-        for s in diag["todos_setores_criticos"]:
-            self.assertIn(
-                "baixo",
-                (s.get("curso") or "").lower(),
-                f"Violação 5.6.4: setor fora do Baixo Curso ativado apenas pela cota do Rio Negro: {s.get('cod_setor')} ({s.get('curso')})",
-            )
+        self.assertEqual(diag["todos_setores_criticos"], [])
 
 
 if __name__ == "__main__":

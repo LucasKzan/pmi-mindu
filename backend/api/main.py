@@ -351,7 +351,6 @@ def calcular_diagnostico_prognostico(
     txt_chuva_24h = f"{chuva_24h_mm} mm/24h" if tem_chuva_24h else "indisponível"
     txt_previsao = f"{previsao_24h_mm} mm" if previsao_24h_mm is not None else "indisponível"
     # Para os gatilhos, dado ausente nunca dispara
-    cota_g = cota_rio_m if tem_cota else float("-inf")
     chuva_g = chuva_mm_h if tem_chuva else 0.0
     chuva24_g = chuva_24h_mm if tem_chuva_24h else 0.0
     analytics = carregar_analytics()
@@ -395,18 +394,12 @@ def calcular_diagnostico_prognostico(
 
     for s in setores:
         tipo = s["tipologia_principal"].lower()
-        curso_setor = (s.get("curso") or "").lower()
-        eh_baixo_curso = "baixo" in curso_setor
-        cota_setor = s.get("cota_m", 40)
         ativado = False
         motivo = ""
 
-        # Seção 5.6.4: Nível do Rio Negro atua apenas como condicionante de jusante no Baixo Curso,
-        # sem aplicação de superfície horizontal uniforme sobre toda a bacia.
-        if eh_baixo_curso and cota_g >= 27.5 and cota_setor <= cota_g:
-            ativado = True
-            motivo = f"Condicionante de jusante no Baixo Curso (nível Rio Negro {cota_rio_m}m; sem modelagem de remanso)"
-        elif ("enchente" in tipo or "inunda" in tipo or "alagamento" in tipo) and (chuva_g >= 15 or chuva24_g >= 35):
+        # Só a chuva ativa setores. O zero da régua do Porto de Manaus não coincide com a referência
+        # da cota do terreno, então o nível do Rio Negro não diz quais setores seriam atingidos.
+        if ("enchente" in tipo or "inunda" in tipo or "alagamento" in tipo) and (chuva_g >= 15 or chuva24_g >= 35):
             ativado = True
             motivo = "Condição pluvial elevada em setor SGB com tipologia de inundação/alagamento"
         elif ("deslizamento" in tipo or "eros" in tipo) and (chuva_g >= 25 or chuva24_g >= 45):

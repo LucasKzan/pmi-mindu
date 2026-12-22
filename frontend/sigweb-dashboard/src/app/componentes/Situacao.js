@@ -141,7 +141,11 @@ export default function Situacao({
             )}
           </>
         ) : (
-          <p className="text-apoio mt-1.5">{!situacao || situacao.cor_alerta === 'slate' ? 'Sem dados suficientes, não há lista.' : 'Nenhum setor em atenção.'}</p>
+          <p className="text-apoio mt-1.5">{!situacao || situacao.cor_alerta === 'slate'
+              ? 'Sem dados suficientes, não há lista.'
+              : situacao.gatilhos_ativos?.includes('cota_rio_m')
+                ? 'Nenhum setor em atenção por chuva. O nível do rio não indica quais setores seriam atingidos. Defesa Civil: 199.'
+                : 'Nenhum setor em atenção por chuva.'}</p>
         )}
       </section>
 

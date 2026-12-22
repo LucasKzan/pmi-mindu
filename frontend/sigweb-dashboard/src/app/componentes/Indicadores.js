@@ -10,7 +10,7 @@ export default function Indicadores({ totais, situacao, foco, aoFocar }) {
     [
       'ATENCAO',
       emAtencao ?? '–',
-      !situacao ? 'setores em atenção' : emAtencao == null ? 'setores em atenção, sem dados' : `setores em atenção, ${numeroBR(situacao.pessoas_expostas_momento)} pessoas`,
+      !situacao ? 'setores em atenção' : emAtencao == null ? 'setores em atenção, sem dados' : `setores em atenção por chuva, ${numeroBR(situacao.pessoas_expostas_momento)} pessoas`,
     ],
     ['INUNDACAO', situacao?.domicilios_afetados_cota == null ? '–' : numeroBR(situacao.domicilios_afetados_cota), handSimulado(situacao) ? 'domicílios, HAND simulado' : 'domicílios, modelo HAND'],
   ];

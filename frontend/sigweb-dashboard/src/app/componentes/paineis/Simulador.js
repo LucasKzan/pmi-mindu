@@ -91,7 +91,8 @@ export default function Simulador({
 
         {simulando && situacao && (
           <p className="border-l-4 border-[#2f6b1f] pl-3" role="status">
-            <b className="font-semibold">{numeroBR(situacao.setores_sgb_criticos_count)} setores</b> entrariam em atenção, com {numeroBR(situacao.pessoas_expostas_momento)} pessoas.
+            <b className="font-semibold">{numeroBR(situacao.setores_sgb_criticos_count)} setores</b> entrariam em atenção por chuva, com {numeroBR(situacao.pessoas_expostas_momento)} pessoas.
+            {situacao.gatilhos_ativos?.includes('cota_rio_m') && ' O rio passa da cota de inundação do SGB, mas o nível não indica quais setores seriam atingidos.'}
           </p>
         )}
         <p className="text-sm text-slate-600">

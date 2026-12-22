@@ -25,6 +25,20 @@ class TestOrdemDeAtencao(unittest.TestCase):
         self.assertEqual([s["cod_setor"] for s in analise["top_setores_criticos"]], analise["codigos_setores_criticos"][:15])
 
 
+class TestRioNegroSoComoNivel(unittest.TestCase):
+    """A régua do Porto e a cota do terreno têm referências verticais diferentes: não se comparam."""
+
+    def test_rio_na_cheia_de_2021_sem_chuva_da_alerta_mas_nao_aponta_setores(self):
+        analise = main.calcular_diagnostico_prognostico(30.02, 0.0, 0.0)
+        self.assertEqual((analise["cor_alerta"], analise["gatilhos_ativos"]), ("red", ["cota_rio_m"]))
+        self.assertEqual(analise["codigos_setores_criticos"], [])
+
+    def test_com_chuva_o_nivel_do_rio_nao_muda_a_lista(self):
+        seco, cheio = (main.calcular_diagnostico_prognostico(cota, 16.0, 0.0) for cota in (18.0, 30.02))
+        self.assertGreater(len(seco["codigos_setores_criticos"]), 0)
+        self.assertEqual(seco["codigos_setores_criticos"], cheio["codigos_setores_criticos"])
+
+
 class TestMotivoDaSituacao(unittest.TestCase):
     def test_diz_quais_valores_usou_e_o_que_passou_do_limiar(self):
         analise = main.calcular_diagnostico_prognostico(20.0, 22.0, 48.0)

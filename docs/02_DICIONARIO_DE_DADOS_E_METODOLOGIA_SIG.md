@@ -62,7 +62,7 @@ O acervo geoespacial original foi recebido em três sistemas de referência dist
 
 ## 3. Modelo Matemático de Diagnóstico e Prognóstico Altimétrico
 
-O diagnóstico (`calcular_diagnostico_prognostico` em `backend/api/main.py`) compara chuva e nível do Rio Negro com limiares e ativa setores de risco do SGB. O Rio Negro só ativa setores do Baixo Curso, sem superfície horizontal aplicada à bacia.
+O diagnóstico (`calcular_diagnostico_prognostico` em `backend/api/main.py`) compara chuva e nível do Rio Negro com limiares e ativa setores de risco do SGB. Só a chuva ativa setores. O nível do Rio Negro define alerta ou emergência pelas cotas do SGB, mas não aponta setores: o zero da régua do Porto de Manaus fica a -6,83 m de altitude (SGB) e não coincide com a referência da cota do terreno.
 
 | Gatilho | Alerta | Emergência | Origem |
 |---|---|---|---|
