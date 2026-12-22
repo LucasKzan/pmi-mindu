@@ -122,7 +122,7 @@ Porcentagem da área dos setores de risco que fica dentro de cada corte (drenage
 O HAND separa bem os dois tipos de processo: os setores com inundação, enchente, alagamento ou enxurrada ficam quase todos nas partes baixas, e os de deslizamento, nas encostas.
 
 ### Altitude dos domicílios
-O ANADEM está em média **16,0 m acima** da cota gravada nos pontos de domicílio (desvio padrão de 2,8 m). Uma diferença tão regular indica referências verticais diferentes; a hipótese, não confirmada, é que a hipsometria dos pesquisadores use altitude elipsoidal. Isso **não afeta o HAND**, que é uma diferença de alturas. Mas pode afetar qualquer tela que compare essas cotas com o nível do Rio Negro, e precisa ser investigado à parte.
+O ANADEM está em média **16,0 m acima** da cota gravada nos pontos de domicílio (desvio padrão de 2,8 m). O diagnóstico em `docs/09_COTAS_E_REGUA_DO_RIO_NEGRO.md` (branch `claude/nice-jones-2426cf`, ainda não integrada) atribui cerca de 11,9 m à referência vertical: a hipsometria muito provavelmente usa altura elipsoidal, o que falta confirmar com a autora. Os cerca de 4 m restantes não têm causa confirmada. Isso **não afeta o HAND**, que é uma diferença de alturas, mas essas cotas **não devem ser comparadas com a régua do Rio Negro**.
 
 ## Limites
 - **Erro vertical.** No Amazonas, o IBGE mediu erro médio quadrático de 4,50 m e diferença média de 1,67 m, com 521 pontos (ANA, 2025, Tabela 4). O corte de 2 m é o mais frágil. A própria ANA recomenda validação local em áreas de floresta tropical densa.
