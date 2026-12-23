@@ -62,7 +62,7 @@ export default function Dashboard() {
   });
 
   const { iframeRef, enviar: sendToMap, ouvirPonto } = useMapa({ aoEscolherEstacao: setEstacao });
-  const { fontes, series, atualizar: atualizarFontes } = useFontes();
+  const { fontes, series, carregando: carregandoFontes, atualizar: atualizarFontes } = useFontes();
 
   const {
     telemetria,
@@ -323,7 +323,7 @@ export default function Dashboard() {
                   </div>
                 )}
               </div>
-              <LinhaDoTempo series={series} previsao={meteo?.previsao_horaria} estacao={estacaoDoGrafico} escolherEstacao={setEstacao} agora={agora} />
+              <LinhaDoTempo series={series} previsao={meteo?.previsao_horaria} estacao={estacaoDoGrafico} escolherEstacao={setEstacao} agora={agora} carregando={carregandoFontes} />
             </div>
 
             {!AO_LADO_DO_MAPA.has(tela) && (
@@ -332,6 +332,9 @@ export default function Dashboard() {
                 chuva={chuvaMedida}
                 ana={ana}
                 meteo={meteo}
+                ar={arQueimadas}
+                relatosCount={relatosCount}
+                resumo={analytics?.resumo}
                 setores={setoresEmAtencao}
                 setorAberto={setorAberto}
                 abrirSetor={abrirSetor}

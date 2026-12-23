@@ -22,6 +22,7 @@ export default function Telegram({
       {/* CARTÃO DO QR CODE + BOTÃO DIRETO T.ME */}
       <div className="p-4 rounded bg-white border border-slate-300 flex flex-col sm:flex-row items-center gap-4">
         <div className="bg-white p-3 rounded border-2 border-slate-300 shrink-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(
               telegramInfo.link_canal || 'https://t.me/alertasigweb'

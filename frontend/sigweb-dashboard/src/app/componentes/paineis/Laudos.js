@@ -1,6 +1,6 @@
 "use client";
 
-import { numeroBR } from '../../lib/formatar';
+import { limparTextoSgb, plural } from '../../lib/formatar';
 
 function Grau({ grau }) {
   return <b className={`font-semibold ${grau.toLowerCase().includes('muito') ? 'text-[#a3140c]' : 'text-[#8a4b00]'}`}>Risco {grau.toLowerCase()}</b>;
@@ -32,16 +32,16 @@ export default function Laudos({
       {setorSelecionado && (
         <div className="px-5 py-3 border-b border-slate-300 shrink-0 max-h-[45%] overflow-y-auto space-y-1.5">
           <div className="flex justify-between items-start gap-3">
-            <h3 className="font-semibold">{setorSelecionado.local}</h3>
+            <h3 className="font-semibold">{limparTextoSgb(setorSelecionado.local)}</h3>
             <button onClick={() => setSetorSelecionado(null)} className="underline cursor-pointer shrink-0">
               Fechar laudo
             </button>
           </div>
           <p className="text-sm">
-            <Grau grau={setorSelecionado.grau_risco} />, {setorSelecionado.bairro}
+            <Grau grau={setorSelecionado.grau_risco} />, {limparTextoSgb(setorSelecionado.bairro)}
           </p>
-          <p className="text-sm">{setorSelecionado.descricao}</p>
-          <p className="text-sm"><b className="font-semibold">O que o SGB sugere:</b> {setorSelecionado.intervencao}</p>
+          <p className="text-sm">{limparTextoSgb(setorSelecionado.descricao)}</p>
+          <p className="text-sm"><b className="font-semibold">O que o SGB sugere:</b> {limparTextoSgb(setorSelecionado.intervencao)}</p>
         </div>
       )}
 
@@ -65,12 +65,12 @@ export default function Laudos({
               setorSelecionado?.cod_setor === s.cod_setor ? 'bg-slate-100 border-[#2f6b1f]' : 'border-transparent'
             }`}
           >
-            <span className="font-semibold">{s.local}</span>
+            <span className="font-semibold">{limparTextoSgb(s.local)}</span>
             <span className="block text-sm text-slate-700">
               <Grau grau={s.grau_risco} />, {s.tipologia.toLowerCase()}, {s.curso}
             </span>
             <span className="block text-sm text-slate-700">
-              {numeroBR(s.pessoas)} pessoas em {numeroBR(s.edificacoes)} edificações
+              {plural(s.pessoas, 'pessoa', 'pessoas')} em {plural(s.edificacoes, 'edificação', 'edificações')}
             </span>
           </button>
         ))}

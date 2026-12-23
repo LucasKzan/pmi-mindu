@@ -16,7 +16,9 @@
         .leaflet-container { font-family: inherit; }
         .legend {
             background: #fffffff0;
-            color: #1e2d25;
+            color: #14231c;
+            border: 1px solid #24503d;
+            box-shadow: 0 1px 4px rgba(8, 28, 21, 0.16);
             padding: 8px 14px;
             border-radius: 4px;
             font-size: 15px;
@@ -24,12 +26,17 @@
         .legend summary { cursor: pointer; font-weight: 600; }
         .legend span { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
         .legend i { width: 16px; height: 12px; border: 1px solid #0006; box-sizing: border-box; }
+        .leaflet-control-layers {
+            border: 1px solid #24503d !important;
+            box-shadow: 0 1px 4px rgba(8, 28, 21, 0.16);
+        }
         .leaflet-control-layers-toggle {
             background: none !important;
             width: auto !important;
             height: auto !important;
             padding: 6px 12px;
-            color: #14231c;
+            color: #14231c !important;
+            font-weight: 600;
             font-size: 16px;
             text-decoration: none;
         }
@@ -37,6 +44,18 @@
         .leaflet-control-layers-toggle span { display: none; }
         .leaflet-control-layers-expanded { font-size: 15px; line-height: 1.7; color: #14231c; }
         .leaflet-tooltip { font-size: 14px; }
+        .pluviometro-tip {
+            background: #081c15;
+            color: #f1f7f3;
+            border: 1px solid #24503d;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+            white-space: nowrap;
+        }
+        .leaflet-tooltip-top.pluviometro-tip::before { border-top-color: #081c15; }
         .pluviometro {
             display: grid;
             place-items: center;
@@ -49,7 +68,12 @@
             color: #0b2f5c;
             text-shadow: 0 0 3px #fff, 0 0 3px #fff;
         }
-        .pluviometro.sem-leitura { background: #ffffffd0; border: 2px dashed #70766a; color: #4d5f55; }
+        .pluviometro.sem-leitura {
+            background: #f8fafce6;
+            border: 2px dashed #475569;
+            color: #1e293b;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+        }
         .com-balao .legend { visibility: hidden; }
         .leaflet-popup-content-wrapper { color: #14231c; border-radius: 4px; padding: 0; overflow: hidden; }
         .leaflet-popup-content { margin: 0; line-height: 1.5; }
@@ -195,6 +219,7 @@
         map.createPane('alertasPane');
         map.getPane('alertasPane').style.zIndex = 650;
         map.getPane('alertasPane').style.pointerEvents = 'auto';
+        map.getPane('tooltipPane').style.zIndex = 700;
 
         const esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
             attribution: 'Tiles &copy; Esri',
@@ -603,7 +628,17 @@
                     alt: `Pluviômetro ${e.nome}`,
                     pane: 'alertasPane'
                 })
-                    .bindTooltip(`${escaparHtml(e.nome)}: ${e.mm == null ? 'sem leitura recente' : texto + ' mm em 24 h'}<br>Posição aproximada, dentro do bairro`)
+                    .bindTooltip(
+                        `${escaparHtml(e.nome)} · ${e.mm == null ? 'sem leitura' : texto + ' mm (24 h)'}`,
+                        { direction: 'top', offset: [0, -Math.round(d / 2) - 4], className: 'pluviometro-tip', opacity: 0.96 }
+                    )
+                    .bindPopup(`
+                        <div class="sig-popup-card" style="min-width: 220px;">
+                            <div class="sig-popup-header">Pluviômetro · ${escaparHtml(e.nome)}</div>
+                            <div class="sig-popup-row"><span>Chuva (24 h):</span><strong>${e.mm == null ? 'Sem leitura recente' : texto + ' mm'}</strong></div>
+                            <p style="margin: 8px 0 0; font-size: 12px; color: #475569;">Posição aproximada, dentro do bairro. Gráfico atualizado abaixo.</p>
+                        </div>
+                    `)
                     .on('click', () => window.parent.postMessage({ type: 'ESTACAO_CLICADA', id: e.id }, window.location.origin))
                     .addTo(grpPluviometros);
             });

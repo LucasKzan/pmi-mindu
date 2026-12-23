@@ -134,7 +134,7 @@ export default function AdminCuradoriaPage() {
     }
   };
 
-  const carregarRelatos = () => {
+  const carregarRelatos = useCallback(() => {
     setLoading(true);
     fetchAdm('/api/adm/relatos')
       .then((r) => r.json())
@@ -145,9 +145,9 @@ export default function AdminCuradoriaPage() {
         setLoading(false);
       })
       .catch(() => setLoading(false));
-  };
+  }, [fetchAdm]);
 
-  const carregarTelegramStatus = () => {
+  const carregarTelegramStatus = useCallback(() => {
     fetchAdm('/api/adm/telegram/status')
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
@@ -162,7 +162,7 @@ export default function AdminCuradoriaPage() {
         }
       })
       .catch(() => {});
-  };
+  }, [fetchAdm]);
 
   useEffect(() => {
     if (!autenticado) return;
@@ -172,7 +172,7 @@ export default function AdminCuradoriaPage() {
       carregarTelegramStatus();
     }, 0);
     return () => clearTimeout(t);
-  }, [autenticado]);
+  }, [autenticado, carregarRelatos, carregarTelegramStatus]);
 
   useEffect(() => {
     if (!(autenticado && abaAdm === 'HISTORICO')) return;

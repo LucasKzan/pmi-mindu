@@ -2,6 +2,21 @@
 export const comUnidade = (v, unidade) => (v === null || v === undefined ? 'indisponível' : `${v.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}${unidade}`);
 export const numeroBR = (v) => (v === null || v === undefined ? '—' : v.toLocaleString('pt-BR'));
 
+/** Concordância simples de singular e plural para contagens exibidas na interface */
+export const plural = (n, singular, pluralForma) =>
+  n == null ? '—' : `${numeroBR(Number(n))} ${Number(n) === 1 ? singular : pluralForma}`;
+
+/** Limpa espaços e pontuação inconsistentes vindos dos laudos brutos do SGB */
+export const limparTextoSgb = (texto) => {
+  if (!texto) return '';
+  return String(texto)
+    .replace(/\s+([.,;:])/g, '$1')
+    .replace(/([.,;])([A-Za-zÀ-ÿ])/g, '$1 $2')
+    .replace(/([a-zà-ÿ])([A-ZÀ-Ý])/g, '$1 $2')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+};
+
 /** O arquivo do modelo HAND declara quando os valores são de teste */
 export const handSimulado = (situacao) => /simulad/i.test(situacao?.modelo_hand?.natureza_dados || '');
 

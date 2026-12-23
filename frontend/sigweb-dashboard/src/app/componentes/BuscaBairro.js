@@ -38,7 +38,7 @@ export default function BuscaBairro({ aoEscolher, aoLimpar }) {
       }}
     >
       <div className="relative">
-        <div className="bg-white text-mata border border-[#70766a] rounded flex items-center">
+        <div className="bg-white text-[#14231c] border border-[#24503d] rounded shadow-xs flex items-center">
           <input
             type="text"
             value={texto}
@@ -67,7 +67,7 @@ export default function BuscaBairro({ aoEscolher, aoLimpar }) {
         {aberta && (
           <>
             <div className="fixed inset-0 z-10" onClick={() => setAberta(false)} />
-            <div className="absolute top-full left-0 right-0 mt-1 bg-white text-mata border border-[#70766a] rounded z-20 max-h-64 overflow-y-auto">
+            <div className="absolute top-full left-0 right-0 mt-1 bg-white text-[#14231c] border border-[#24503d] rounded shadow-xs z-20 max-h-64 overflow-y-auto">
               {encontrados.map((b) => (
                 <button
                   key={b}

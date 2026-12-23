@@ -37,14 +37,14 @@ A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (2
 
 ```
  Fontes públicas ──► API (FastAPI) ◄──► Site (Next.js + mapa Leaflet)
- ANA, Open-Meteo,       │   │
- INMET, NASA FIRMS, OSM │   └──► Bot do Telegram (alertas e recebimento de relatos)
-                        │
-                        ├──► Banco SQLite (relatos moderados, histórico de alertas)
-                        └──► Dados geográficos tratados (GeoJSON, JSON)
+ ANA, CEMADEN, Open-Meteo, │   │
+ INMET, NASA FIRMS, OSM    │   └──► Bot do Telegram (alertas e recebimento de relatos)
+                           │
+                           ├──► Banco SQLite (relatos moderados, histórico de alertas)
+                           └──► Dados geográficos tratados (GeoJSON, JSON)
 ```
 
-- **API (`backend/api`).** Escrita em Python com FastAPI e organizada em módulos (`main.py`, `fontes.py`, `exportacao.py`, `cache.py`, `backup.py`, `retencao.py`, `seguranca.py`). Consulta as fontes externas, calcula o diagnóstico, atende o site, guarda os relatos num banco SQLite e conversa com o Telegram.
+- **API (`backend/api`).** Escrita em Python com FastAPI e organizada em módulos (`main.py`, `fontes.py`, `fontes_oficiais.py`, `exportacao.py`, `cache.py`, `backup.py`, `retencao.py`, `seguranca.py`). Consulta as fontes externas, calcula o diagnóstico, atende o site, guarda os relatos num banco SQLite e conversa com o Telegram.
 - **Site (`frontend/sigweb-dashboard`).** Next.js 16 e React 19, organizado em `componentes/`, `hooks/` e `lib/` dentro de `src/app/`. O mapa (Leaflet) roda numa página própria, embutida no site e controlada por mensagens entre as duas.
 - **Dados (`data/`).** Três áreas: `raw` (originais preservados), `processed` (tratados e recortados para a bacia) e `products` (produtos finais, com catálogo de metadados ISO 19115 e tabela de linhagem). O site publicado lê as cópias em `frontend/sigweb-dashboard/public/data`.
 - **Análises (`analysis/`).** Scripts que transformam os dados originais nos produtos finais, incluindo auditoria ISO 19115/19157, verificação WMS, modelagem HAND, atualização de fontes oficiais e processamento CEMADEN/INMET.
@@ -112,7 +112,7 @@ Testes da API (em `tests/`): `python -m unittest discover -s tests`. Testes do s
 
 | Pasta / Arquivo | Conteúdo |
 |---|---|
-| `backend/` | API FastAPI modular (`main.py`, `fontes.py`, `exportacao.py`, `cache.py`, `backup.py`, `retencao.py`, `seguranca.py`) |
+| `backend/` | API FastAPI modular (`main.py`, `fontes.py`, `fontes_oficiais.py`, `exportacao.py`, `cache.py`, `backup.py`, `retencao.py`, `seguranca.py`) |
 | `frontend/sigweb-dashboard/` | site (Next.js 16 / React 19, `v2.0.0`) e mapa Leaflet |
 | `data/` | dados originais (`raw`), tratados (`processed`) e produtos finais (`products`) |
 | `analysis/` | scripts de processamento, auditoria ISO, WMS, HAND e chuva CEMADEN/INMET |

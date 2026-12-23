@@ -27,8 +27,8 @@ export default function Indicadores({ totais, filtrando, situacao, foco, aoFocar
             foco === modo ? 'bg-folha shadow-[inset_0_-3px_var(--color-marca)]' : ''
           }`}
         >
-          <b className="text-2xl leading-tight font-semibold mr-1.5 max-md:block max-md:text-xl">{valor}</b>
-          <small className="text-sm text-apoio">{texto}</small>
+          <b className="text-2xl leading-tight font-semibold mr-1.5 max-xl:block max-md:text-xl">{valor}</b>
+          <small className="text-sm text-apoio max-xl:block max-xl:leading-snug">{texto}</small>
         </button>
       ))}
     </div>

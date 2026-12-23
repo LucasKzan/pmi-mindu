@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { comUnidade, horaCurta, numeroBR } from '../lib/formatar';
+import { comUnidade, horaCurta, limparTextoSgb, numeroBR, plural } from '../lib/formatar';
 import Icone from './Icone';
 
 const NIVEIS = {
@@ -60,13 +60,13 @@ function Grupo({ grau, setores, setorAberto, abrirSetor, verLaudo }) {
                 aria-expanded={aberto}
                 className="w-full flex gap-3 pl-3.5 pr-4.5 py-1.5 text-left cursor-pointer hover:bg-folha"
               >
-                <strong className={`flex-1 min-w-0 font-semibold ${aberto ? '' : 'truncate'}`}>{nomeCurto(s.local)}</strong>
+                <strong className={`flex-1 min-w-0 font-semibold ${aberto ? '' : 'truncate'}`}>{nomeCurto(limparTextoSgb(s.local))}</strong>
                 <span>{numeroBR(s.pessoas)}</span>
               </button>
               {aberto && (
                 <div className="pl-3.5 pr-4.5 pb-2.5 space-y-1">
                   <p className="text-apoio">
-                    <span className="capitalize">{s.bairro.toLowerCase()}</span>, {s.tipologia_principal.toLowerCase()}, {numeroBR(s.edificacoes)} edificações.
+                    <span className="capitalize">{limparTextoSgb(s.bairro).toLowerCase()}</span>, {s.tipologia_principal.toLowerCase()}, {plural(s.edificacoes, 'edificação', 'edificações')}.
                   </p>
                   <p>{temAgua(s) ? 'Verificar bueiros e travessias do igarapé.' : 'Vistoriar encosta e moradias.'}</p>
                   <button onClick={() => verLaudo(s)} className={ELO}>
@@ -88,6 +88,9 @@ export default function Situacao({
   chuva,
   ana,
   meteo,
+  ar,
+  relatosCount,
+  resumo,
   setores,
   setorAberto,
   abrirSetor,
@@ -103,6 +106,7 @@ export default function Situacao({
   const visiveis = todos ? setores : setores.slice(0, MOSTRAR);
   const doGrau = (grau) => visiveis.filter((s) => (s.grau_risco.toLowerCase() === 'muito alto') === (grau === 'Muito alto'));
   const comum = { setorAberto, abrirSetor, verLaudo };
+  const situacaoAr = { red: 'Crítico', amber: 'Moderado', green: 'Bom' }[ar?.online ? ar.cor : ''];
 
   return (
     <aside className="md:w-[21.25rem] md:shrink-0 md:border-l md:overflow-y-auto border-borda [scrollbar-width:thin] scheme-dark">
@@ -156,6 +160,48 @@ export default function Situacao({
           </p>
         )}
       </section>
+
+      {!setores.length && !emSimulacao && (
+        <section className="px-4.5 py-3.5 border-t border-borda space-y-2.5">
+          <h2 className="text-lg font-semibold text-apoio">Panorama da bacia</h2>
+
+          <div className="space-y-0.5 text-[0.94rem]">
+            <p className="font-semibold">Condições em Manaus</p>
+            <p className="text-apoio">
+              {meteo?.temperatura_c != null ? comUnidade(meteo.temperatura_c, ' °C') : 'Temperatura indisponível'}
+              {situacaoAr && ` · Ar: ${situacaoAr}${ar?.pm2_5 != null ? ` (PM2.5 ${comUnidade(ar.pm2_5, ' µg/m³')})` : ''}`}
+              {' '}<small>(modelo)</small>
+            </p>
+          </div>
+
+          <div className="space-y-0.5 text-[0.94rem]">
+            <p className="font-semibold">Ciência cidadã</p>
+            <p className="text-apoio">
+              {relatosCount > 0
+                ? plural(relatosCount, 'relato validado no mapa', 'relatos validados no mapa')
+                : 'Nenhum relato ativo no mapa agora.'}
+            </p>
+            <button onClick={() => abrir('CIDADAO')} className={ELO}>
+              Relatar alagamento
+            </button>
+          </div>
+
+          <div className="space-y-0.5 text-[0.94rem]">
+            <p className="font-semibold">Acervo de referência</p>
+            <p className="text-apoio">
+              64,85 km² · {resumo?.total_setores_risco ?? 79} setores SGB · 175,3 km de drenagem
+            </p>
+            <div className="flex gap-4">
+              <button onClick={() => abrir('GERAL')} className={ELO}>
+                Ver setores
+              </button>
+              <button onClick={() => abrir('DATAHUB')} className={ELO}>
+                Baixar dados
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
 
       <div className="md:hidden px-4.5 pb-3.5 flex gap-5">
         <button onClick={() => abrir('TELEGRAM')} className={ELO}>Canal no Telegram</button>

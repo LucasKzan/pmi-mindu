@@ -10,12 +10,17 @@ const buscar = (rota) => fetch(getApiUrl(rota)).then((r) => (r.ok ? r.json() : n
 export function useFontes() {
   const [fontes, setFontes] = useState(null);
   const [series, setSeries] = useState([]);
+  const [carregando, setCarregando] = useState(true);
 
   const atualizar = useCallback(async () => {
-    await Promise.all([
-      buscar('/api/fontes/status').then((d) => setFontes(d?.fontes ?? null)),
-      buscar('/api/chuva/serie').then((d) => setSeries(d?.estacoes ?? [])),
-    ]);
+    try {
+      await Promise.all([
+        buscar('/api/fontes/status').then((d) => setFontes(d?.fontes ?? null)),
+        buscar('/api/chuva/serie').then((d) => setSeries(d?.estacoes ?? [])),
+      ]);
+    } finally {
+      setCarregando(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -27,5 +32,5 @@ export function useFontes() {
     };
   }, [atualizar]);
 
-  return { fontes, series, atualizar };
+  return { fontes, series, carregando, atualizar };
 }

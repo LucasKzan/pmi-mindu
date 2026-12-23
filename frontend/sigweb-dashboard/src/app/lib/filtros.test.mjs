@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { SEM_FILTRO, buscarLaudos, contarOpcao, filtrarSetores, temFiltro } from './filtros.js';
+import { limparTextoSgb, plural } from './formatar.js';
 
 const { setores_risco: setores } = JSON.parse(readFileSync(new URL('../../../public/data/dashboard_analytics.json', import.meta.url)));
 
@@ -28,4 +29,10 @@ test('o número de cada opção é o que ela mostraria com os outros filtros lig
   }
   assert.equal(contarOpcao(setores, filtros, 'grau', 'TODOS'), 31);
   assert.equal(contarOpcao(null, filtros, 'grau', 'Alto'), '–');
+});
+
+test('limparTextoSgb e plural corrigem textos crus dos laudos', () => {
+  assert.equal(limparTextoSgb('Rua Seis . JorgeTeixeira'), 'Rua Seis. Jorge Teixeira');
+  assert.equal(plural(1, 'edificação', 'edificações'), '1 edificação');
+  assert.equal(plural(2, 'edificação', 'edificações'), '2 edificações');
 });

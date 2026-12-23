@@ -4,18 +4,17 @@ import { useEffect, useRef, useState } from 'react';
 import { diaEHora, numeroBR } from '../lib/formatar';
 
 const HORA_MS = 3600000;
-const MEDIDAS = 72;
-const TOTAL = 96;
 const BASE = 20;
 const ESQUERDA = 64;
 
 const horaCheia = (iso) => Math.floor(new Date(iso).getTime() / HORA_MS);
 
-/** Chuva hora a hora: 72 h medidas (cor cheia) e 24 h previstas (hachura) */
-export default function LinhaDoTempo({ series, previsao, estacao, escolherEstacao, agora }) {
+/** Chuva hora a hora: 24 h ou 72 h medidas (cor cheia) e 24 h previstas (hachura) */
+export default function LinhaDoTempo({ series, previsao, estacao, escolherEstacao, agora, carregando = false }) {
   const svgRef = useRef(null);
   const [tamanho, setTamanho] = useState([900, 120]);
   const [indice, setIndice] = useState(null);
+  const [janelaHoras, setJanelaHoras] = useState(72);
 
   useEffect(() => {
     const observador = new ResizeObserver(([e]) => setTamanho([Math.max(320, e.contentRect.width), e.contentRect.height || 120]));
@@ -23,24 +22,27 @@ export default function LinhaDoTempo({ series, previsao, estacao, escolherEstaca
     return () => observador.disconnect();
   }, []);
 
+  const medidasN = janelaHoras;
+  const totalN = medidasN + 24;
+
   const serie = series.find((s) => s.id === estacao) ?? series[0];
-  const primeira = agora ? horaCheia(agora) - (MEDIDAS - 1) : null;
-  const medidas = Array(MEDIDAS).fill(null);
-  const previstas = Array(TOTAL - MEDIDAS).fill(null);
+  const primeira = agora ? horaCheia(agora) - (medidasN - 1) : null;
+  const medidas = Array(medidasN).fill(null);
+  const previstas = Array(totalN - medidasN).fill(null);
   if (primeira !== null) {
     serie?.serie.forEach(({ hora, mm }) => {
       const i = horaCheia(hora) - primeira;
-      if (i >= 0 && i < MEDIDAS) medidas[i] = mm;
+      if (i >= 0 && i < medidasN) medidas[i] = mm;
     });
     previsao?.forEach(({ hora, mm }) => {
-      const i = horaCheia(hora) - primeira - MEDIDAS;
+      const i = horaCheia(hora) - primeira - medidasN;
       if (i >= 0 && i < previstas.length) previstas[i] = mm;
     });
   }
   const valores = [...medidas, ...previstas];
 
   const [w, h] = tamanho;
-  const passo = (w - ESQUERDA) / TOTAL;
+  const passo = (w - ESQUERDA) / totalN;
   const topo = Math.max(10, ...valores) * 1.15;
   const base = h - BASE;
   const y = (v) => base - (v / topo) * (base - 12);
@@ -57,18 +59,18 @@ export default function LinhaDoTempo({ series, previsao, estacao, escolherEstaca
   const apontar = (ev) => {
     const q = svgRef.current.getBoundingClientRect();
     const i = Math.floor((((ev.clientX - q.left) / q.width) * w - ESQUERDA) / passo);
-    setIndice(i >= 0 && i < TOTAL ? i : null);
+    setIndice(i >= 0 && i < totalN ? i : null);
   };
   const dica = indice !== null && primeira !== null && {
     valor: valores[indice],
-    prevista: indice >= MEDIDAS,
+    prevista: indice >= medidasN,
     hora: diaEHora(new Date((primeira + indice) * HORA_MS)),
   };
   const total = medidas.reduce((a, v) => a + (v ?? 0), 0);
 
   return (
     <div className="relative border-t border-borda px-4.5 pt-2 pb-1.5 shrink-0">
-      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
         <h2 className="text-lg font-semibold text-apoio">
           Chuva por hora
           {serie && (
@@ -87,6 +89,26 @@ export default function LinhaDoTempo({ series, previsao, estacao, escolherEstaca
             </>
           )}
         </h2>
+        <div role="group" aria-label="Janela de chuva medida" className="flex items-center gap-1 text-xs">
+          {[24, 72].map((hJanela) => (
+            <button
+              key={hJanela}
+              type="button"
+              onClick={() => {
+                setIndice(null);
+                setJanelaHoras(hJanela);
+              }}
+              aria-pressed={janelaHoras === hJanela}
+              className={`px-2 py-0.5 rounded border cursor-pointer transition-colors ${
+                janelaHoras === hJanela
+                  ? 'bg-folha text-white border-marca font-semibold'
+                  : 'border-borda text-apoio hover:text-white hover:bg-folha'
+              }`}
+            >
+              {hJanela} h
+            </button>
+          ))}
+        </div>
         <span className="flex items-center gap-2 text-[0.94rem] text-apoio">
           <i className="w-3.5 h-3.5 bg-agua" /> Medida (CEMADEN)
         </span>
@@ -97,7 +119,7 @@ export default function LinhaDoTempo({ series, previsao, estacao, escolherEstaca
       <svg
         ref={svgRef}
         role="img"
-        aria-label={`Chuva por hora. ${serie ? `${serie.nome}: ${numeroBR(Math.round(total * 10) / 10)} mm medidos em 72 horas.` : 'Sem medição do CEMADEN.'}`}
+        aria-label={`Chuva por hora. ${serie ? `${serie.nome}: ${numeroBR(Math.round(total * 10) / 10)} mm medidos em ${medidasN} horas.` : carregando ? 'Carregando medições do CEMADEN.' : 'Sem medição do CEMADEN.'}`}
         viewBox={`0 0 ${w} ${h}`}
         className="block w-full h-[clamp(6.2rem,14vh,8.8rem)]"
         onPointerMove={apontar}
@@ -116,20 +138,31 @@ export default function LinhaDoTempo({ series, previsao, estacao, escolherEstaca
               <text x="0" y={y(v) + 5}>{v} mm</text>
             </g>
           ))}
-          <text x={x(0)} y={h - 3}>há 3 dias</text>
-          <text x={x(24)} y={h - 3} textAnchor="middle">há 2 dias</text>
-          <text x={x(48)} y={h - 3} textAnchor="middle">há 1 dia</text>
-          <text x={x(TOTAL)} y={h - 3} textAnchor="end">em 24 h</text>
+          {janelaHoras === 24 ? (
+            <>
+              <text x={x(0)} y={h - 3}>há 24 h</text>
+              {w >= 420 && <text x={x(12)} y={h - 3} textAnchor="middle">há 12 h</text>}
+            </>
+          ) : (
+            <>
+              <text x={x(0)} y={h - 3}>há 3 dias</text>
+              {w >= 520 && <text x={x(24)} y={h - 3} textAnchor="middle">há 2 dias</text>}
+              {w >= 420 && <text x={x(48)} y={h - 3} textAnchor="middle">há 1 dia</text>}
+            </>
+          )}
+          <text x={x(totalN)} y={h - 3} textAnchor="end">em 24 h</text>
         </g>
         {valores.map((v, i) =>
-          v > 0 ? <path key={i} d={barra(v, i)} fill={i < MEDIDAS ? '#3987e5' : 'url(#prevista)'} stroke={i < MEDIDAS ? undefined : '#3987e5'} /> : null
+          v > 0 ? <path key={i} d={barra(v, i)} fill={i < medidasN ? '#3987e5' : 'url(#prevista)'} stroke={i < medidasN ? undefined : '#3987e5'} /> : null
         )}
         {!serie && (
-          <text x={x(MEDIDAS / 2)} y={h / 2} textAnchor="middle" className="fill-[#cfd8d3] text-lg">Sem medição do CEMADEN</text>
+          <text x={x(medidasN / 2)} y={h / 2} textAnchor="middle" className="fill-[#cfd8d3] text-lg">
+            {carregando ? 'Carregando medições do CEMADEN...' : 'Sem medição do CEMADEN'}
+          </text>
         )}
         <path d={`M${ESQUERDA},${base}H${w}`} stroke="#4b7562" />
-        <path d={`M${x(MEDIDAS)},0V${base}`} stroke="#fff" strokeWidth="2" />
-        <text x={x(MEDIDAS)} y={h - 3} textAnchor="middle" className="fill-white font-semibold">agora</text>
+        <path d={`M${x(medidasN)},0V${base}`} stroke="#fff" strokeWidth="2" />
+        <text x={x(medidasN)} y={h - 3} textAnchor="middle" className="fill-white font-semibold">agora</text>
       </svg>
       {dica && (
         <div

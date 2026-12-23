@@ -130,6 +130,7 @@ export default function Fila({
 
             {r.foto && String(r.foto).startsWith('/uploads/') && (
               <a href={getApiUrl(r.foto)} target="_blank" rel="noreferrer">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={getApiUrl(r.foto)}
                   alt={`Foto do relato #${r.id}`}
