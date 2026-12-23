@@ -6,6 +6,30 @@ export const numeroBR = (v) => (v === null || v === undefined ? '—' : v.toLoca
 export const plural = (n, singular, pluralForma) =>
   n == null ? '—' : `${numeroBR(Number(n))} ${Number(n) === 1 ? singular : pluralForma}`;
 
+/** Normaliza texto para busca sem diferenciar acentos ou maiúsculas */
+export const normalizarBusca = (texto) =>
+  String(texto || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
+const PREPOSICOES_BAIRRO = new Set(['de', 'da', 'do', 'das', 'dos', 'e']);
+
+/** Formata nomes de bairros em português correto ("Cidade de Deus", "Parque 10 de Novembro") */
+export const formatarNomeBairro = (nome) => {
+  if (!nome) return '';
+  return String(nome)
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .map((palavra, idx) => {
+      if (idx > 0 && PREPOSICOES_BAIRRO.has(palavra)) return palavra;
+      return palavra.charAt(0).toUpperCase() + palavra.slice(1);
+    })
+    .join(' ');
+};
+
 /** Limpa espaços e pontuação inconsistentes vindos dos laudos brutos do SGB */
 export const limparTextoSgb = (texto) => {
   if (!texto) return '';

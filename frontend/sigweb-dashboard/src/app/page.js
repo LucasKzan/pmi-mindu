@@ -313,7 +313,7 @@ export default function Dashboard() {
                     title="Mapa da sub-bacia do Mindu"
                   />
                 )}
-                <BuscaBairro aoEscolher={navegarParaBairro} aoLimpar={() => sendToMap({ type: 'LIMPAR_BAIRRO' })} />
+                <BuscaBairro setores={analytics?.setores_risco} aoEscolher={navegarParaBairro} aoLimpar={() => sendToMap({ type: 'LIMPAR_BAIRRO' })} />
                 {pickingPointOnMap && (
                   <div role="status" className="absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-white text-mata px-4 py-2 rounded border-2 border-mata flex items-center gap-3">
                     Clique no mapa, na rua alagada.
