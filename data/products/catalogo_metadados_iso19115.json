@@ -4,7 +4,7 @@
     "ISO 19157-1:2023 (Qualidade de Dados Geográficos)"
   ],
   "versao_catalogo": "2.0.0",
-  "data_geracao_utc": "2026-12-26T19:10:22Z",
+  "data_geracao_utc": "2026-12-26T19:24:57Z",
   "areas_armazenamento": {
     "originais_preservados": "data/raw/ (somente leitura; nunca sobrescritos)",
     "dados_tratados": "data/processed/ (padronizados em WGS 84 / SIRGAS 2000)",
@@ -61,7 +61,7 @@
         "geometrias_invalidas": 0,
         "geometrias_vazias": 0,
         "duplicidades_geometricas": 0,
-        "data_auditoria_utc": "2026-12-26T19:10:22Z"
+        "data_auditoria_utc": "2026-12-26T19:24:57Z"
       }
     },
     {
@@ -109,7 +109,7 @@
         "geometrias_invalidas": 0,
         "geometrias_vazias": 0,
         "duplicidades_geometricas": 0,
-        "data_auditoria_utc": "2026-12-26T19:10:22Z"
+        "data_auditoria_utc": "2026-12-26T19:24:57Z"
       }
     },
     {
@@ -154,7 +154,7 @@
         "geometrias_invalidas": 0,
         "geometrias_vazias": 0,
         "duplicidades_geometricas": 0,
-        "data_auditoria_utc": "2026-12-26T19:10:22Z"
+        "data_auditoria_utc": "2026-12-26T19:24:57Z"
       }
     },
     {
@@ -231,7 +231,7 @@
       "escala_ou_resolucao": "30 m",
       "src": "EPSG:32720",
       "datum_vertical": "Não aplicável",
-      "cobertura_temporal": "2000 a 2024, um mapa por ano",
+      "cobertura_temporal": "2000 a 2024, um mapa por ano; 1985 só para comparação",
       "licenca": "CC BY 4.0",
       "formato": "GeoTIFF -> JSON",
       "versao": "Coleção 10",
@@ -322,7 +322,7 @@
         "geometrias_invalidas": 0,
         "geometrias_vazias": 0,
         "duplicidades_geometricas": 0,
-        "data_auditoria_utc": "2026-12-26T19:10:22Z"
+        "data_auditoria_utc": "2026-12-26T19:24:57Z"
       }
     },
     {
@@ -373,7 +373,7 @@
         "geometrias_invalidas": 0,
         "geometrias_vazias": 0,
         "duplicidades_geometricas": 0,
-        "data_auditoria_utc": "2026-12-26T19:10:23Z"
+        "data_auditoria_utc": "2026-12-26T19:24:57Z"
       }
     },
     {

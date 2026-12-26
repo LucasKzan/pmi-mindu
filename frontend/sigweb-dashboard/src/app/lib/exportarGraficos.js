@@ -116,13 +116,13 @@ export function exportarGraficosPNG({ analytics }) {
 
     ctx.fillStyle = '#f59e0b';
     ctx.font = 'bold 13px sans-serif';
-    ctx.fillText(`${b.domicilios_inundacao.toLocaleString('pt-BR')} domicílios`, 300, yB);
+    ctx.fillText(`${b.domicilios_inundacao.toLocaleString('pt-BR')} domicílios`, 375, yB);
 
     const bW = Math.max(15, (b.domicilios_inundacao / 6500) * 650);
     ctx.fillStyle = '#334155';
-    ctx.fillRect(440, yB - 12, 650, 14);
+    ctx.fillRect(490, yB - 12, 650, 14);
     ctx.fillStyle = '#d97706';
-    ctx.fillRect(440, yB - 12, bW, 14);
+    ctx.fillRect(490, yB - 12, bW, 14);
 
     yB += 40;
   });

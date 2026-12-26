@@ -1,13 +1,14 @@
 {
   "versao_protocolo": "1.0.0",
-  "data_geracao_utc": "2026-12-26T19:09:38Z",
+  "data_geracao_utc": "2026-12-26T19:24:52Z",
   "natureza_dados": "Medida em mapas do MapBiomas Coleção 10",
   "fonte": {
     "produto": "MapBiomas Coleção 10, cobertura e uso da terra, 30 m, classe 24 (área urbanizada)",
     "acervo": "projects/mapbiomas-public/assets/brazil/lulc/v1",
     "licenca": "CC BY 4.0",
     "acesso_em": "2026-12-26",
-    "sha256_recorte": "294214db6765aa821fc2601b20306959412ddaecf67a85eaafcf8f5e8809fbef"
+    "sha256_recorte": "294214db6765aa821fc2601b20306959412ddaecf67a85eaafcf8f5e8809fbef",
+    "sha256_recorte_1985": "740468b604d8382cfc7c29f6ea40e69144520d21d5fdebc8fcde73d467dfaa1f"
   },
   "limites": "A classe 24 indica malha urbana: inclui ruas, quintais e lotes, e não equivale a área impermeável. A acurácia do MapBiomas não foi medida para o Mindu.",
   "anos": [
@@ -119,6 +120,11 @@
       1593.64,
       1592.11
     ]
+  },
+  "area_urbanizada_1985_ha": {
+    "alto_curso": 231.87,
+    "medio_curso": 1091.5,
+    "baixo_curso": 1219.26
   },
   "celulas_que_deixaram_de_ser_urbanas_por_ano": [
     4,

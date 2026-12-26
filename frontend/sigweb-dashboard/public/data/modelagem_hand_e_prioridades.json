@@ -1,6 +1,6 @@
 {
   "versao_protocolo": "3.0.0",
-  "data_geracao_utc": "2026-12-26T19:10:21Z",
+  "data_geracao_utc": "2026-12-26T19:24:56Z",
   "natureza_dados": "Mista: ver natureza_por_parte",
   "natureza_por_parte": {
     "hand_principal": "Publicada pela ANA e medida nos setores do Mindu",
@@ -648,7 +648,8 @@
       "acervo": "projects/mapbiomas-public/assets/brazil/lulc/v1",
       "licenca": "CC BY 4.0",
       "acesso_em": "2026-12-26",
-      "sha256_recorte": "294214db6765aa821fc2601b20306959412ddaecf67a85eaafcf8f5e8809fbef"
+      "sha256_recorte": "294214db6765aa821fc2601b20306959412ddaecf67a85eaafcf8f5e8809fbef",
+      "sha256_recorte_1985": "740468b604d8382cfc7c29f6ea40e69144520d21d5fdebc8fcde73d467dfaa1f"
     },
     "limites": "A classe 24 indica malha urbana: inclui ruas, quintais e lotes, e não equivale a área impermeável. A acurácia do MapBiomas não foi medida para o Mindu.",
     "anos": [

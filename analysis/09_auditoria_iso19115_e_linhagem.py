@@ -283,7 +283,7 @@ def gerar_catalogo_e_linhagem():
                 "escala_ou_resolucao": "30 m",
                 "src": "EPSG:32720",
                 "datum_vertical": "Não aplicável",
-                "cobertura_temporal": "2000 a 2024, um mapa por ano",
+                "cobertura_temporal": "2000 a 2024, um mapa por ano; 1985 só para comparação",
                 "licenca": "CC BY 4.0",
                 "formato": "GeoTIFF -> JSON",
                 "versao": "Coleção 10",
@@ -475,7 +475,10 @@ def gerar_catalogo_e_linhagem():
             },
             {
                 "produto_saida": "data/products/area_urbanizada_mapbiomas.json",
-                "insumos_originais": ["data/raw/mapbiomas_gee/mapbiomas_c10_mindu_2000_2024.tif"],
+                "insumos_originais": [
+                    "data/raw/mapbiomas_gee/mapbiomas_c10_mindu_2000_2024.tif",
+                    "data/raw/mapbiomas_gee/mapbiomas_c10_mindu_1985.tif",
+                ],
                 "rotina_script": "analysis/16_area_urbanizada_mapbiomas.py",
                 "transformacoes": "Área da classe 24 por setor e ano; regressão; alocação dos cenários; cruzamento com o HAND.",
                 "natureza": "Derivada da Pesquisa",

@@ -1,6 +1,6 @@
 {
   "versao": "1.0",
-  "data_geracao_utc": "2026-12-26T19:10:22Z",
+  "data_geracao_utc": "2026-12-26T19:24:57Z",
   "descricao": "Tabela de linhagem relacionando cada produto final publicado no PMI-Mindu aos seus insumos originais (data/raw) e rotinas de processamento (analysis/).",
   "registros": [
     {
@@ -73,7 +73,8 @@
     {
       "produto_saida": "data/products/area_urbanizada_mapbiomas.json",
       "insumos_originais": [
-        "data/raw/mapbiomas_gee/mapbiomas_c10_mindu_2000_2024.tif"
+        "data/raw/mapbiomas_gee/mapbiomas_c10_mindu_2000_2024.tif",
+        "data/raw/mapbiomas_gee/mapbiomas_c10_mindu_1985.tif"
       ],
       "rotina_script": "analysis/16_area_urbanizada_mapbiomas.py",
       "transformacoes": "Área da classe 24 por setor e ano; regressão; alocação dos cenários; cruzamento com o HAND.",

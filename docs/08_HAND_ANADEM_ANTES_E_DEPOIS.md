@@ -180,6 +180,17 @@ As séries simuladas de área construída deram lugar à classe 24 (área urbani
 
 **A bacia já era urbana em 2000.** O simulado mostrava o Alto Curso dobrando de área construída; o mapa mostra que ele já tinha 94% de área urbanizada.
 
+**O maior crescimento foi antes de 2000.** Comparação com o mapa de 1985, da mesma coleção:
+
+| Setor | 1985 | 2000 | 2024 | Mudança 1985-2024 |
+|---|---|---|---|---|
+| Alto | 232 ha (15% do setor) | 1.427 ha | 1.462 ha | multiplicou por 6,3 |
+| Médio | 1.092 ha (35%) | 2.431 ha | 2.649 ha | +143% |
+| Baixo | 1.219 ha (67%) | 1.515 ha | 1.592 ha | +31% |
+| Bacia | 2.543 ha (39%) | 5.373 ha | 5.703 ha | +124% |
+
+O dossiê (`docs/03`) citava "mais de 45% desde 1985" no Médio Curso, sem cálculo guardado. O valor medido é 143%, e o texto foi corrigido.
+
 Área urbanizada em 2024 dentro do HAND da ANA:
 
 | Corte | Alto | Médio | Baixo |

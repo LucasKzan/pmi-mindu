@@ -8,7 +8,7 @@ Esta pasta guarda os **originais preservados**, nunca alterados pelo sistema.
 | `Adrielle_Dados/` | **não** | acervo de Adrielly Amaral (camadas da bacia, SGB/CPRM, domicílios, rasters) |
 | `bacia_mindu/` | **não** | delimitação oficial da sub-bacia |
 | `anadem/` | não | relevo ANADEM e HAND da ANA, recortados (`python analysis/15_hand_anadem.py --baixar --baixar-hand-ana`) |
-| `mapbiomas_gee/` | não | MapBiomas Coleção 10, recorte de 2000 a 2024 (`analysis/gee/02_mapbiomas_mindu.js`) |
+| `mapbiomas_gee/` | não | MapBiomas Coleção 10, recortes de 1985 e de 2000 a 2024 (`analysis/gee/02_mapbiomas_mindu.js`) |
 | demais subpastas | não | ficam vazias até o download manual (ver `docs/05_CRONOGRAMA_ATUALIZACAO_FONTES_E_METADADOS.md`) |
 
 ## Como obter os arquivos que não estão no Git

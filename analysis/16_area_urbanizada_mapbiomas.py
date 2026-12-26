@@ -3,7 +3,7 @@
 """
 Área urbanizada da sub-bacia do Mindu (MapBiomas Coleção 10, classe 24) e cruzamento com o HAND.
 
-Entradas: data/raw/mapbiomas_gee/mapbiomas_c10_mindu_2000_2024.tif (analysis/gee/02_mapbiomas_mindu.js)
+Entradas: data/raw/mapbiomas_gee/mapbiomas_c10_mindu_2000_2024.tif e ..._1985.tif (analysis/gee/02_mapbiomas_mindu.js)
           e os rasters usados por analysis/15_hand_anadem.py.
 Saída:    data/products/area_urbanizada_mapbiomas.json, lida por analysis/10_modelagem_hand_ols_prioridades.py.
 
@@ -25,6 +25,7 @@ m10 = import_module("10_modelagem_hand_ols_prioridades")
 m15 = import_module("15_hand_anadem")
 
 MAPA = m15.RAIZ / "data/raw/mapbiomas_gee/mapbiomas_c10_mindu_2000_2024.tif"
+MAPA_1985 = MAPA.with_name("mapbiomas_c10_mindu_1985.tif")
 ANOS = list(range(2000, 2025))
 URBANO, AGUA = 24, 33
 SEMENTE = 42
@@ -57,13 +58,18 @@ def exposicao(urbano, hand, corte, setores):
 
 
 def main() -> None:
-    if not MAPA.exists():
-        raise SystemExit(f"Falta {MAPA.relative_to(m15.RAIZ)}. Gere com analysis/gee/02_mapbiomas_mindu.js.")
+    for arquivo in (MAPA, MAPA_1985):
+        if not arquivo.exists():
+            raise SystemExit(f"Falta {arquivo.relative_to(m15.RAIZ)}. Gere com analysis/gee/02_mapbiomas_mindu.js.")
     with rasterio.open(MAPA) as src:
         if src.descriptions != tuple(f"a{a}" for a in ANOS):
             raise SystemExit(f"Bandas inesperadas: {src.descriptions}")
         classes, t, crs = src.read(), src.transform, src.crs
     forma = classes.shape[1:]
+    with rasterio.open(MAPA_1985) as src:
+        if src.transform != t or src.shape != forma:
+            raise SystemExit("O mapa de 1985 não está na mesma grade da série.")
+        urbano_1985 = src.read(1) == URBANO
     urbano = classes == URBANO
 
     cursos = gpd.read_file(m15.PROCESSED / "cursos_mindu.geojson").to_crs(crs).set_index("codigo")
@@ -122,11 +128,13 @@ def main() -> None:
             "produto": "MapBiomas Coleção 10, cobertura e uso da terra, 30 m, classe 24 (área urbanizada)",
             "acervo": "projects/mapbiomas-public/assets/brazil/lulc/v1", "licenca": "CC BY 4.0", "acesso_em": "2026-12-26",
             "sha256_recorte": hashlib.sha256(MAPA.read_bytes()).hexdigest(),
+            "sha256_recorte_1985": hashlib.sha256(MAPA_1985.read_bytes()).hexdigest(),
         },
         "limites": "A classe 24 indica malha urbana: inclui ruas, quintais e lotes, e não equivale a área impermeável. A "
                    "acurácia do MapBiomas não foi medida para o Mindu.",
         "anos": ANOS,
         "area_urbanizada_ha": series,
+        "area_urbanizada_1985_ha": {c: v[0] for c, v in medir_series([urbano_1985], setores).items()},
         "celulas_que_deixaram_de_ser_urbanas_por_ano": [
             int((urbano[i] & ~urbano[i + 1] & na_bacia).sum()) for i in range(len(ANOS) - 1)],
         "regressoes": regressoes,

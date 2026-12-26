@@ -41,7 +41,7 @@ O cruzamento espacial exato (`Spatial Join`) dos **15.372 domicílios atingidos 
    * **Dupla Penalização:** Concentra simultaneamente **15.080 moradores em áreas de risco SGB/CPRM** ($51,4\%$ de toda a bacia) e **6.831 domicílios inundados**.
    * **Mecanismo Físico:** Cortes subverticais em taludes de alta declividade sem contenção geotécnica (`59` setores de deslizamento) somados a enxurradas rápidas nos tributários de cabeceira.
 2. **Médio Curso ($31,48\text{ km}^2$ — Parque 10, Flores, Aleixo, N.S. das Graças, Coroado):**
-   * **Geração de Escoamento Superficial:** A intensa impermeabilização histórica (aumento superior a $45\%$ na área urbanizada desde 1985 segundo a Classe 24 do MapBiomas) impede a infiltração da água da chuva, acelerando a onda de cheia que desce em direção à foz.
+   * **Geração de Escoamento Superficial:** A urbanização intensa (a área urbanizada do setor passou de 1.092 ha em 1985 para 2.649 ha em 2024, aumento de 143%, segundo a Classe 24 do MapBiomas, Coleção 10) reduz a infiltração da água da chuva, acelerando a onda de cheia que desce em direção à foz.
 3. **Baixo Curso ($18,22\text{ km}^2$ — São Raimundo, Glória, Aparecida, Cachoeirinha):**
    * **O Fenômeno do Repiquete (Remanso Hidráulico):** Quando a cota do Rio Negro (Estação ANA `14990000`) ultrapassa a marca de atenção/alerta ($27,50\text{ m}$ a $28,94\text{ m}$), o Rio Negro represa a foz do Igarapé do Mindu. A água poluída que desce do Alto e Médio Curso fica estagnada sob as palafitas e moradias ribeirinhas situadas entre as cotas $9\text{ m}$ e $30\text{ m}$, gerando exposição prolongada a patógenos de veiculação hídrica (**Leptospirose, Hepatite A, Dengue e Doenças Diarreicas Agudas**).
 

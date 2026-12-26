@@ -119,6 +119,9 @@ class TestValidacaoTecnicaPMIMindu(unittest.TestCase):
             dentro = [e["area_construida_suscetivel_ha"] for e in em_2024]
             self.assertEqual(dentro, sorted(dentro))
             self.assertLess(dentro[-1], em_2024[-1]["area_construida_total_ha"])
+        de_1985 = _ler_json(os.path.join(PRODUCTS_DIR, "area_urbanizada_mapbiomas.json"))["area_urbanizada_1985_ha"]
+        for cod, serie in urbana["area_urbanizada_ha"].items():
+            self.assertLess(de_1985[cod], serie[0])
         # A contenção não ocupa a área suscetível de referência
         por_id = {m["id_combinacao"]: m["setores"] for m in mod["matriz_27_combinacoes"]}
         for cod, setor in por_id["CFG-05-L2-H2__CEN-CONT-5A"].items():
