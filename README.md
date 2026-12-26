@@ -116,6 +116,7 @@ Testes da API (em `tests/`): `python -m unittest discover -s tests`. Testes do s
 | `frontend/sigweb-dashboard/` | site (Next.js 16 / React 19, `v2.0.0`) e mapa Leaflet |
 | `data/` | dados originais (`raw`), tratados (`processed`) e produtos finais (`products`) |
 | `analysis/` | scripts de processamento, auditoria ISO, WMS, HAND e chuva CEMADEN/INMET |
+| `qgis/` | plugin para o QGIS: HAND em qualquer bacia, exposição e camadas do Mindu (veja `qgis/README.md`) |
 | `scripts/` | backup (`backup_sigweb.py`), geração de dados do mapa, hooks e verificação de segredos |
 | `tests/` | testes automatizados da API e dos dados |
 | `docs/` | documentação técnica, dissertação, operação e segurança (veja `docs/README.md`) |

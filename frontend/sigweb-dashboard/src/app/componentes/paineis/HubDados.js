@@ -58,7 +58,7 @@ export default function HubDados({
                 Limites de Bairros da Bacia + Contagem de Inundações (17 bairros)
               </option>
               <option value="rede_drenagem">
-                Rede de Drenagem Oficial do Igarapé do Mindu (968 trechos válidos / 175 km)
+                Rede de Drenagem do Igarapé do Mindu, extraída do MDE ALOS PALSAR (968 trechos válidos / 175 km)
               </option>
               <option value="compartimentos_bacia">
                 Setores da Bacia (Alto Curso, Médio Curso, Baixo Curso)
@@ -207,6 +207,31 @@ export default function HubDados({
           </div>
         )}
       </div>
+
+      <section aria-labelledby="titulo-plugin" className="bg-white p-3.5 rounded border border-slate-300 space-y-3">
+        <div>
+          <h3 id="titulo-plugin" className="font-semibold text-slate-700">Usa o QGIS?</h3>
+          <p className="text-sm text-slate-700 mt-1">
+            O plugin SIGWEB Mindu calcula a altura acima da drenagem (HAND) de qualquer bacia, conta os domicílios
+            dentro de uma mancha e abre as camadas do Mindu.
+          </p>
+        </div>
+        <p className="text-sm text-slate-700 p-2.5 rounded border border-slate-300">
+          <b>Versão de teste, em avaliação.</b> O cálculo do plugin é próprio e dá uma área maior que a deste site, que
+          usa o HAND da ANA. Não substitui os alertas da Defesa Civil (199).
+        </p>
+        <a
+          href="/downloads/sigweb_mindu.zip"
+          download
+          className="inline-flex items-center justify-center bg-[#24503d] hover:bg-mata text-white font-semibold py-2.5 px-4 rounded transition-colors text-sm"
+        >
+          Baixar o plugin (.zip, 0,7 MB)
+        </a>
+        <p className="text-sm text-slate-700">
+          No QGIS 3.44 ou mais novo, abra <b>Complementos &gt; Gerenciar e Instalar Complementos &gt; Instalar a partir do ZIP</b> e
+          escolha o arquivo. Testado só no QGIS 3.44 para Windows.
+        </p>
+      </section>
     </div>
   );
 }
