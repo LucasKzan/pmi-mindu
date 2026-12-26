@@ -602,7 +602,51 @@
         const FAIXAS_EXPOSICAO = [[0, '#f3eef7', 'Nenhum domicílio'], [10, '#cdb9de', 'Até 10%'], [30, '#9f7dbd', '10% a 30%'], [60, '#6f4796', '30% a 60%'], [100, '#3f1a63', 'Mais de 60%']];
         const SEM_DADO = '#c4c8c0';
         const corDaExposicao = (pct) => (pct == null ? SEM_DADO : FAIXAS_EXPOSICAO.find(([ate]) => pct <= ate)[1]);
-        let exposicaoGeoJSON = null; // só baixa quando a tela abre
+        // 6.2 Modelo exploratório: IVA por microbacia (analysis/19_iva_mindu.py)
+        const FAIXAS_IVA = [[0.3, '#f3eef7', 'IVA até 0,30'], [0.4, '#cdb9de', '0,30 a 0,40'], [0.45, '#9f7dbd', '0,40 a 0,45'], [1, '#6f4796', 'Acima de 0,45']];
+        const corDoIva = (v) => (v == null ? SEM_DADO : FAIXAS_IVA.find(([ate]) => v <= ate)[1]);
+        const decimal = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        function popupDaExposicao(propriedades) {
+            const p = escaparProps(propriedades);
+            const pct = propriedades.exposicao_pct;
+            return `
+                <div class="sig-popup-card">
+                    <div class="sig-popup-header" style="background:#ede4f4; color:#3f1a63;">Setor do censo, ${p.NM_BAIRRO || 'bairro não informado'}</div>
+                    <div class="sig-popup-row"><span>Domicílios:</span><strong>${propriedades.domicilios.toLocaleString('pt-BR')}</strong></div>
+                    <div class="sig-popup-row"><span>Em área de inundação:</span><strong>${propriedades.domicilios_expostos.toLocaleString('pt-BR')}${pct == null ? '' : ` (${pct.toLocaleString('pt-BR')}%)`}</strong></div>
+                    <div class="sig-popup-row"><span>Código IBGE:</span><code>${p.CD_SETOR}</code></div>
+                    <div style="font-size:12px; color:#475569; margin-top:4px;">${pct == null ? 'Menos de 20 domicílios: sem porcentagem. ' : ''}Resultado exploratório.</div>
+                </div>
+            `;
+        }
+
+        function popupDoIva(p) {
+            const linha = (nome, valor) => `<div class="sig-popup-row"><span>${nome}:</span><strong>${valor}</strong></div>`;
+            const nota = p.iva == null
+                ? '<div>Sem nota: área ou dados insuficientes.</div>'
+                : linha('IVA', `${decimal(p.iva)} (${escaparProps(p).classe})`)
+                    + linha('Pouca vegetação', decimal(p.V))
+                    + linha('Perto do igarapé (até 100 m)', decimal(p.P))
+                    + linha('Declividade relativa', decimal(p.S))
+                    + (p.classe_estavel === false ? '<div>A classe muda conforme os pesos.</div>' : '')
+                    + (p.sugestoes.length
+                        ? `<div style="margin-top:6px;"><b>Verificar em campo:</b><ul style="margin:2px 0 0; padding-left:18px; list-style:disc;">${p.sugestoes.map((t) => `<li>${t}</li>`).join('')}</ul></div>`
+                        : '<div style="margin-top:6px;">Sem sugestão específica.</div>');
+            return `
+                <div class="sig-popup-card">
+                    <div class="sig-popup-header" style="background:#ede4f4; color:#3f1a63;">Microbacia ${Number(p.id)}</div>
+                    ${nota}
+                    <div style="font-size:12px; color:#475569; margin-top:4px;">Resultado exploratório.</div>
+                </div>
+            `;
+        }
+
+        // Cada tema baixa o seu arquivo só quando a tela abre
+        const TEMAS = {
+            exposicao: { url: '/data/mapa/agrupamentos_setores.geojson', cor: (p) => corDaExposicao(p.exposicao_pct), popup: popupDaExposicao },
+            iva: { url: '/data/mapa/iva_microbacias.geojson', cor: (p) => corDoIva(p.iva), popup: popupDoIva }
+        };
 
         async function mostrarModelo(tema) {
             estado.modelo = tema;
@@ -614,23 +658,13 @@
             renderRiscoCPRM();
             map.fire('modelo');
             if (!tema) return;
-            exposicaoGeoJSON ??= await fetch('/data/mapa/agrupamentos_setores.geojson').then((r) => (r.ok ? r.json() : null)).catch(() => null);
-            if (!estado.modelo || !exposicaoGeoJSON || grpModelo.getLayers().length) return; // saiu da tela enquanto baixava
-            L.geoJSON(exposicaoGeoJSON, {
-                style: (f) => ({ color: '#6b6472', weight: 0.6, fillColor: corDaExposicao(f.properties.exposicao_pct), fillOpacity: 0.85 }),
-                onEachFeature: (f, l) => {
-                    const p = escaparProps(f.properties);
-                    const pct = f.properties.exposicao_pct;
-                    l.bindPopup(`
-                        <div class="sig-popup-card">
-                            <div class="sig-popup-header" style="background:#ede4f4; color:#3f1a63;">Setor do censo, ${p.NM_BAIRRO || 'bairro não informado'}</div>
-                            <div class="sig-popup-row"><span>Domicílios:</span><strong>${f.properties.domicilios.toLocaleString('pt-BR')}</strong></div>
-                            <div class="sig-popup-row"><span>Em área de inundação:</span><strong>${f.properties.domicilios_expostos.toLocaleString('pt-BR')}${pct == null ? '' : ` (${pct.toLocaleString('pt-BR')}%)`}</strong></div>
-                            <div class="sig-popup-row"><span>Código IBGE:</span><code>${p.CD_SETOR}</code></div>
-                            <div style="font-size:12px; color:#475569; margin-top:4px;">${pct == null ? 'Menos de 20 domicílios: sem porcentagem. ' : ''}Resultado exploratório.</div>
-                        </div>
-                    `);
-                }
+            const t = TEMAS[tema];
+            t.dados ??= await fetch(t.url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+            // saiu da tela ou trocou de aba enquanto baixava
+            if (estado.modelo !== tema || !t.dados || grpModelo.getLayers().length) return;
+            L.geoJSON(t.dados, {
+                style: (f) => ({ color: '#6b6472', weight: 0.6, fillColor: t.cor(f.properties), fillOpacity: 0.85 }),
+                onEachFeature: (f, l) => { l.bindPopup(t.popup(f.properties)); }
             }).addTo(grpModelo);
             grpDrenagem.eachLayer((l) => l.bringToFront());
             renderRiscoCPRM();
@@ -1013,8 +1047,10 @@
                 [grpRiscoCPRM, 'background:#d6261c', 'Risco muito alto'],
                 [grpRiscoCPRM, 'background:#f08c00', 'Risco alto'],
                 [grpRiscoCPRM, 'background:#a9aea0', 'Setor fora de atenção agora'],
-                ...FAIXAS_EXPOSICAO.map(([, cor, nome]) => [grpModelo, `background:${cor}`, nome]),
-                [grpModelo, `background:${SEM_DADO}`, 'Menos de 20 domicílios'],
+                ...FAIXAS_EXPOSICAO.map(([, cor, nome]) => [grpModelo, `background:${cor}`, nome, 'exposicao']),
+                [grpModelo, `background:${SEM_DADO}`, 'Menos de 20 domicílios', 'exposicao'],
+                ...FAIXAS_IVA.map(([, cor, nome]) => [grpModelo, `background:${cor}`, nome, 'iva']),
+                [grpModelo, `background:${SEM_DADO}`, 'Microbacia sem nota', 'iva'],
                 [grpModelo, 'border:2px solid #14231c', 'Setor de risco (SGB)'],
                 [grpPluviometros, 'background:#3987e588; border-radius:50%; height:16px', 'Chuva medida em 24 h, em mm'],
                 [grpDrenagem, 'border:0; border-top:3px solid #2f6fb0; height:0', 'Igarapés'],
@@ -1027,7 +1063,7 @@
                 [grpQueimadas, 'background:#ef4444; border:2px solid #fbbf24; border-radius:50%; height:16px', 'Foco de calor'],
             ];
             const atualizar = () => {
-                const ligados = itens.filter(([camada]) => map.hasLayer(camada) && !(estado.modelo && camada === grpRiscoCPRM));
+                const ligados = itens.filter(([camada, , , tema]) => map.hasLayer(camada) && !(estado.modelo && camada === grpRiscoCPRM) && (!tema || tema === estado.modelo));
                 div.style.display = ligados.length ? '' : 'none';
                 div.innerHTML = '<summary>Legenda</summary>' + ligados.map(([, estilo, nome]) => `<span><i style="${estilo}"></i>${nome}</span>`).join('');
             };
