@@ -32,9 +32,9 @@ O cálculo foi reescrito só com `numpy`, porque o `pyflwdir`, usado na pesquisa
 
 Na referência (10 ha e 4 m), o plugin dá 2.027 ha, contra 2.047 ha. No elipsoide a célula é 0,18% menor do que em UTM, e o limiar de 10 ha passa de 112 para 113 células. A folga ao redor da bacia (1,5 a 2 km) não mudou o resultado.
 
-Pontos na mancha de referência: 10.734 pelo plugin, contra 10.793 na pesquisa. As duas contagens usaram os 17.964 endereços do levantamento, antes do filtro de domicílios do CNEFE (15.372), e precisam ser refeitas.
+Domicílios na mancha de referência: 8.957 pelo plugin, contra 9.016 na pesquisa, sobre os 15.372 do levantamento (CNEFE/IBGE 2022, espécies 1 e 2).
 
-**Os números do plugin não substituem os da dissertação.**
+**Os números do plugin não substituem os da dissertação.** Por decisão dos autores, que aguarda o orientador, o HAND principal do SIGWEB é o publicado pela ANA: 1.540 ha e 8.367 domicílios até 4 m. O cálculo do plugin equivale ao da pesquisa, usado como análise de sensibilidade.
 
 ## Testar
 ```powershell

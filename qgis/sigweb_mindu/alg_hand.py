@@ -74,6 +74,8 @@ class CalcularHand(QgsProcessingAlgorithm):
             "Limiar de drenagem: área mínima que forma um canal. Quanto menor, mais canais e maior a mancha.\n"
             "Corte: altura máxima acima da drenagem considerada suscetível.\n"
             "Folga: faixa calculada além da bacia, para a borda do recorte não afetar o resultado.\n\n"
+            "No Mindu, o SIGWEB usa como principal o HAND publicado pela ANA. Esta ferramenta faz o cálculo próprio da "
+            "pesquisa, usado como análise de sensibilidade, e dá uma área maior. Os números não são os mesmos do site.\n"
             f"{AVISO_HAND} O erro vertical dos relevos de 30 m pode ser tão grande quanto o corte: "
             "use para comparar áreas, não para avaliar uma casa."
         )

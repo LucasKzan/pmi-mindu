@@ -209,6 +209,10 @@ class Painel(QDockWidget):
             botao.clicked.connect(lambda _=False, a=alg: abrir_ferramenta(a))
             coluna.addWidget(botao)
 
+        origem = QLabel("No Mindu, o site usa o HAND da ANA. O cálculo daqui é próprio e dá uma área maior.")
+        origem.setWordWrap(True)
+        coluna.addWidget(origem)
+
         aviso = QLabel("Ferramenta de pesquisa. Não substitui os alertas da Defesa Civil (199).")
         aviso.setWordWrap(True)
         corpo = QWidget()

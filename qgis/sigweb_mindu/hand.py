@@ -1,6 +1,6 @@
 """HAND (altura acima da drenagem mais próxima) só com numpy, sem depender do QGIS.
 
-Mesmo método de analysis/11_hand_anadem.py: preenchimento de depressões por fila de prioridade
+Mesmo método de analysis/15_hand_anadem.py: preenchimento de depressões por fila de prioridade
 (Wang e Liu, 2006), direção D8 saída do próprio preenchimento e HAND ao longo do fluxo
 (Rennó et al., 2008; Nobre et al., 2011).
 """
