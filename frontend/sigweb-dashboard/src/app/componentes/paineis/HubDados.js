@@ -49,7 +49,7 @@ export default function HubDados({
                 Polígonos e Laudos de Risco Geológico/Hidrológico (SGB/CPRM — {resumo?.total_setores_risco ?? '—'} áreas)
               </option>
               <option value="domicilios_inundacao">
-                Pontos de Domicílios Afetados por Inundação + Cota Hipsométrica ({numeroBR(resumo?.total_domicilios_inundacao)} pts)
+                Domicílios em área de inundação, com a cota do terreno ({numeroBR(resumo?.total_domicilios_inundacao)} pts)
               </option>
               <option value="bairros_censo_2022">
                 Bairros do Censo 2022 (IBGE) na Bacia
