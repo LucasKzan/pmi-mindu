@@ -19,6 +19,7 @@ import HubDados from './componentes/paineis/HubDados';
 import Laudos from './componentes/paineis/Laudos';
 import Modelos from './componentes/paineis/Modelos';
 import Prognostico from './componentes/paineis/Prognostico';
+import Propostas from './componentes/paineis/Propostas';
 import Simulador from './componentes/paineis/Simulador';
 import Telegram from './componentes/paineis/Telegram';
 import { getApiUrl } from './config';
@@ -259,8 +260,9 @@ export default function Dashboard() {
 
   // A camada do modelo só existe no mapa enquanto a tela Modelos está aberta
   useEffect(() => {
-    if (activeTab !== 'MODELOS') return undefined;
-    sendToMap({ type: 'MODELO', tema: 'exposicao' });
+    const tema = { MODELOS: 'exposicao', PROPOSTAS: 'iva' }[activeTab];
+    if (!tema) return undefined;
+    sendToMap({ type: 'MODELO', tema });
     return () => sendToMap({ type: 'MODELO', tema: null });
   }, [activeTab, sendToMap]);
 
@@ -430,6 +432,8 @@ export default function Dashboard() {
             )}
 
             {activeTab === 'MODELOS' && <Modelos />}
+
+            {activeTab === 'PROPOSTAS' && <Propostas />}
 
             {activeTab === 'DATAHUB' && <HubDados resumo={analytics?.resumo} {...hub} />}
 

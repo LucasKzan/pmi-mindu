@@ -7,7 +7,7 @@ const TOPICOS = [
   ['Como a lista é ordenada', 'Entram os setores do SGB cujo limiar de chuva foi atingido. Vale a maior chuva medida na bacia. O Rio Negro entra só como nível, com as cotas de inundação do SGB, sem apontar setores. Primeiro vem o grau de risco e depois o número de pessoas. É um critério exploratório do projeto.'],
   ['Chuva por hora', 'Barra cheia é chuva medida pelo CEMADEN. Barra hachurada é previsão de modelo. Escolha o pluviômetro no título do gráfico ou no mapa, onde a posição deles é aproximada.'],
   ['Simulador', 'Mude o nível do rio e a chuva para ver quais setores entrariam em atenção. Uma faixa avisa que o cenário não é real.'],
-  ['Modelos', 'Mostra a parcela de domicílios em área de inundação em cada setor do censo. É um resultado exploratório: descreve o levantamento e não indica o risco de uma casa.'],
+  ['Modelos', 'Mostra a parcela de domicílios em área de inundação em cada setor do censo. É um resultado exploratório: descreve o levantamento e não indica o risco de uma casa. A aba Propostas mostra o índice ambiental por microbacia e o que verificar em campo.'],
   ['Relatar alagamento', 'Marque o ponto no mapa e descreva a situação. O relato só aparece depois da curadoria. Para enviar foto, use o bot do Telegram.'],
 ];
 
