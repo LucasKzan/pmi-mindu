@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Gera qgis/dist/sigweb_mindu.zip com o plugin e as camadas do Mindu. Uso: python qgis/empacotar.py"""
+"""Gera qgis/dist/sigweb_mindu.zip (e a cópia do site) com o plugin e as camadas do Mindu. Uso: python qgis/empacotar.py"""
 
 import json
+import shutil
 import zipfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 PLUGIN = RAIZ / "qgis" / "sigweb_mindu"
 DESTINO = RAIZ / "qgis" / "dist" / "sigweb_mindu.zip"
+SITE = RAIZ / "frontend" / "sigweb-dashboard" / "public" / "downloads" / "sigweb_mindu.zip"
 PONTOS = RAIZ / "frontend" / "sigweb-dashboard" / "public" / "data" / "pontos_inundacao_cota.json"
 CAMADAS = ("areas_risco_cprm", "bacia_mindu_oficial", "bairros_mindu", "cursos_mindu", "rede_drenagem_mindu")
 
@@ -29,6 +31,8 @@ def main():
         for nome in CAMADAS:
             z.write(RAIZ / "data" / "products" / f"{nome}.geojson", f"sigweb_mindu/dados/{nome}.geojson")
         z.writestr("sigweb_mindu/dados/domicilios_inundacao.geojson", domicilios())
+    SITE.parent.mkdir(exist_ok=True)
+    shutil.copyfile(DESTINO, SITE)  # é este que o site oferece na tela Dados
     print(f"{DESTINO.relative_to(RAIZ)}: {DESTINO.stat().st_size / 1e6:.1f} MB")
 
 

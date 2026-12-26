@@ -55,3 +55,4 @@ backups/
 
 # Registro detalhado de riscos: nao publicar
 docs/seguranca/privado/
+!frontend/sigweb-dashboard/public/downloads/sigweb_mindu.zip
