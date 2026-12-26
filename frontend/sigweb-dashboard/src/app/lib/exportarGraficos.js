@@ -67,13 +67,15 @@ export function exportarGraficosPNG({ analytics }) {
 
   ctx.fillStyle = '#f8fafc';
   ctx.font = 'bold 16px sans-serif';
-  ctx.fillText('2. Supressão Vegetal & Solo Exposto (1990–2022)', 640, 145);
+  ctx.fillText('2. Vegetação Densa & Solo Exposto (1990–2022)', 640, 145);
+  ctx.font = '12px sans-serif';
+  ctx.fillText('Parte de cada ano na soma dos 4 anos; não é % da bacia', 640, 164);
 
   const anos = [
-    { ano: '1990', d: 37, s: 19, desc: 'Mata Ripária Predominante' },
+    { ano: '1990', d: 37, s: 19, desc: 'Maior parcela de veg. densa' },
     { ano: '2000', d: 26, s: 14, desc: 'Expansão Médio Curso' },
-    { ano: '2010', d: 18, s: 38, desc: 'Pico Solo Exposto (38%)' },
-    { ano: '2022', d: 19, s: 29, desc: 'Perda de 81% da Vegetação' },
+    { ano: '2010', d: 18, s: 38, desc: 'Pico de Solo Exposto' },
+    { ano: '2022', d: 19, s: 29, desc: 'Veg. densa: cerca de metade de 1990' },
   ];
 
   let yAnos = 185;

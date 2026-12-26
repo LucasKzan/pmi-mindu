@@ -95,7 +95,7 @@ Para eliminar a burocracia de cadastro de números de telefone e garantir confor
 4. **Infraestrutura Crítica Exposta (`API Overpass / OpenStreetMap`):** Escolas, UBSs e Hospitais na Bacia do Mindu.
    * **Focos de calor (`NASA FIRMS`, satélite NOAA-20, sensor VIIRS 375 m):** detecções dos últimos 7 dias na região de Manaus. Até dezembro de 2026 o sistema usava o satélite Suomi NPP, cujo arquivo passou a vir sem detecções. Se a fonte falhar ou vier vazia, o painel informa "indisponível".
 5. **Série Multitemporal de Desmatamento NDVI (1990–2022) e Saneamento Básico (*Estudo Técnico Projeto Viva Mindu, 2024*):**
-   * Dados oficiais validados (*SEMMAS, 2019; Vidal, 2022; Vilhena, UFAM 2023*) comprovando a supressão de **81% da vegetação densa** da bacia entre 1990 (`37%`) e 2022 (`19%`) e pico de solo exposto (`38%` em 2010; `29%` em 2022).
+   * Participação de cada ano na soma dos quatro anos analisados, e não porcentagem da bacia (*SEMMAS, 2019; Vidal, 2022; Vilhena, UFAM 2023*). A vegetação densa caiu cerca de metade entre 1990 (`37%`) e 2022 (`19%`); o solo exposto tem a maior participação em 2010 (`38%`).
    * Indicadores auditados de saneamento (*IBGE, 2021; Águas de Manaus/PROAMA, 2022*): apenas **20% de coleta formal de esgoto**, **50% de eficiência da ETE Timbiras**, **70% de abastecimento contínuo de água** e até **50% de perdas na rede**.
 
 ---

@@ -220,7 +220,7 @@ O cruzamento georreferenciado dos **15.372 domicílios suscetíveis a inundaçõ
 - **Interpretação Teórica:** Esses números comprovam que a vulnerabilidade a desastres hidrológicos em Manaus não é um evento puramente natural, mas um processo histórico de produção desigual do espaço urbano (Santos, 1977), em que a população de menor renda é empurrada para as cabeceiras e margens desprovidas de infraestrutura de drenagem.
 
 ### 6.2. Supressão Vegetal e Déficit de Saneamento Básico
-- **Perda de 81% da Floresta Densa (1990–2022):** Com base nos estudos do SEMMAS (2019), Vidal (2022) e Vilhena (2023), a cobertura de mata densa da bacia decaiu de **37% em 1990** para **26% em 2000**, **18% em 2010** e **19% em 2022**, enquanto o solo exposto atingiu pico de **38% em 2010**.
+- **Redução de cerca de metade da vegetação densa (1990–2022):** Os gráficos do estudo do Projeto Viva Mindu (2024, p. 53-55; fonte SEMMAS, 2019; elaboração de Vilhena, 2023) mostram a participação de cada ano na soma dos quatro anos analisados, e não a porcentagem da bacia. Na vegetação densa, 1990 responde por 37%, 2000 por 26%, 2010 por 18% e 2022 por 19%; de 37 para 19, a queda é de cerca de metade. O solo exposto tem a maior participação em 2010 (38%). O estudo afirma que 81% da vegetação densa foi desmatada, mas esses gráficos não sustentam o valor.
 - **Saneamento e Poluição dos Cursos d'Água:** Segundo dados auditados (IBGE, 2021; Águas de Manaus/PROAMA, 2022), apenas **20% das residências da bacia possuem coleta formal de esgoto**; a Estação de Tratamento de Esgoto (ETE Timbiras) trata apenas 50% do efluente coletado; e a rede distribuidora apresenta até **50% de perda física de água tratada**, resultando em constante aporte de carga orgânica na calha do igarapé.
 
 ---

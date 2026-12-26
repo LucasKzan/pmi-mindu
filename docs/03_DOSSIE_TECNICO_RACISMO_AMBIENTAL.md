@@ -57,14 +57,16 @@ O cruzamento espacial exato (`Spatial Join`) dos **15.372 domicílios atingidos 
 
 ## 4. Série Multitemporal de Supressão Vegetal e Solo Exposto (1990–2022) e Déficit de Saneamento
 
-Conforme o *Estudo Técnico — Diretrizes para Termo de Referência do Projeto Viva Mindu (Fratec Engenharia / SEMMASCLIMA / ICLEI / UEA, 2024, p. 49–55)*, fundamentado em levantamentos de sensoriamento remoto (**Landsat 5**, **Landsat 9** e **Copernicus DEM** em **SIRGAS 2000 / EPSG:4674**) conduzidos por **SEMMAS (2019)**, **Vidal (2022)** e **Vilhena (UFAM, 2023)**, **81% da vegetação densa da Bacia do Mindu foi desmatada ao longo de quatro décadas**:
+Conforme o *Estudo Técnico — Diretrizes para Termo de Referência do Projeto Viva Mindu (Fratec Engenharia / SEMMASCLIMA / ICLEI / UEA, 2024, p. 49–55)*, fundamentado em levantamentos de sensoriamento remoto (**Landsat 5**, **Landsat 9** e **Copernicus DEM** em **SIRGAS 2000 / EPSG:4674**) conduzidos por **SEMMAS (2019)**, **Vidal (2022)** e **Vilhena (UFAM, 2023)**, a vegetação densa da bacia caiu **cerca de metade** entre 1990 e 2022 (de 37 para 19; cálculo nosso a partir do Gráfico 01).
+
+**Como ler a tabela:** cada coluna de porcentagem soma 100%. O valor é a participação daquele ano na soma dos quatro anos, como nos gráficos de pizza do estudo, e **não** a porcentagem da bacia. O estudo afirma, na p. 53, que 81% da vegetação densa foi desmatada, mas não mostra o cálculo, e os gráficos não sustentam esse valor.
 
 | Década Analisada | Vegetação Densa (Gráfico 01) | Vegetação Esparsa (Gráfico 02) | Solo Exposto / Antropizado (Gráfico 03) | Dinâmica Territorial Observada |
 | :---: | :---: | :---: | :---: | :--- |
 | **1990** | **$37\%$** | $16\%$ | $19\%$ | Maior integridade da mata ciliar (pré-adensamento da Zona Leste) |
 | **2000** | **$26\%$** | $36\%$ | $14\%$ | Fragmentação intensa por loteamentos e conjuntos no Médio Curso |
 | **2010** | **$18\%$** | $29\%$ | **$38\%$** | Pico crítico de exposição do solo e antropização nas duas margens |
-| **2022** | **$19\%$** | $19\%$ | **$29\%$** | Consolidação da impermeabilização urbana ($81\%$ da mata densa perdida) |
+| **2022** | **$19\%$** | $19\%$ | **$29\%$** | Consolidação da urbanização |
 
 ### 4.1. Indicadores Auditados de Saneamento Básico na Bacia (p. 14–18)
 * **Coleta Formal de Esgoto:** Apenas **20% das residências** da Bacia do Mindu têm acesso à rede coletora formalizada (*meta do Programa Trata Bem Manaus: 45%*). O restante recorre a fossas rudimentares ou lançamento *in natura* nos cursos d'água.
