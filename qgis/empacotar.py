@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Gera qgis/dist/sigweb_mindu.zip com o plugin e as camadas do Mindu. Uso: python qgis/empacotar.py"""
+
+import json
+import zipfile
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+PLUGIN = RAIZ / "qgis" / "sigweb_mindu"
+DESTINO = RAIZ / "qgis" / "dist" / "sigweb_mindu.zip"
+PONTOS = RAIZ / "frontend" / "sigweb-dashboard" / "public" / "data" / "pontos_inundacao_cota.json"
+CAMADAS = ("areas_risco_cprm", "bacia_mindu_oficial", "bairros_mindu", "cursos_mindu", "rede_drenagem_mindu")
+
+
+def domicilios():
+    """Os pontos do site vêm como [lat, lon, cota]; o QGIS precisa de GeoJSON."""
+    feicoes = [{"type": "Feature", "properties": {"id": i, "cota_m": cota},
+                "geometry": {"type": "Point", "coordinates": [lon, lat]}}
+               for i, (lat, lon, cota) in enumerate(json.loads(PONTOS.read_text(encoding="utf-8")), 1)]
+    return json.dumps({"type": "FeatureCollection", "features": feicoes}, separators=(",", ":"))
+
+
+def main():
+    DESTINO.parent.mkdir(exist_ok=True)
+    with zipfile.ZipFile(DESTINO, "w", zipfile.ZIP_DEFLATED) as z:
+        for arquivo in sorted(PLUGIN.iterdir()):
+            if arquivo.suffix in (".py", ".txt", ".svg"):
+                z.write(arquivo, f"sigweb_mindu/{arquivo.name}")
+        for nome in CAMADAS:
+            z.write(RAIZ / "data" / "products" / f"{nome}.geojson", f"sigweb_mindu/dados/{nome}.geojson")
+        z.writestr("sigweb_mindu/dados/domicilios_inundacao.geojson", domicilios())
+    print(f"{DESTINO.relative_to(RAIZ)}: {DESTINO.stat().st_size / 1e6:.1f} MB")
+
+
+if __name__ == "__main__":
+    main()
