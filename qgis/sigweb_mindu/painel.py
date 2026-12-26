@@ -88,7 +88,7 @@ CAMADAS = (
     ("areas_risco_cprm.geojson", "Setores de risco (SGB/CPRM)", _risco, True),
     ("rede_drenagem_mindu.geojson", "Rede de drenagem", _drenagem, True),
     ("bacia_mindu_oficial.geojson", "Limite da bacia", _bacia, True),
-    ("bairros_mindu.geojson", "Bairros (domicílios atingidos)", _bairros, False),
+    ("bairros_mindu.geojson", "Bairros (domicílios em área de inundação)", _bairros, False),
     ("cursos_mindu.geojson", "Alto, Médio e Baixo Curso", _cursos, False),
 )
 
@@ -144,7 +144,7 @@ def _numero(valor, unidade, casas):
 
 def _hora(texto):
     try:
-        return datetime.fromisoformat(texto).strftime(", lido em %d/%m às %H:%M")
+        return datetime.fromisoformat(texto).strftime("\nlido em %d/%m às %H:%M")
     except (TypeError, ValueError):
         return ""
 
@@ -183,6 +183,8 @@ class Painel(QDockWidget):
                               ("chuva_24h", "Maior chuva em 24 h")):
             self.textos[chave] = QLabel("clique em Atualizar")
             self.textos[chave].setWordWrap(True)
+            # Já reserva as duas linhas da leitura: senão os botões descem quando ela chega
+            self.textos[chave].setMinimumHeight(2 * self.textos[chave].fontMetrics().lineSpacing() + 2)
             linhas.addRow(f"{rotulo}:", self.textos[chave])
         fontes = QLabel("Fontes: ANA (Porto de Manaus) e pluviômetros do CEMADEN na bacia.")
         fontes.setWordWrap(True)

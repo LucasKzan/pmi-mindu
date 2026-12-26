@@ -174,7 +174,7 @@ export default function Graficos({
 
       <div className="pt-3 border-t border-slate-100">
         <h4 className="text-sm font-semibold text-slate-700 mb-2">
-          Top Bairros — Domicílios Afetados por Inundação
+          Bairros com mais domicílios em área de inundação
         </h4>
         <div className="space-y-2.5">
           {analytics.graficos.bairros_inundacao.slice(0, 8).map((b) => {

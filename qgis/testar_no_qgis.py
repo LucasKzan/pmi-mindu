@@ -242,8 +242,22 @@ class TestPlugin(unittest.TestCase):
         textos = p.resumir_situacao(json.dumps({"telemetria_tempo_real": {
             "ana_hidrologia": {"online": True, "cota_rio_negro_m": 21.5, "data_leitura": "2026-12-26T10:15:00-04:00"},
             "chuva_medida": {"online": True, "max_1h_mm": 0.0, "max_24h_mm": None}}}))
-        self.assertEqual(textos, {"rio": "21,50 m, lido em 26/12 às 10:15", "chuva_1h": "0,0 mm",
+        self.assertEqual(textos, {"rio": "21,50 m\nlido em 26/12 às 10:15", "chuva_1h": "0,0 mm",
                                   "chuva_24h": p.INDISPONIVEL})
+
+    def test_botoes_nao_mudam_de_lugar_quando_a_leitura_chega(self):
+        painel = p.Painel(lambda _: None, lambda _: None)
+        painel.resize(300, 700)
+        painel.show()
+        app.processEvents()
+        antes = [caixa.mapTo(painel, caixa.rect().topLeft()).y() for caixa in painel.caixas.values()]
+        for texto in ("consultando...", "21,50 m\nlido em 26/12 às 10:15", p.INDISPONIVEL):
+            for rotulo in painel.textos.values():
+                rotulo.setText(texto)
+            app.processEvents()
+            depois = [caixa.mapTo(painel, caixa.rect().topLeft()).y() for caixa in painel.caixas.values()]
+            self.assertEqual(antes, depois, texto)
+        painel.close()
 
     def test_sem_conexao_mostra_indisponivel_e_libera_o_botao(self):
         original, p.URL_SITUACAO = p.URL_SITUACAO, "http://127.0.0.1:9/"
