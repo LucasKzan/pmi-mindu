@@ -1,0 +1,61 @@
+{
+  "natureza": "Resultado exploratório",
+  "gerado_em_utc": "2026-12-26T21:03:18Z",
+  "referencia_metodo": "Amaral e Wachholz, Revista TCE/AM, v.1 n.2, 2026",
+  "fontes": [
+    "Copernicus Sentinel-2 L2A, 04/08/2025 (S2B_20MRB_20250804_0_L2A)",
+    "Relevo do projeto (MDE ALOS PALSAR)",
+    "Rede de drenagem e microbacias dos pesquisadores"
+  ],
+  "unidades": {
+    "total": 161,
+    "com_nota": 93
+  },
+  "iva": {
+    "minimo": 0.203,
+    "maximo": 0.532,
+    "media": 0.404
+  },
+  "classes": {
+    "baixo": 17,
+    "intermediário": 76,
+    "elevado": 0
+  },
+  "classe_estavel": 41,
+  "sugestoes": [
+    {
+      "texto": "arborização, jardins e telhados verdes, piso permeável",
+      "unidades": 31
+    },
+    {
+      "texto": "recuperação de margem ou área degradada",
+      "unidades": 9
+    },
+    {
+      "texto": "plantio para conter erosão",
+      "unidades": 31
+    }
+  ],
+  "sensibilidade": [
+    {
+      "pesos": "50/25/25",
+      "spearman": 0.958,
+      "mudanca_pct": 10.75
+    },
+    {
+      "pesos": "25/50/25",
+      "spearman": 0.8507,
+      "mudanca_pct": 7.53
+    },
+    {
+      "pesos": "25/25/50",
+      "spearman": 0.9775,
+      "mudanca_pct": 26.88
+    },
+    {
+      "pesos": "50/50/0",
+      "spearman": 0.9777,
+      "mudanca_pct": 29.03
+    }
+  ]
+}

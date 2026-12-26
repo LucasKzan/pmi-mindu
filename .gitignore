@@ -58,3 +58,6 @@ backups/
 
 # Registro detalhado de riscos: nao publicar
 docs/seguranca/privado/
+
+# Recorte da imagem Sentinel-2: baixado por analysis/19_iva_mindu.py
+data/raw/sentinel2/
