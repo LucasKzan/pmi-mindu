@@ -46,6 +46,9 @@ backend/uploads/
 # Dados brutos de autoria dos pesquisadores: ficam fora do Git (conferir em data/raw/MANIFESTO_SHA256.txt)
 data/raw/Adrielle_Dados/
 data/raw/bacia_mindu/
+
+# Relevo ANADEM: baixado por analysis/15_hand_anadem.py
+data/raw/anadem/
 # Prototipo antigo (substituido por frontend/sigweb-dashboard)
 frontend/prototype/
 desktop.ini
@@ -56,3 +59,6 @@ backups/
 # Registro detalhado de riscos: nao publicar
 docs/seguranca/privado/
 !frontend/sigweb-dashboard/public/downloads/sigweb_mindu.zip
+
+# Recorte da imagem Sentinel-2: baixado por analysis/19_iva_mindu.py
+data/raw/sentinel2/

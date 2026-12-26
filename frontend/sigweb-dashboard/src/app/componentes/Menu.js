@@ -7,6 +7,7 @@ const ITENS = [
   ['MAPA', 'mapa', 'Situação'],
   ['SIMULADOR', 'simulador', 'Simulador'],
   ['GERAL', 'setores', 'Setores'],
+  ['MODELOS', 'modelos', 'Modelos'],
   ['DATAHUB', 'dados', 'Dados'],
 ];
 const BOTAO =

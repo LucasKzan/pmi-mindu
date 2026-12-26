@@ -17,7 +17,9 @@ import Fontes from './componentes/paineis/Fontes';
 import Graficos from './componentes/paineis/Graficos';
 import HubDados from './componentes/paineis/HubDados';
 import Laudos from './componentes/paineis/Laudos';
+import Modelos from './componentes/paineis/Modelos';
 import Prognostico from './componentes/paineis/Prognostico';
+import Propostas from './componentes/paineis/Propostas';
 import Simulador from './componentes/paineis/Simulador';
 import Telegram from './componentes/paineis/Telegram';
 import { getApiUrl } from './config';
@@ -256,6 +258,14 @@ export default function Dashboard() {
     return () => sendToMap({ type: 'VER_BACIA' });
   }, [grupo, sendToMap]);
 
+  // A camada do modelo só existe no mapa enquanto a tela Modelos está aberta
+  useEffect(() => {
+    const tema = { MODELOS: 'exposicao', PROPOSTAS: 'iva' }[activeTab];
+    if (!tema) return undefined;
+    sendToMap({ type: 'MODELO', tema });
+    return () => sendToMap({ type: 'MODELO', tema: null });
+  }, [activeTab, sendToMap]);
+
   // Nome da tela na aba do navegador
   useEffect(() => {
     document.title = activeTab ? `${TITULOS[activeTab]} | SIGWEB Mindu` : 'SIGWEB Mindu: situação da bacia (Manaus/AM)';
@@ -420,6 +430,10 @@ export default function Dashboard() {
                 focarSetorNoMapa={focarSetorNoMapa}
               />
             )}
+
+            {activeTab === 'MODELOS' && <Modelos />}
+
+            {activeTab === 'PROPOSTAS' && <Propostas />}
 
             {activeTab === 'DATAHUB' && <HubDados resumo={analytics?.resumo} {...hub} />}
 

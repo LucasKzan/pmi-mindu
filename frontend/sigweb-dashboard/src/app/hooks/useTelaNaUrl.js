@@ -9,6 +9,8 @@ const ENDERECOS = {
   PROGNOSIS: 'prognostico',
   GRAFICOS: 'graficos',
   GERAL: 'laudos',
+  MODELOS: 'modelos',
+  PROPOSTAS: 'propostas',
   DATAHUB: 'dados',
   CIDADAO: 'relatar',
   TELEGRAM: 'telegram',
