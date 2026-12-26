@@ -414,7 +414,7 @@
                             </div>
                             <div class="sig-popup-row"><span>Área de Drenagem:</span><strong>${p.area_km2} km²</strong></div>
                             <div class="sig-popup-row"><span>Perfil Socioambiental:</span><strong style="max-width:140px; text-align:right;">${p.perfil_socioambiental}</strong></div>
-                            <div class="sig-popup-row"><span>Domicílios Afetados:</span><strong style="color:#dc2626;">${p.domicilios_inundacao.toLocaleString('pt-BR')}</strong></div>
+                            <div class="sig-popup-row"><span>Domicílios em área de inundação:</span><strong style="color:#dc2626;">${p.domicilios_inundacao.toLocaleString('pt-BR')}</strong></div>
                             <div class="sig-popup-row"><span>Setores de Risco CPRM:</span><strong>${p.setores_risco_cprm} áreas</strong></div>
                             <div class="sig-popup-row"><span>Pessoas em Risco:</span><strong style="color:#b91c1c;">${p.pessoas_risco_cprm.toLocaleString('pt-BR')} hab.</strong></div>
                             <div class="sig-popup-row"><span>Edificações Expostas:</span><strong>${p.edificacoes_risco_cprm.toLocaleString('pt-BR')}</strong></div>
@@ -461,7 +461,7 @@
                             </div>
                             <div class="sig-popup-row"><span>Zona Administrativa:</span><strong>${p.ZONAS}</strong></div>
                             <div class="sig-popup-row"><span>Área na Bacia:</span><strong>${p.area_km2} km²</strong></div>
-                            <div class="sig-popup-row"><span>Domicílios Afetados:</span><strong style="color:#dc2626;">${p.domicilios_inundacao.toLocaleString('pt-BR')}</strong></div>
+                            <div class="sig-popup-row"><span>Domicílios em área de inundação:</span><strong style="color:#dc2626;">${p.domicilios_inundacao.toLocaleString('pt-BR')}</strong></div>
                         </div>
                     `);
                 }
@@ -597,7 +597,6 @@
                 renderRiscoCPRM();
             });
 
-        // 7. Heatmap dos 15.372 Domicílios Afetados por Inundação (com suporte a Cota Altimétrica!)
         // 6.1 Modelo exploratório: domicílios em área de inundação ÷ domicílios do setor do censo
         const FAIXAS_EXPOSICAO = [[0, '#f3eef7', 'Nenhum domicílio'], [10, '#cdb9de', 'Até 10%'], [30, '#9f7dbd', '10% a 30%'], [60, '#6f4796', '30% a 60%'], [100, '#3f1a63', 'Mais de 60%']];
         const SEM_DADO = '#c4c8c0';
@@ -670,6 +669,7 @@
             renderRiscoCPRM();
         }
 
+        // 7. Heatmap dos 15.372 domicílios em área de inundação (com suporte a Cota Altimétrica!)
         function renderHeatInundacao() {
             grpHeatInundacao.clearLayers();
             if (!rawPontosCota.length || !window.L || !L.heatLayer) return;
