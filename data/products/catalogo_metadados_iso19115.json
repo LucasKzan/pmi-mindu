@@ -4,7 +4,7 @@
     "ISO 19157-1:2023 (Qualidade de Dados Geográficos)"
   ],
   "versao_catalogo": "2.0.0",
-  "data_geracao_utc": "2026-12-26T18:41:43Z",
+  "data_geracao_utc": "2026-12-26T19:10:22Z",
   "areas_armazenamento": {
     "originais_preservados": "data/raw/ (somente leitura; nunca sobrescritos)",
     "dados_tratados": "data/processed/ (padronizados em WGS 84 / SIRGAS 2000)",
@@ -61,7 +61,7 @@
         "geometrias_invalidas": 0,
         "geometrias_vazias": 0,
         "duplicidades_geometricas": 0,
-        "data_auditoria_utc": "2026-12-26T18:41:44Z"
+        "data_auditoria_utc": "2026-12-26T19:10:22Z"
       }
     },
     {
@@ -109,7 +109,7 @@
         "geometrias_invalidas": 0,
         "geometrias_vazias": 0,
         "duplicidades_geometricas": 0,
-        "data_auditoria_utc": "2026-12-26T18:41:44Z"
+        "data_auditoria_utc": "2026-12-26T19:10:22Z"
       }
     },
     {
@@ -154,7 +154,7 @@
         "geometrias_invalidas": 0,
         "geometrias_vazias": 0,
         "duplicidades_geometricas": 0,
-        "data_auditoria_utc": "2026-12-26T18:41:44Z"
+        "data_auditoria_utc": "2026-12-26T19:10:22Z"
       }
     },
     {
@@ -221,31 +221,31 @@
     {
       "id": "BHM-USO-01",
       "grupo": "3. Imagens e uso do solo",
-      "titulo": "Classificação Multitemporal do Uso e Cobertura do Solo (Random Forest / GEE)",
-      "natureza": "Simulada para Teste",
-      "orgao_produtor": "Protocolo PMI-Mindu (Landsat / Sentinel-2 / Copernicus — ee.Classifier.smileRandomForest)",
-      "distribuidor": "Google Earth Engine (script em analysis/gee/01_classificacao_rf_mindu.js)",
-      "endereco_acesso": "https://earthengine.google.com/ (rotina local: analysis/gee/01_classificacao_rf_mindu.js)",
-      "data_aquisicao": "Protocolo fixado em 2026-11",
+      "titulo": "Área urbanizada da sub-bacia do Mindu, 2000 a 2024 (MapBiomas Coleção 10, classe 24)",
+      "natureza": "Derivada da Pesquisa",
+      "orgao_produtor": "Projeto MapBiomas (mapas anuais); Pesquisa de Mestrado (Amaral; Kzan) nas medições",
+      "distribuidor": "Google Earth Engine",
+      "endereco_acesso": "projects/mapbiomas-public/assets/brazil/lulc/v1 (recorte: analysis/gee/02_mapbiomas_mindu.js)",
+      "data_aquisicao": "2026-12-26",
       "data_atualizacao": "2026-12-26",
-      "escala_ou_resolucao": "30 m (Landsat SR) / 10–20 m (Sentinel-2 SR harmonizado)",
-      "src": "EPSG:31980 / EPSG:4326",
+      "escala_ou_resolucao": "30 m",
+      "src": "EPSG:32720",
       "datum_vertical": "Não aplicável",
-      "cobertura_temporal": "Série histórica a definir conforme cobertura validável (Seção 5.5, Etapa 3)",
-      "licenca": "Dados abertos USGS/ESA; rotina CC-BY 4.0",
-      "formato": "GeoTIFF / CSV (matrizes de transição e confusão)",
-      "versao": "0.9-protocolo",
-      "unidade_contagem": "Área em hectares (ha) e proporção (%) por classe: área construída, vegetação, solo exposto, água",
-      "transformacoes": "Máscara de nuvens/sombras, composição sazonal, Random Forest (200 árvores, semente 42, separação espacial treino/validação).",
+      "cobertura_temporal": "2000 a 2024, um mapa por ano",
+      "licenca": "CC BY 4.0",
+      "formato": "GeoTIFF -> JSON",
+      "versao": "Coleção 10",
+      "unidade_contagem": "Hectares de área urbanizada por setor e por ano",
+      "transformacoes": "Recorte no Earth Engine; medição por setor e cruzamento com o HAND via analysis/16_area_urbanizada_mapbiomas.py.",
       "qualidade_iso19157": {
-        "completude": "Protocolo e pipeline implementados; aguardando exportação final das amostras validadas no GEE.",
-        "consistencia_geometrica": "Resolução e extensão harmonizadas entre sensores.",
-        "compatibilidade_tematica": "Preserva a denominação 'área construída', sem equiparar automaticamente à impermeabilização integral (Seção 5.5, Etapa 6).",
-        "restricoes_uso": "Enquanto as matrizes de confusão oficiais do GEE não forem carregadas, os valores de teste no módulo de cenários são explicitamente marcados como 'Simulada para Teste'."
+        "completude": "25 anos, sem falhas.",
+        "consistencia_geometrica": "Células de 30 m; a soma por setor difere menos de 0,1% da área oficial.",
+        "compatibilidade_tematica": "Malha urbana: inclui ruas, quintais e lotes, sem equiparar à impermeabilização (Seção 5.5, Etapa 6).",
+        "restricoes_uso": "Acurácia não medida para o Mindu. O protocolo próprio (Random Forest, analysis/gee/01) não foi executado."
       },
       "auditoria_automatizada": {
-        "status": "PROTOCOLO_PRONTO_AGUARDANDO_GEE",
-        "arquivo": "analysis/gee/01_classificacao_rf_mindu.js"
+        "status": "OK",
+        "arquivo": "data/products/area_urbanizada_mapbiomas.json"
       }
     },
     {
@@ -322,7 +322,7 @@
         "geometrias_invalidas": 0,
         "geometrias_vazias": 0,
         "duplicidades_geometricas": 0,
-        "data_auditoria_utc": "2026-12-26T18:41:44Z"
+        "data_auditoria_utc": "2026-12-26T19:10:22Z"
       }
     },
     {
@@ -373,7 +373,7 @@
         "geometrias_invalidas": 0,
         "geometrias_vazias": 0,
         "duplicidades_geometricas": 0,
-        "data_auditoria_utc": "2026-12-26T18:41:44Z"
+        "data_auditoria_utc": "2026-12-26T19:10:23Z"
       }
     },
     {

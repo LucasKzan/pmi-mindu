@@ -102,13 +102,28 @@ class TestValidacaoTecnicaPMIMindu(unittest.TestCase):
         self.assertEqual(mod["total_combinacoes_matriz"], 27)
         self.assertEqual(len(mod["matriz_27_combinacoes"]), 27)
 
-        # HAND real; o que depende da área construída segue declarado como simulado
+        # Nada simulado: HAND e área urbanizada são medidos; os cenários de 2029 são declarados como projeção
         partes = mod["natureza_por_parte"]
-        for parte in ("hand_principal", "configuracoes_hand", "consistencia_espacial_C"):
-            self.assertNotIn("simulad", partes[parte].lower(), parte)
-        for parte in ("regressoes_ols_area_construida", "cenarios_exploratorios", "estabilidade_prioridades",
-                      "matriz_27_combinacoes"):
-            self.assertEqual(partes[parte], "Simulada para Teste", parte)
+        for parte, natureza in partes.items():
+            self.assertNotIn("simulad", natureza.lower(), parte)
+        for parte in ("cenarios_exploratorios", "estabilidade_prioridades", "matriz_27_combinacoes"):
+            self.assertIn("projetada", partes[parte], parte)
+
+        # Área urbanizada: 25 anos, nunca maior que o setor; a exposição cresce com o corte e nunca passa do total
+        urbana = mod["area_urbanizada"]
+        self.assertEqual(urbana["anos"], list(range(2000, 2025)))
+        for cod, serie in urbana["area_urbanizada_ha"].items():
+            self.assertEqual(len(serie), 25)
+            self.assertLess(max(serie), mod["setores_referencia"][cod]["area_total_ha"])
+            em_2024 = [i["setores"][cod] for i in urbana["hand_ana_x_area_urbanizada"] if i["ano"] == 2024]
+            dentro = [e["area_construida_suscetivel_ha"] for e in em_2024]
+            self.assertEqual(dentro, sorted(dentro))
+            self.assertLess(dentro[-1], em_2024[-1]["area_construida_total_ha"])
+        # A contenção não ocupa a área suscetível de referência
+        por_id = {m["id_combinacao"]: m["setores"] for m in mod["matriz_27_combinacoes"]}
+        for cod, setor in por_id["CFG-05-L2-H2__CEN-CONT-5A"].items():
+            self.assertEqual(setor["area_construida_suscetivel_ha"],
+                             por_id["CFG-05-L2-H2__CEN-REF"][cod]["area_construida_suscetivel_ha"])
 
         # HAND da ANA: valores medidos, e a soma dos setores fecha com a bacia
         cortes = {c["corte_altura_hand_m"]: c for c in mod["hand_principal"]["cortes"]}

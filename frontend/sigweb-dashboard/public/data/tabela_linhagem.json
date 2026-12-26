@@ -1,6 +1,6 @@
 {
   "versao": "1.0",
-  "data_geracao_utc": "2026-12-26T18:41:43Z",
+  "data_geracao_utc": "2026-12-26T19:10:22Z",
   "descricao": "Tabela de linhagem relacionando cada produto final publicado no PMI-Mindu aos seus insumos originais (data/raw) e rotinas de processamento (analysis/).",
   "registros": [
     {
@@ -71,15 +71,25 @@
       "natureza": "Oficial (HAND da ANA) e Derivada da Pesquisa"
     },
     {
+      "produto_saida": "data/products/area_urbanizada_mapbiomas.json",
+      "insumos_originais": [
+        "data/raw/mapbiomas_gee/mapbiomas_c10_mindu_2000_2024.tif"
+      ],
+      "rotina_script": "analysis/16_area_urbanizada_mapbiomas.py",
+      "transformacoes": "Área da classe 24 por setor e ano; regressão; alocação dos cenários; cruzamento com o HAND.",
+      "natureza": "Derivada da Pesquisa"
+    },
+    {
       "produto_saida": "data/products/modelagem_hand_e_prioridades.json",
       "insumos_originais": [
         "data/processed/cursos_mindu.geojson",
         "data/processed/areas_risco_cprm.geojson",
-        "data/products/hand_anadem.json"
+        "data/products/hand_anadem.json",
+        "data/products/area_urbanizada_mapbiomas.json"
       ],
       "rotina_script": "analysis/10_modelagem_hand_ols_prioridades.py",
       "transformacoes": "HAND da ANA (principal), 9 configurações HAND calculadas, consistência espacial C(x), regressão OLS A(t), 3 cenários exploratórios e matriz de 27 combinações de prioridades.",
-      "natureza": "HAND real; área construída, cenários e matriz simulados para teste"
+      "natureza": "Medida (HAND e área urbanizada até 2024) e projetada (cenários de 2029)"
     }
   ]
 }

@@ -169,7 +169,30 @@ Oito ocorrências publicadas substituíram os eventos fictícios em `inventario_
 
 **Aguardando o orientador.** Se algo mudar, corrigem-se os produtos e publica-se de novo.
 
-**O que segue simulado:** as séries de área construída e, por isso, a regressão, os três cenários e a matriz de 27 combinações. Faltam os mapas anuais do MapBiomas.
+## Área urbanizada real (MapBiomas)
+As séries simuladas de área construída deram lugar à classe 24 (área urbanizada) do MapBiomas Coleção 10, de 2000 a 2024.
+
+| Setor | 2000: simulado | 2000: MapBiomas | 2024: simulado | 2024: MapBiomas | Mudança real |
+|---|---|---|---|---|---|
+| Alto | 480 ha | 1.427 ha | 965 ha | 1.462 ha | +2,4% |
+| Médio | 1.710 ha | 2.431 ha | 2.295 ha | 2.649 ha | +9,0% |
+| Baixo | 1.120 ha | 1.515 ha | 1.320 ha | 1.592 ha | +5,1% |
+
+**A bacia já era urbana em 2000.** O simulado mostrava o Alto Curso dobrando de área construída; o mapa mostra que ele já tinha 94% de área urbanizada.
+
+Área urbanizada em 2024 dentro do HAND da ANA:
+
+| Corte | Alto | Médio | Baixo |
+|---|---|---|---|
+| 2 m | 245 ha (16,8%) | 344 ha (13,0%) | 201 ha (12,6%) |
+| 4 m | 362 ha (24,8%) | 549 ha (20,7%) | 335 ha (21,0%) |
+| 6 m | 465 ha (31,8%) | 739 ha (27,9%) | 457 ha (28,7%) |
+
+**As duas fontes de HAND concordam em um ponto e divergem em outro.** Em hectares, o Médio Curso é o primeiro em todas. Em proporção, o primeiro é o **Alto Curso** no HAND da ANA e o **Baixo Curso** nas 27 combinações do cálculo próprio. Portanto, a prioridade relativa **não é persistente** entre as fontes, e isso precisa ser dito no texto.
+
+**Regressão.** Os anos de 2020 a 2024 foram reservados para avaliar a reta. Ela só foi melhor do que repetir o último valor no Médio Curso. A projeção para 2029 usa a inclinação da série inteira: +7 ha no Alto, +46 ha no Médio e +16 ha no Baixo. É uma projeção frágil, sem intervalo de confiança, porque os resíduos são autocorrelacionados.
+
+**Limites.** A classe 24 inclui ruas, quintais e lotes e não equivale a área impermeável. A acurácia do MapBiomas não foi medida para o Mindu.
 
 ## Referências
 Autores, títulos, volumes, páginas e DOI dos artigos foram conferidos no registro Crossref. Acesso em 21 dez. 2026. Conferir a formatação com a norma do programa.

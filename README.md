@@ -67,7 +67,7 @@ A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (2
 | CEMADEN | séries pluviométricas de apoio a gráficos e indicadores (timestamps convertidos de UTC para `America/Manaus`) |
 | SGB/CPRM | setores de risco (Revisita 2019) e referência à carta de suscetibilidade (2024, 1:95.000) |
 | IBGE (Censo 2022) | bairros, setores censitários e malhas territoriais |
-| MapBiomas | cobertura e supressão da vegetação (via Google Earth Engine) |
+| MapBiomas | área urbanizada de 2000 a 2024, Coleção 10 (via Google Earth Engine) |
 | INPE TerraBrasilis (PRODES) | camada WMS de visualização e conferência no mapa |
 | NASA FIRMS (NOAA-20, VIIRS 375 m) | resumo de focos de calor apenas na API de qualidade do ar (não exibido como camada no mapa público) |
 | OpenStreetMap | infraestrutura |

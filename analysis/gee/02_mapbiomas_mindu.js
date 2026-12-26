@@ -6,7 +6,7 @@
  * Uma banda por ano (a2000 ... a2024). Classe 24 = área urbanizada.
  *
  * Fonte: Projeto MapBiomas, Coleção 10 (CC BY 4.0).
- * Situação em 26/12/2026: ainda não executado; depende de conta no Earth Engine.
+ * Executado em 26/12/2026. Exige conta e projeto no Earth Engine (uso não comercial).
  */
 var ANOS = ee.List.sequence(2000, 2024);
 var REGIAO = ee.Geometry.BBox(-60.04, -3.12, -59.91, -2.98); // bacia com folga

@@ -1,0 +1,862 @@
+{
+  "versao_protocolo": "1.0.0",
+  "data_geracao_utc": "2026-12-26T19:09:38Z",
+  "natureza_dados": "Medida em mapas do MapBiomas Coleção 10",
+  "fonte": {
+    "produto": "MapBiomas Coleção 10, cobertura e uso da terra, 30 m, classe 24 (área urbanizada)",
+    "acervo": "projects/mapbiomas-public/assets/brazil/lulc/v1",
+    "licenca": "CC BY 4.0",
+    "acesso_em": "2026-12-26",
+    "sha256_recorte": "294214db6765aa821fc2601b20306959412ddaecf67a85eaafcf8f5e8809fbef"
+  },
+  "limites": "A classe 24 indica malha urbana: inclui ruas, quintais e lotes, e não equivale a área impermeável. A acurácia do MapBiomas não foi medida para o Mindu.",
+  "anos": [
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+  ],
+  "area_urbanizada_ha": {
+    "alto_curso": [
+      1427.41,
+      1428.4,
+      1430.56,
+      1431.28,
+      1431.37,
+      1431.55,
+      1431.82,
+      1432.09,
+      1432.09,
+      1432.18,
+      1433.08,
+      1433.17,
+      1433.62,
+      1434.52,
+      1434.97,
+      1435.15,
+      1435.69,
+      1436.5,
+      1437.67,
+      1444.06,
+      1451.8,
+      1461.43,
+      1462.06,
+      1461.88,
+      1462.15
+    ],
+    "medio_curso": [
+      2430.59,
+      2447.59,
+      2466.04,
+      2476.11,
+      2480.34,
+      2483.67,
+      2486.64,
+      2494.92,
+      2504.54,
+      2518.13,
+      2553.58,
+      2561.05,
+      2566.98,
+      2576.88,
+      2582.37,
+      2583.18,
+      2586.6,
+      2591.99,
+      2617.01,
+      2622.22,
+      2627.62,
+      2638.33,
+      2641.39,
+      2645.44,
+      2648.67
+    ],
+    "baixo_curso": [
+      1514.64,
+      1519.77,
+      1528.05,
+      1538.85,
+      1540.47,
+      1542.36,
+      1543.89,
+      1546.77,
+      1575.11,
+      1576.1,
+      1577.72,
+      1578.71,
+      1579.79,
+      1580.51,
+      1581.05,
+      1581.5,
+      1582.04,
+      1581.95,
+      1591.48,
+      1592.29,
+      1592.29,
+      1593.1,
+      1593.46,
+      1593.64,
+      1592.11
+    ]
+  },
+  "celulas_que_deixaram_de_ser_urbanas_por_ano": [
+    4,
+    3,
+    8,
+    1,
+    16,
+    4,
+    4,
+    7,
+    3,
+    1,
+    5,
+    4,
+    12,
+    9,
+    13,
+    8,
+    5,
+    5,
+    2,
+    5,
+    7,
+    13,
+    31,
+    51
+  ],
+  "regressoes": {
+    "alto_curso": {
+      "motor_estatistico": "statsmodels.api.OLS",
+      "periodo_treino": [
+        2000,
+        2019
+      ],
+      "periodo_avaliacao_temporal": [
+        2020,
+        2024
+      ],
+      "coeficiente_b0": 340.3421,
+      "coeficiente_b1_ha_ano": 0.5439,
+      "r2_referencia": 0.8127,
+      "nota_r2": "R² isolado não é utilizado como comprovação de capacidade preditiva (Seção 5.6.4).",
+      "rmse_treino_ha": 1.51,
+      "rmse_validacao_temporal_ha": 20.02,
+      "mae_validacao_temporal_ha": 19.71,
+      "rmse_persistencia_ha": 16.31,
+      "reta_melhor_que_persistencia": false,
+      "durbin_watson_residuos": 0.862,
+      "ultimo_ano_observado": 2024,
+      "area_construida_ultimo_ano_ha": 1462.15,
+      "coeficiente_b1_serie_inteira_ha_ano": 1.3139,
+      "acrescimo_projetado_5a_ha": 6.57,
+      "ano_projecao_tendencia": 2029,
+      "area_projetada_5a_ha": 1468.72,
+      "intervalo_previsao_95": "N/A: resíduos autocorrelacionados (Durbin-Watson baixo) tornariam o intervalo enganoso."
+    },
+    "medio_curso": {
+      "motor_estatistico": "statsmodels.api.OLS",
+      "periodo_treino": [
+        2000,
+        2019
+      ],
+      "periodo_avaliacao_temporal": [
+        2020,
+        2024
+      ],
+      "coeficiente_b0": -17205.7422,
+      "coeficiente_b1_ha_ano": 9.822,
+      "r2_referencia": 0.9733,
+      "nota_r2": "R² isolado não é utilizado como comprovação de capacidade preditiva (Seção 5.6.4).",
+      "rmse_treino_ha": 9.38,
+      "rmse_validacao_temporal_ha": 15.76,
+      "mae_validacao_temporal_ha": 14.01,
+      "rmse_persistencia_ha": 19.47,
+      "reta_melhor_que_persistencia": true,
+      "durbin_watson_residuos": 0.769,
+      "ultimo_ano_observado": 2024,
+      "area_construida_ultimo_ano_ha": 2648.67,
+      "coeficiente_b1_serie_inteira_ha_ano": 9.2456,
+      "acrescimo_projetado_5a_ha": 46.23,
+      "ano_projecao_tendencia": 2029,
+      "area_projetada_5a_ha": 2694.9,
+      "intervalo_previsao_95": "N/A: resíduos autocorrelacionados (Durbin-Watson baixo) tornariam o intervalo enganoso."
+    },
+    "baixo_curso": {
+      "motor_estatistico": "statsmodels.api.OLS",
+      "periodo_treino": [
+        2000,
+        2019
+      ],
+      "periodo_avaliacao_temporal": [
+        2020,
+        2024
+      ],
+      "coeficiente_b0": -6441.7904,
+      "coeficiente_b1_ha_ano": 3.9833,
+      "r2_referencia": 0.8792,
+      "nota_r2": "R² isolado não é utilizado como comprovação de capacidade preditiva (Seção 5.6.4).",
+      "rmse_treino_ha": 8.51,
+      "rmse_validacao_temporal_ha": 20.32,
+      "mae_validacao_temporal_ha": 19.52,
+      "rmse_persistencia_ha": 0.88,
+      "reta_melhor_que_persistencia": false,
+      "durbin_watson_residuos": 0.561,
+      "ultimo_ano_observado": 2024,
+      "area_construida_ultimo_ano_ha": 1592.11,
+      "coeficiente_b1_serie_inteira_ha_ano": 3.2019,
+      "acrescimo_projetado_5a_ha": 16.01,
+      "ano_projecao_tendencia": 2029,
+      "area_projetada_5a_ha": 1608.12,
+      "intervalo_previsao_95": "N/A: resíduos autocorrelacionados (Durbin-Watson baixo) tornariam o intervalo enganoso."
+    }
+  },
+  "hand_ana_x_area_urbanizada": [
+    {
+      "ano": 2000,
+      "corte_altura_hand_m": 2.0,
+      "setores": {
+        "alto_curso": {
+          "area_construida_total_ha": 1427.41,
+          "area_construida_suscetivel_ha": 242.31,
+          "exposicao_relativa_pct": 16.98
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2430.59,
+          "area_construida_suscetivel_ha": 297.53,
+          "exposicao_relativa_pct": 12.24
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1514.64,
+          "area_construida_suscetivel_ha": 181.12,
+          "exposicao_relativa_pct": 11.96
+        }
+      }
+    },
+    {
+      "ano": 2000,
+      "corte_altura_hand_m": 4.0,
+      "setores": {
+        "alto_curso": {
+          "area_construida_total_ha": 1427.41,
+          "area_construida_suscetivel_ha": 358.61,
+          "exposicao_relativa_pct": 25.12
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2430.59,
+          "area_construida_suscetivel_ha": 481.06,
+          "exposicao_relativa_pct": 19.79
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1514.64,
+          "area_construida_suscetivel_ha": 303.31,
+          "exposicao_relativa_pct": 20.02
+        }
+      }
+    },
+    {
+      "ano": 2000,
+      "corte_altura_hand_m": 6.0,
+      "setores": {
+        "alto_curso": {
+          "area_construida_total_ha": 1427.41,
+          "area_construida_suscetivel_ha": 460.23,
+          "exposicao_relativa_pct": 32.24
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2430.59,
+          "area_construida_suscetivel_ha": 653.35,
+          "exposicao_relativa_pct": 26.88
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1514.64,
+          "area_construida_suscetivel_ha": 417.04,
+          "exposicao_relativa_pct": 27.53
+        }
+      }
+    },
+    {
+      "ano": 2024,
+      "corte_altura_hand_m": 2.0,
+      "setores": {
+        "alto_curso": {
+          "area_construida_total_ha": 1462.15,
+          "area_construida_suscetivel_ha": 245.1,
+          "exposicao_relativa_pct": 16.76
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2648.67,
+          "area_construida_suscetivel_ha": 343.77,
+          "exposicao_relativa_pct": 12.98
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1592.11,
+          "area_construida_suscetivel_ha": 201.18,
+          "exposicao_relativa_pct": 12.64
+        }
+      }
+    },
+    {
+      "ano": 2024,
+      "corte_altura_hand_m": 4.0,
+      "setores": {
+        "alto_curso": {
+          "area_construida_total_ha": 1462.15,
+          "area_construida_suscetivel_ha": 362.48,
+          "exposicao_relativa_pct": 24.79
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2648.67,
+          "area_construida_suscetivel_ha": 548.54,
+          "exposicao_relativa_pct": 20.71
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1592.11,
+          "area_construida_suscetivel_ha": 334.53,
+          "exposicao_relativa_pct": 21.01
+        }
+      }
+    },
+    {
+      "ano": 2024,
+      "corte_altura_hand_m": 6.0,
+      "setores": {
+        "alto_curso": {
+          "area_construida_total_ha": 1462.15,
+          "area_construida_suscetivel_ha": 465.36,
+          "exposicao_relativa_pct": 31.83
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2648.67,
+          "area_construida_suscetivel_ha": 739.36,
+          "exposicao_relativa_pct": 27.91
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1592.11,
+          "area_construida_suscetivel_ha": 457.25,
+          "exposicao_relativa_pct": 28.72
+        }
+      }
+    }
+  ],
+  "alocacao_cenarios": {
+    "alto_curso": {
+      "acrescimo_projetado_ha": 6.57,
+      "area_livre_elegivel_ha": 51.85,
+      "alocado_tendencia_ha": 6.57,
+      "alocado_contencao_ha": 6.57
+    },
+    "medio_curso": {
+      "acrescimo_projetado_ha": 46.23,
+      "area_livre_elegivel_ha": 496.99,
+      "alocado_tendencia_ha": 46.24,
+      "alocado_contencao_ha": 46.24
+    },
+    "baixo_curso": {
+      "acrescimo_projetado_ha": 16.01,
+      "area_livre_elegivel_ha": 229.89,
+      "alocado_tendencia_ha": 16.02,
+      "alocado_contencao_ha": 16.02
+    }
+  },
+  "exposicao_por_combinacao": {
+    "CFG-01-L1-H1": {
+      "CEN-REF": {
+        "alto_curso": {
+          "area_construida_total_ha": 1462.15,
+          "area_construida_suscetivel_ha": 332.14,
+          "exposicao_relativa_pct": 22.72
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2648.67,
+          "area_construida_suscetivel_ha": 608.46,
+          "exposicao_relativa_pct": 22.97
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1592.11,
+          "area_construida_suscetivel_ha": 376.64,
+          "exposicao_relativa_pct": 23.66
+        }
+      },
+      "CEN-TEND-5A": {
+        "alto_curso": {
+          "area_construida_total_ha": 1468.72,
+          "area_construida_suscetivel_ha": 332.59,
+          "exposicao_relativa_pct": 22.65
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2694.92,
+          "area_construida_suscetivel_ha": 626.45,
+          "exposicao_relativa_pct": 23.25
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1608.13,
+          "area_construida_suscetivel_ha": 384.1,
+          "exposicao_relativa_pct": 23.89
+        }
+      },
+      "CEN-CONT-5A": {
+        "alto_curso": {
+          "area_construida_total_ha": 1468.72,
+          "area_construida_suscetivel_ha": 332.14,
+          "exposicao_relativa_pct": 22.61
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2694.92,
+          "area_construida_suscetivel_ha": 609.72,
+          "exposicao_relativa_pct": 22.62
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1608.13,
+          "area_construida_suscetivel_ha": 377.0,
+          "exposicao_relativa_pct": 23.44
+        }
+      }
+    },
+    "CFG-02-L1-H2": {
+      "CEN-REF": {
+        "alto_curso": {
+          "area_construida_total_ha": 1462.15,
+          "area_construida_suscetivel_ha": 461.76,
+          "exposicao_relativa_pct": 31.58
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2648.67,
+          "area_construida_suscetivel_ha": 867.3,
+          "exposicao_relativa_pct": 32.74
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1592.11,
+          "area_construida_suscetivel_ha": 558.12,
+          "exposicao_relativa_pct": 35.06
+        }
+      },
+      "CEN-TEND-5A": {
+        "alto_curso": {
+          "area_construida_total_ha": 1468.72,
+          "area_construida_suscetivel_ha": 462.39,
+          "exposicao_relativa_pct": 31.48
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2694.92,
+          "area_construida_suscetivel_ha": 891.14,
+          "exposicao_relativa_pct": 33.07
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1608.13,
+          "area_construida_suscetivel_ha": 568.01,
+          "exposicao_relativa_pct": 35.32
+        }
+      },
+      "CEN-CONT-5A": {
+        "alto_curso": {
+          "area_construida_total_ha": 1468.72,
+          "area_construida_suscetivel_ha": 461.85,
+          "exposicao_relativa_pct": 31.45
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2694.92,
+          "area_construida_suscetivel_ha": 870.36,
+          "exposicao_relativa_pct": 32.3
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1608.13,
+          "area_construida_suscetivel_ha": 559.92,
+          "exposicao_relativa_pct": 34.82
+        }
+      }
+    },
+    "CFG-03-L1-H3": {
+      "CEN-REF": {
+        "alto_curso": {
+          "area_construida_total_ha": 1462.15,
+          "area_construida_suscetivel_ha": 571.85,
+          "exposicao_relativa_pct": 39.11
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2648.67,
+          "area_construida_suscetivel_ha": 1109.22,
+          "exposicao_relativa_pct": 41.88
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1592.11,
+          "area_construida_suscetivel_ha": 716.65,
+          "exposicao_relativa_pct": 45.01
+        }
+      },
+      "CEN-TEND-5A": {
+        "alto_curso": {
+          "area_construida_total_ha": 1468.72,
+          "area_construida_suscetivel_ha": 572.84,
+          "exposicao_relativa_pct": 39.0
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2694.92,
+          "area_construida_suscetivel_ha": 1138.37,
+          "exposicao_relativa_pct": 42.24
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1608.13,
+          "area_construida_suscetivel_ha": 727.99,
+          "exposicao_relativa_pct": 45.27
+        }
+      },
+      "CEN-CONT-5A": {
+        "alto_curso": {
+          "area_construida_total_ha": 1468.72,
+          "area_construida_suscetivel_ha": 572.3,
+          "exposicao_relativa_pct": 38.97
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2694.92,
+          "area_construida_suscetivel_ha": 1123.8,
+          "exposicao_relativa_pct": 41.7
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1608.13,
+          "area_construida_suscetivel_ha": 721.6,
+          "exposicao_relativa_pct": 44.87
+        }
+      }
+    },
+    "CFG-04-L2-H1": {
+      "CEN-REF": {
+        "alto_curso": {
+          "area_construida_total_ha": 1462.15,
+          "area_construida_suscetivel_ha": 290.47,
+          "exposicao_relativa_pct": 19.87
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2648.67,
+          "area_construida_suscetivel_ha": 526.68,
+          "exposicao_relativa_pct": 19.88
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1592.11,
+          "area_construida_suscetivel_ha": 324.72,
+          "exposicao_relativa_pct": 20.4
+        }
+      },
+      "CEN-TEND-5A": {
+        "alto_curso": {
+          "area_construida_total_ha": 1468.72,
+          "area_construida_suscetivel_ha": 290.92,
+          "exposicao_relativa_pct": 19.81
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2694.92,
+          "area_construida_suscetivel_ha": 543.23,
+          "exposicao_relativa_pct": 20.16
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1608.13,
+          "area_construida_suscetivel_ha": 331.74,
+          "exposicao_relativa_pct": 20.63
+        }
+      },
+      "CEN-CONT-5A": {
+        "alto_curso": {
+          "area_construida_total_ha": 1468.72,
+          "area_construida_suscetivel_ha": 290.47,
+          "exposicao_relativa_pct": 19.78
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2694.92,
+          "area_construida_suscetivel_ha": 526.68,
+          "exposicao_relativa_pct": 19.54
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1608.13,
+          "area_construida_suscetivel_ha": 324.72,
+          "exposicao_relativa_pct": 20.19
+        }
+      }
+    },
+    "CFG-05-L2-H2": {
+      "CEN-REF": {
+        "alto_curso": {
+          "area_construida_total_ha": 1462.15,
+          "area_construida_suscetivel_ha": 407.75,
+          "exposicao_relativa_pct": 27.89
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2648.67,
+          "area_construida_suscetivel_ha": 758.43,
+          "exposicao_relativa_pct": 28.63
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1592.11,
+          "area_construida_suscetivel_ha": 483.98,
+          "exposicao_relativa_pct": 30.4
+        }
+      },
+      "CEN-TEND-5A": {
+        "alto_curso": {
+          "area_construida_total_ha": 1468.72,
+          "area_construida_suscetivel_ha": 408.29,
+          "exposicao_relativa_pct": 27.8
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2694.92,
+          "area_construida_suscetivel_ha": 780.48,
+          "exposicao_relativa_pct": 28.96
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1608.13,
+          "area_construida_suscetivel_ha": 493.33,
+          "exposicao_relativa_pct": 30.68
+        }
+      },
+      "CEN-CONT-5A": {
+        "alto_curso": {
+          "area_construida_total_ha": 1468.72,
+          "area_construida_suscetivel_ha": 407.75,
+          "exposicao_relativa_pct": 27.76
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2694.92,
+          "area_construida_suscetivel_ha": 758.43,
+          "exposicao_relativa_pct": 28.14
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1608.13,
+          "area_construida_suscetivel_ha": 483.98,
+          "exposicao_relativa_pct": 30.1
+        }
+      }
+    },
+    "CFG-06-L2-H3": {
+      "CEN-REF": {
+        "alto_curso": {
+          "area_construida_total_ha": 1462.15,
+          "area_construida_suscetivel_ha": 507.49,
+          "exposicao_relativa_pct": 34.71
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2648.67,
+          "area_construida_suscetivel_ha": 975.89,
+          "exposicao_relativa_pct": 36.84
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1592.11,
+          "area_construida_suscetivel_ha": 631.36,
+          "exposicao_relativa_pct": 39.66
+        }
+      },
+      "CEN-TEND-5A": {
+        "alto_curso": {
+          "area_construida_total_ha": 1468.72,
+          "area_construida_suscetivel_ha": 508.3,
+          "exposicao_relativa_pct": 34.61
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2694.92,
+          "area_construida_suscetivel_ha": 1002.97,
+          "exposicao_relativa_pct": 37.22
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1608.13,
+          "area_construida_suscetivel_ha": 641.88,
+          "exposicao_relativa_pct": 39.91
+        }
+      },
+      "CEN-CONT-5A": {
+        "alto_curso": {
+          "area_construida_total_ha": 1468.72,
+          "area_construida_suscetivel_ha": 507.76,
+          "exposicao_relativa_pct": 34.57
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2694.92,
+          "area_construida_suscetivel_ha": 986.15,
+          "exposicao_relativa_pct": 36.59
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1608.13,
+          "area_construida_suscetivel_ha": 634.78,
+          "exposicao_relativa_pct": 39.47
+        }
+      }
+    },
+    "CFG-07-L3-H1": {
+      "CEN-REF": {
+        "alto_curso": {
+          "area_construida_total_ha": 1462.15,
+          "area_construida_suscetivel_ha": 250.23,
+          "exposicao_relativa_pct": 17.11
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2648.67,
+          "area_construida_suscetivel_ha": 453.53,
+          "exposicao_relativa_pct": 17.12
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1592.11,
+          "area_construida_suscetivel_ha": 289.09,
+          "exposicao_relativa_pct": 18.16
+        }
+      },
+      "CEN-TEND-5A": {
+        "alto_curso": {
+          "area_construida_total_ha": 1468.72,
+          "area_construida_suscetivel_ha": 250.59,
+          "exposicao_relativa_pct": 17.06
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2694.92,
+          "area_construida_suscetivel_ha": 468.02,
+          "exposicao_relativa_pct": 17.37
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1608.13,
+          "area_construida_suscetivel_ha": 295.48,
+          "exposicao_relativa_pct": 18.37
+        }
+      },
+      "CEN-CONT-5A": {
+        "alto_curso": {
+          "area_construida_total_ha": 1468.72,
+          "area_construida_suscetivel_ha": 250.23,
+          "exposicao_relativa_pct": 17.04
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2694.92,
+          "area_construida_suscetivel_ha": 453.53,
+          "exposicao_relativa_pct": 16.83
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1608.13,
+          "area_construida_suscetivel_ha": 289.09,
+          "exposicao_relativa_pct": 17.98
+        }
+      }
+    },
+    "CFG-08-L3-H2": {
+      "CEN-REF": {
+        "alto_curso": {
+          "area_construida_total_ha": 1462.15,
+          "area_construida_suscetivel_ha": 360.68,
+          "exposicao_relativa_pct": 24.67
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2648.67,
+          "area_construida_suscetivel_ha": 653.71,
+          "exposicao_relativa_pct": 24.68
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1592.11,
+          "area_construida_suscetivel_ha": 431.25,
+          "exposicao_relativa_pct": 27.09
+        }
+      },
+      "CEN-TEND-5A": {
+        "alto_curso": {
+          "area_construida_total_ha": 1468.72,
+          "area_construida_suscetivel_ha": 361.13,
+          "exposicao_relativa_pct": 24.59
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2694.92,
+          "area_construida_suscetivel_ha": 672.43,
+          "exposicao_relativa_pct": 24.95
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1608.13,
+          "area_construida_suscetivel_ha": 440.07,
+          "exposicao_relativa_pct": 27.37
+        }
+      },
+      "CEN-CONT-5A": {
+        "alto_curso": {
+          "area_construida_total_ha": 1468.72,
+          "area_construida_suscetivel_ha": 360.68,
+          "exposicao_relativa_pct": 24.56
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2694.92,
+          "area_construida_suscetivel_ha": 653.71,
+          "exposicao_relativa_pct": 24.26
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1608.13,
+          "area_construida_suscetivel_ha": 431.25,
+          "exposicao_relativa_pct": 26.82
+        }
+      }
+    },
+    "CFG-09-L3-H3": {
+      "CEN-REF": {
+        "alto_curso": {
+          "area_construida_total_ha": 1462.15,
+          "area_construida_suscetivel_ha": 460.14,
+          "exposicao_relativa_pct": 31.47
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2648.67,
+          "area_construida_suscetivel_ha": 848.85,
+          "exposicao_relativa_pct": 32.05
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1592.11,
+          "area_construida_suscetivel_ha": 566.3,
+          "exposicao_relativa_pct": 35.57
+        }
+      },
+      "CEN-TEND-5A": {
+        "alto_curso": {
+          "area_construida_total_ha": 1468.72,
+          "area_construida_suscetivel_ha": 460.86,
+          "exposicao_relativa_pct": 31.38
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2694.92,
+          "area_construida_suscetivel_ha": 872.34,
+          "exposicao_relativa_pct": 32.37
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1608.13,
+          "area_construida_suscetivel_ha": 576.74,
+          "exposicao_relativa_pct": 35.86
+        }
+      },
+      "CEN-CONT-5A": {
+        "alto_curso": {
+          "area_construida_total_ha": 1468.72,
+          "area_construida_suscetivel_ha": 460.41,
+          "exposicao_relativa_pct": 31.35
+        },
+        "medio_curso": {
+          "area_construida_total_ha": 2694.92,
+          "area_construida_suscetivel_ha": 856.77,
+          "exposicao_relativa_pct": 31.79
+        },
+        "baixo_curso": {
+          "area_construida_total_ha": 1608.13,
+          "area_construida_suscetivel_ha": 569.45,
+          "exposicao_relativa_pct": 35.41
+        }
+      }
+    }
+  }
+}

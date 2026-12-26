@@ -81,4 +81,6 @@ O diagnóstico (`calcular_diagnostico_prognostico` em `backend/api/main.py`) com
 
 A sobrelevação do igarapé (0,065 × chuva por hora + 0,018 × chuva em 24 h), as projeções de 24 h, a fração municipal da dengue e o risco de leptospirose foram retirados em dezembro de 2026, por não terem referência que os sustente. 
 
-**HAND.** Desde 26 dez. 2026 o painel usa o HAND da ANA (30 m), com cortes de 2, 4 e 6 m conforme o nível de alerta. O número de domicílios é a contagem direta dos 15.372 do levantamento que ficam dentro do corte: 6.621, 8.367 e 9.316. Significa terreno baixo perto da drenagem, não casa atingida. A área construída, os cenários e a matriz de 27 combinações ainda são simulados. Ver `docs/08_HAND_ANADEM_ANTES_E_DEPOIS.md`.
+**HAND.** Desde 26 dez. 2026 o painel usa o HAND da ANA (30 m), com cortes de 2, 4 e 6 m conforme o nível de alerta. O número de domicílios é a contagem direta dos 15.372 do levantamento que ficam dentro do corte: 6.621, 8.367 e 9.316. Significa terreno baixo perto da drenagem, não casa atingida. Ver `docs/08_HAND_ANADEM_ANTES_E_DEPOIS.md`.
+
+**Área urbanizada.** MapBiomas Coleção 10, classe 24, 30 m, de 2000 a 2024 (CC BY 4.0). Na bacia, passou de 5.373 ha para 5.703 ha (+6,1%). Inclui ruas, quintais e lotes; não equivale a área impermeável. Os cenários de 2029 são projeções.

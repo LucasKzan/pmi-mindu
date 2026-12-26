@@ -16,16 +16,13 @@ Pipeline analítico reprodutível aderente às Seções 5.6 e 5.7.1 do documento
            preservando empates e definindo "Prioridade Persistente".
 
 IMPORTANTE (Transparência Científica — Seções 5.4, 5.6 e 5.9.1):
-  - Enquanto o MDE raster contínuo (elevação) e a série GEE validada não forem
-    depositados em data/raw/, este script executa o protocolo completo sobre
-    insumos controlados derivados das áreas oficiais dos 3 compartimentos
-    (Alto: 1.514 ha; Médio: 3.148 ha; Baixo: 1.822 ha), rotulando explicitamente
-    as saídas como "Simulada para Teste" para verificação técnica do PMI-Mindu.
+  - O HAND vem de analysis/15_hand_anadem.py e a área urbanizada, de
+    analysis/16_area_urbanizada_mapbiomas.py (MapBiomas Coleção 10). Os dois são
+    dados medidos. Os cenários de 2029 são projeções e assim são rotulados.
 """
 
 import json
 import os
-import math
 from datetime import datetime, timezone
 import numpy as np
 
@@ -121,9 +118,11 @@ def montar_inventario_eventos(rua_leonidas: dict) -> dict:
 # -----------------------------------------------------------------------------
 # 2. REGRESSÃO LINEAR OLS A(t) = b0 + b1*t + erro (SEÇÃO 5.6.4, ETAPA 10)
 # -----------------------------------------------------------------------------
-def ajustar_ols_area_construida(anos: list[int], areas_ha: list[float], anos_validacao: int = 2) -> dict:
+def ajustar_ols_area_construida(anos: list[int], areas_ha: list[float], anos_validacao: int = 5) -> dict:
     """
     Ajusta A(t) = b0 + b1 * t + erro separando os anos finais para avaliação temporal.
+    Depois da avaliação, a inclinação usada na projeção é reajustada com a série inteira. O acréscimo de 5 anos é
+    5 x inclinação, somado à última área observada, para a projeção não cair abaixo do que já existe.
     Usa statsmodels.api.OLS quando instalado; caso contrário usa solução analítica equivalente.
     """
     t_all = np.array(anos, dtype=float)
@@ -161,16 +160,15 @@ def ajustar_ols_area_construida(anos: list[int], areas_ha: list[float], anos_val
     rmse_validacao = float(np.sqrt(np.mean((y_val - y_pred_val) ** 2)))
     mae_validacao = float(np.mean(np.abs(y_val - y_pred_val)))
 
+    # Referência simples: repetir a última área do treino
+    rmse_persistencia = float(np.sqrt(np.mean((y_val - y_train[-1]) ** 2)))
+
     # Projeção horizonte curto de 5 anos a partir do último ano observado
     ultimo_ano = int(t_all[-1])
     ano_proj = ultimo_ano + 5
-    proj_5a = float(b0 + b1 * ano_proj)
-    # Intervalo de previsão aproximado (95%, ±1.96 * RMSE_treino * sqrt(1 + 1/n + ...))
-    n = len(t_train)
-    t_mean = float(np.mean(t_train))
-    sxx = float(np.sum((t_train - t_mean) ** 2))
-    se_pred = rmse_treino * math.sqrt(1.0 + 1.0 / max(n, 1) + ((ano_proj - t_mean) ** 2) / max(sxx, 1e-9))
-    ic_95 = [round(proj_5a - 1.96 * se_pred, 2), round(proj_5a + 1.96 * se_pred, 2)]
+    b1_total = float(np.polyfit(t_all, y_all, 1)[0])
+    acrescimo_5a = max(0.0, 5 * b1_total)
+    proj_5a = float(y_all[-1]) + acrescimo_5a
 
     return {
         "motor_estatistico": engine,
@@ -183,12 +181,16 @@ def ajustar_ols_area_construida(anos: list[int], areas_ha: list[float], anos_val
         "rmse_treino_ha": round(rmse_treino, 2),
         "rmse_validacao_temporal_ha": round(rmse_validacao, 2),
         "mae_validacao_temporal_ha": round(mae_validacao, 2),
+        "rmse_persistencia_ha": round(rmse_persistencia, 2),
+        "reta_melhor_que_persistencia": rmse_validacao < rmse_persistencia,
         "durbin_watson_residuos": round(dw, 3),
         "ultimo_ano_observado": ultimo_ano,
         "area_construida_ultimo_ano_ha": round(float(y_all[-1]), 2),
+        "coeficiente_b1_serie_inteira_ha_ano": round(b1_total, 4),
+        "acrescimo_projetado_5a_ha": round(acrescimo_5a, 2),
         "ano_projecao_tendencia": ano_proj,
         "area_projetada_5a_ha": round(proj_5a, 2),
-        "intervalo_previsao_95_ha": ic_95,
+        "intervalo_previsao_95": "N/A: resíduos autocorrelacionados (Durbin-Watson baixo) tornariam o intervalo enganoso.",
     }
 
 
@@ -219,39 +221,31 @@ def executar_modelagem_completa():
         hand = json.load(f)
     configuracoes_hand = hand["configuracoes_hand"]
     consistencia_por_setor = hand["consistencia_espacial_C"]
-    cfg_ref = next(c for c in configuracoes_hand if c["eh_referencia"])
 
-    # 3.3 Regressão OLS A(t) = b0 + b1*t + erro (série temporal controlada de teste 2000-2024)
-    anos_serie = [2000, 2004, 2008, 2012, 2016, 2020, 2022, 2024]
-    series_teste_area_construida_ha = {
-        "alto_curso": [480.0, 560.0, 645.0, 735.0, 820.0, 895.0, 930.0, 965.0],
-        "medio_curso": [1710.0, 1825.0, 1930.0, 2040.0, 2135.0, 2220.0, 2260.0, 2295.0],
-        "baixo_curso": [1120.0, 1155.0, 1190.0, 1225.0, 1260.0, 1290.0, 1305.0, 1320.0],
-    }
-
-    regressoes = {}
-    for cod, serie in series_teste_area_construida_ha.items():
-        reg = ajustar_ols_area_construida(anos_serie, serie, anos_validacao=2)
-        # Verifica compatibilidade da projeção com o limite físico do setor (Seção 5.6.4)
-        area_max_setor = setores_meta[cod]["area_total_ha"]
-        reg["compativel_limite_setor"] = reg["area_projetada_5a_ha"] <= (area_max_setor * 0.95)
-        regressoes[cod] = reg
+    # 3.3 Área urbanizada medida no MapBiomas, 2000-2024, e regressão OLS (analysis/16_area_urbanizada_mapbiomas.py)
+    with open(os.path.join(PRODUCTS_DIR, "area_urbanizada_mapbiomas.json"), "r", encoding="utf-8") as f:
+        urbana = json.load(f)
+    regressoes = urbana["regressoes"]
+    for cod, reg in regressoes.items():
+        # Compatibilidade com o limite físico: o acréscimo precisa caber na área livre do setor (Seção 5.6.4)
+        reg["compativel_limite_setor"] = (
+            reg["acrescimo_projetado_5a_ha"] <= urbana["alocacao_cenarios"][cod]["area_livre_elegivel_ha"])
 
     # 3.4 Três cenários exploratórios de ocupação (Seção 5.6.4)
     # 1) Referência (2024)
-    # 2) Tendência 5 anos (2029) — incremento alocado proporcionalmente em células elegíveis
+    # 2) Tendência 5 anos (2029) — acréscimo alocado nas células livres mais próximas da mancha urbana
     # 3) Contenção exploratória (2029) — direciona o acréscimo para FORA da máscara HAND de referência
     cenarios = [
         {
             "codigo": "CEN-REF",
             "nome": "Referência (Ocupação Recente)",
-            "descricao": "Mantém a distribuição da área construída da última data analisada.",
+            "descricao": "Área urbanizada medida pelo MapBiomas em 2024.",
             "regra_alocacao": "Distribuição observada/base sem expansão adicional.",
         },
         {
             "codigo": "CEN-TEND-5A",
             "nome": "Tendência (Horizonte 5 anos)",
-            "descricao": "Projeta o acréscimo de área construída por 5 anos via regressão OLS A(t), respeitando limites físicos.",
+            "descricao": "Soma à área de 2024 o acréscimo de 5 anos da regressão OLS A(t), respeitando limites físicos.",
             "regra_alocacao": "Expansão adjacente à mancha construída existente (semente=42), preservando corpos d'água.",
         },
         {
@@ -261,13 +255,6 @@ def executar_modelagem_completa():
             "regra_alocacao": "Máscara HAND de referência fixada antes dos cruzamentos (semente=42); saldo não alocado reportado.",
         },
     ]
-
-    # SIMULADO até haver área construída real (MapBiomas): proporção da área construída situada dentro da mancha HAND de referência por setor
-    prop_construida_no_hand_ref = {
-        "alto_curso": 0.165,
-        "medio_curso": 0.152,
-        "baixo_curso": 0.248,
-    }
 
     # 3.5 Matriz completa de até 27 combinações (9 HAND x 3 Cenários) e Estabilidade de Prioridades (5.7.1)
     matriz_27 = []
@@ -280,37 +267,7 @@ def executar_modelagem_completa():
         for cen in cenarios:
             resultados_setor = {}
             for cod in setores_meta:
-                fator_cfg = (cfg["areas_por_setor"][cod]["area_suscetivel_ha"]
-                             / cfg_ref["areas_por_setor"][cod]["area_suscetivel_ha"])
-                area_const_base = regressoes[cod]["area_construida_ultimo_ano_ha"]
-                inc_5a = max(0.0, regressoes[cod]["area_projetada_5a_ha"] - area_const_base)
-
-                if cen["codigo"] == "CEN-REF":
-                    area_const_total = area_const_base
-                    fator_exp = 1.0
-                elif cen["codigo"] == "CEN-TEND-5A":
-                    area_const_total = area_const_base + inc_5a
-                    # Expansão tendencial avança parcialmente sobre áreas suscetíveis
-                    fator_exp = 1.0 + (inc_5a / area_const_base) * 1.08
-                else:  # CEN-CONT-5A
-                    area_const_total = area_const_base + inc_5a
-                    # Contenção mantém acréscimo fora do HAND de referência (só varia em configs maiores que a ref)
-                    fator_exp = 1.0 if cfg["corte_altura_hand_m"] <= 4.0 else 1.0 + (inc_5a / area_const_base) * 0.25
-
-                area_exp_ha = round(
-                    min(
-                        cfg["areas_por_setor"][cod]["area_suscetivel_ha"],
-                        area_const_base * prop_construida_no_hand_ref[cod] * fator_cfg * fator_exp,
-                    ),
-                    2,
-                )
-                prop_rel_pct = round((area_exp_ha / area_const_total) * 100.0, 2) if area_const_total > 0 else 0.0
-
-                resultados_setor[cod] = {
-                    "area_construida_total_ha": round(area_const_total, 2),
-                    "area_construida_suscetivel_ha": area_exp_ha,
-                    "exposicao_relativa_pct": prop_rel_pct,
-                }
+                resultados_setor[cod] = dict(urbana["exposicao_por_combinacao"][cfg["codigo"]][cen["codigo"]][cod])
 
             # Ordenação separada preservando empates (Seção 5.7.1)
             def ranquear(chave: str) -> dict:
@@ -359,6 +316,16 @@ def executar_modelagem_completa():
             },
         }
 
+    # A mesma ordenação com o HAND principal (ANA) e a área urbanizada medida em 2024
+    prioridades_ana = []
+    for item in urbana["hand_ana_x_area_urbanizada"]:
+        if item["ano"] != 2024:
+            continue
+        ordem = {chave: sorted(item["setores"], key=lambda c: -item["setores"][c][campo])
+                 for chave, campo in (("ordem_magnitude_absoluta", "area_construida_suscetivel_ha"),
+                                      ("ordem_exposicao_relativa", "exposicao_relativa_pct"))}
+        prioridades_ana.append({"corte_altura_hand_m": item["corte_altura_hand_m"], **ordem})
+
     # Inventário de eventos e resumo de avaliação (Seção 5.6.2)
     inv_eventos = montar_inventario_eventos(hand["hand_principal"]["rua_leonidas"])
     avaliacao_evidencias = {
@@ -373,35 +340,44 @@ def executar_modelagem_completa():
         ),
     }
 
-    simulada = "Simulada para Teste"
+    projecao = "Medida em 2024 e projetada para 2029"
     saida = {
-        "versao_protocolo": "2.0.0",
+        "versao_protocolo": "3.0.0",
         "data_geracao_utc": agora_iso,
         "natureza_dados": "Mista: ver natureza_por_parte",
         "natureza_por_parte": {
             "hand_principal": hand["hand_principal"]["natureza_dados"],
             "configuracoes_hand": hand["natureza_dados"],
             "consistencia_espacial_C": hand["natureza_dados"],
-            "regressoes_ols_area_construida": simulada,
-            "cenarios_exploratorios": simulada,
-            "estabilidade_prioridades": simulada,
-            "matriz_27_combinacoes": simulada,
+            "area_urbanizada": urbana["natureza_dados"],
+            "regressoes_ols_area_construida": "Ajustada sobre área medida no MapBiomas",
+            "cenarios_exploratorios": projecao,
+            "estabilidade_prioridades": projecao,
+            "matriz_27_combinacoes": projecao,
             "avaliacao_evidencias_independentes": "Ocorrências publicadas",
         },
         "aviso_transparencia": (
-            "O HAND é real: o da ANA é o principal e o calculado pelo SIGWEB mede a sensibilidade. A área construída "
-            "(séries de 2000 a 2024) ainda é simulada; por isso a regressão, os cenários e a matriz de 27 combinações "
-            "também são. Uso do HAND da ANA: decisão dos autores em 2026-12-26, aguardando o orientador."
+            "O HAND da ANA é o principal e o calculado pelo SIGWEB mede a sensibilidade. A área urbanizada vem do MapBiomas "
+            "(2000 a 2024). Os cenários de tendência e contenção (2029) são projeções, não medições. Decisão dos autores "
+            "em 2026-12-26, aguardando o orientador."
         ),
         "interpretacao_hand": hand["interpretacao_hand"],
         "setores_referencia": setores_meta,
         "hand_principal": hand["hand_principal"],
         "configuracoes_hand": configuracoes_hand,
         "consistencia_espacial_C": consistencia_por_setor,
+        "area_urbanizada": {k: urbana[k] for k in (
+            "natureza_dados", "fonte", "limites", "anos", "area_urbanizada_ha", "hand_ana_x_area_urbanizada",
+            "alocacao_cenarios")},
         "regressoes_ols_area_construida": regressoes,
         "cenarios_exploratorios": cenarios,
         "total_combinacoes_matriz": total_comb,
         "estabilidade_prioridades": estabilidade_prioridades,
+        "prioridades_hand_ana_2024": {
+            "ordens": prioridades_ana,
+            "nota": "A estabilidade acima considera só as nove configurações calculadas. Quando a ordem do HAND da ANA for "
+                    "diferente, a prioridade não deve ser tratada como persistente.",
+        },
         "matriz_27_combinacoes": matriz_27,
         "avaliacao_evidencias_independentes": avaliacao_evidencias,
     }
