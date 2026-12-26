@@ -31,7 +31,13 @@ python analysis\09_auditoria_iso19115_e_linhagem.py
 # 2. Verificação real de provedores WMS via GetCapabilities (requer internet)
 python analysis\11_verificar_servicos_wms.py
 
-# 3. Pipeline analítico: 9 configs HAND, C(x), OLS A(t), 3 cenários e matriz 27 combinações
+# 3. HAND da ANA por setor e 9 configurações calculadas (na 1ª vez, use --baixar --baixar-hand-ana)
+python analysis\15_hand_anadem.py
+
+# 4. Área urbanizada (antes, rodar analysis/gee/02_mapbiomas_mindu.js e guardar o .tif em data/raw/mapbiomas_gee/)
+python analysis\16_area_urbanizada_mapbiomas.py
+
+# 5. Pipeline analítico: 9 configs HAND, C(x), OLS A(t), 3 cenários e matriz 27 combinações
 python analysis\10_modelagem_hand_ols_prioridades.py
 
 # 4. Suíte automatizada de validação técnica (comparação base analítica × SIGWEB)
@@ -58,13 +64,13 @@ Não se atribui "custo zero" à solução apenas pelo uso de software livre e ba
 | **Infraestrutura Computacional** | Estação local (Windows, processamento em segundos/minutos) | Servidor dedicado ou nuvem pública/privada com backup automatizado |
 | **Hospedagem e Domínio** | Camadas gratuitas de demonstração (Vercel/Render, sujeitas a hibernação) | Plano contínuo sem hibernação + domínio institucional (`.gov.br` / `.org.br`) + banco gerenciado (PostgreSQL/PostGIS) |
 | **Conectividade e Serviços Externos** | Internet local; Google Earth Engine (uso não comercial/acadêmico); APIs ANA/Open-Meteo/Telegram | Link corporativo dedicado e eventual contratação de APIs/cotas comerciais |
-| **Assistência de Programação (IA)** | Ferramenta Antigravity utilizada como apoio à codificação | Opcional na manutenção contínua |
+| **Assistência de Programação (IA)** | Ferramentas de IA utilizadas como apoio à codificação | Opcional na manutenção contínua |
 
 ---
 
-## 4. Registro do Uso do Antigravity (Seção 5.7.2)
+## 4. Registro do Uso de IA (Seção 5.7.2)
 
-Conforme a diretriz 5.7.2, o **Antigravity** é registrado exclusivamente como **ferramenta de assistência à programação**, apoiando a estruturação de rotinas Python, integração WMS, componentes de interface, catálogo ISO e testes técnicos. Todas as alterações passam por revisão humana e verificação automatizada (`tests/test_validacao_tecnica_pmi_mindu.py`), sem atribuir à ferramenta a realização automática das análises científicas ou a validação empírica da pesquisa.
+Conforme a diretriz 5.7.2, o uso de **inteligência artificial (IA)** é registrado exclusivamente como **assistência à programação**, apoiando a estruturação de rotinas Python, integração WMS, componentes de interface, catálogo ISO e testes técnicos. Todas as alterações passam por revisão humana e verificação automatizada (`tests/test_validacao_tecnica_pmi_mindu.py`), sem atribuir à ferramenta a realização automática das análises científicas ou a validação empírica da pesquisa.
 
 ---
 

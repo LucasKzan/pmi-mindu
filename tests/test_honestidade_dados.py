@@ -44,7 +44,7 @@ class TestDiagnostico(BaseAPI):
 
     def test_hand_informa_a_natureza_dos_dados(self):
         hand = self._tempo_real()["analise_situacional"]["modelo_hand"]
-        self.assertEqual(hand["natureza_dados"], main._carregar_modelo_hand()["natureza_dados"])
+        self.assertEqual(hand["natureza_dados"], main._carregar_modelo_hand()["hand_principal"]["natureza_dados"])
 
     def test_sem_arquivo_hand_nao_inventa_domicilios(self):
         with mock.patch.object(main, "_carregar_modelo_hand", return_value={}):

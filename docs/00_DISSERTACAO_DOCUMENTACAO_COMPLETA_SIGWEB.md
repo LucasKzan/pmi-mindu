@@ -19,7 +19,7 @@
    - [5.4 Integração WMS e Serviços Remotos](#54-integração-wms-e-serviços-remotos)
    - [5.5 Diagnóstico de Uso do Solo (Random Forest no Google Earth Engine)](#55-diagnóstico-de-uso-do-solo-random-forest-no-google-earth-engine)
    - [5.6 Modelagem da Bacia e Modelo HAND](#56-modelagem-da-bacia-e-modelo-hand)
-   - [5.7 Protocolo de Avaliação e Registro do Google Antigravity](#57-protocolo-de-avaliação-e-registro-do-google-antigravity)
+   - [5.7 Protocolo de Avaliação e Registro do Uso de IA](#57-protocolo-de-avaliação-e-registro-do-uso-de-ia)
    - [5.8 Pacote de Replicação e Quadro Discriminado de Custos](#58-pacote-de-replicação-e-quadro-discriminado-de-custos)
    - [5.9 e 5.10 Análise Crítica, Gestão de Incertezas e Riscos](#59-e-510-análise-crítica-gestão-de-incertezas-e-riscos)
 6. [Dossiê Científico: Racismo Ambiental, Saneamento e Supressão Vegetal](#6-dossiê-científico-racismo-ambiental-saneamento-e-supressão-vegetal)
@@ -143,7 +143,7 @@ A rota `/api/hub/download` converte em memória RAM, sem salvar arquivos tempor�
 | **Compartimentos** | Metodologia Hidrológica | 3 polígonos | Alto ($15,14\text{ km}^2$), Médio ($31,48\text{ km}^2$), Baixo ($18,22\text{ km}^2$) | Setorização hidrológica baseada em declividade, uso do solo e cota altimétrica. |
 | **Rede de Drenagem** | SEMMAS / ANA | 1.294 trechos | $175,27\text{ km}$ mapeados | Calha principal do Igarapé do Mindu e afluentes (igarapés tributários). |
 | **Áreas de Risco** | SGB / CPRM (2024) | 79 polígonos | 29.332 pessoas expostas (7.333 edificações) | Polígonos de Risco Alto (R3) e Muito Alto (R4) a deslizamentos e inundações. |
-| **Domicílios Inundáveis** | Cruzamento Hipsométrico | 17.964 pontos | Cotas de $5\text{ m}$ a $115\text{ m}$ | Edificações residenciais espacializadas conforme suscetibilidade topográfica. |
+| **Domicílios Inundáveis** | Cruzamento Hipsométrico | 15.372 pontos | Cotas de $5\text{ m}$ a $115\text{ m}$ | Domicílios particulares e coletivos (espécies 1 e 2 do CNEFE 2022) espacializados conforme suscetibilidade topográfica. |
 | **Setores Censitários** | IBGE (Censo 2022) | 875 setores | 21 bairros de Manaus | Base socioeconômica censitária agregada por compartimento da bacia. |
 
 ---
@@ -158,7 +158,7 @@ Conforme normatizado pela Seção 5.3, a integridade da pesquisa exige a preserv
    - `catalogo_metadados_iso19115.json`: Ficha completa de metadados padrão ISO 19115-1.
    - `tabela_linhagem.json`: Rastreabilidade de cada saída aos seus insumos originais.
    - `relatorio_auditoria_camadas.json`: Avaliação quantitativa de consistência e completude conforme ISO 19157-1.
-   - `modelagem_hand_e_prioridades.json`: Matriz de 9 configurações HAND, modelo OLS e 27 combinações de cenários.
+   - `modelagem_hand_e_prioridades.json`: HAND da ANA (principal), 9 configurações HAND calculadas, modelo OLS e 27 combinações de cenários.
 
 ### 5.4 Integração WMS e Serviços Remotos
 O sistema implementou e executou rotina de auditoria (`analysis/11_verificar_servicos_wms.py`) consultando os documentos `GetCapabilities` dos provedores institucionais selecionados:
@@ -175,15 +175,16 @@ A rotina desenvolvida em `analysis/gee/01_classificacao_rf_mindu.js` detalha o p
 
 ### 5.6 Modelagem da Bacia e Modelo HAND
 A Seção 5.6.1 determina que o HAND (*Height Above the Nearest Drainage*) deve ser interpretado como representação topográfica de suscetibilidade relativa, sem atribuição arbitrária de probabilidade de inundação:
-- **Matriz de Incerteza (9 Configurações HAND):** Cruzamento de 3 limiares de contribuição de drenagem ($100$, $200$ e $400$ células) com 3 cortes de altura relativa ($2,0\text{ m}$, $4,0\text{ m}$ e $6,0\text{ m}$).
+- **HAND principal:** produto da ANA derivado do ANADEM (30 m). Até 4 m acima da drenagem estão $1.540\text{ ha}$ ($23,8\%$ da bacia) e $8.367$ domicílios do levantamento. A escolha é dos autores e aguarda o orientador (`docs/08_HAND_ANADEM_ANTES_E_DEPOIS.md`).
+- **Matriz de Incerteza (9 Configurações HAND):** cálculo próprio sobre o ANADEM, cruzando 3 limiares de contribuição de drenagem ($5$, $10$ e $20\text{ ha}$, ou $56$, $111$ e $222$ células de $30\text{ m}$) com 3 cortes de altura relativa ($2,0\text{ m}$, $4,0\text{ m}$ e $6,0\text{ m}$).
 - **Condicionante de Jusante (Seção 5.6.4):** A cota fluviométrica do Rio Negro (Estação ANA 14990000 - Porto de Manaus) é tratada exclusivamente como condicionante de remanso para o Baixo Curso da bacia. Não se aplica uma superfície horizontal uniforme sobre toda a bacia e nem se confundem cortes HAND com cotas do Rio Negro.
 
-### 5.7 Protocolo de Avaliação e Registro do Google Antigravity
+### 5.7 Protocolo de Avaliação e Registro do Uso de IA
 A Seção 5.7.2 normatiza o registro transparente das ferramentas de auxílio ao desenvolvimento:
-> *"O Antigravity será documentado como ferramenta de assistência à programação, com registro das alterações aceitas e das verificações do código, sem atribuir a ele a realização automática das análises científicas."*
+> O uso de inteligência artificial (IA) será documentado como assistência à programação, com registro das alterações aceitas e das verificações do código, sem atribuir à IA a realização automática das análises científicas.
 
 **Declaração de Conformidade Metodológica:**
-1. O **Google Antigravity** foi utilizado unicamente como **ferramenta de assistência à programação e engenharia de software**, auxiliando na estruturação de rotinas Python, na codificação dos endpoints da API FastAPI, na montagem dos componentes visuais do frontend e na criação de scripts automatizados de auditoria e testes.
+1. Foram utilizadas ferramentas de **inteligência artificial (IA)** unicamente como **assistência à programação e engenharia de software**, auxiliando na estruturação de rotinas Python, na codificação dos endpoints da API FastAPI, na montagem dos componentes visuais do frontend e na criação de scripts automatizados de auditoria e testes.
 2. **Nenhuma análise científica, definição de parâmetros físicos, formulação teórica ou interpretação dos dados empíricos foi gerada automaticamente pela ferramenta.**
 3. Todas as decisões metodológicas, seleção de limiares e interpretações empíricas pertencem aos autores da pesquisa (**Adrielly Amaral & Lucas Kzan**).
 4. Todas as rotinas de código geradas foram inspecionadas e validadas por suítes de testes unitários automatizados (`tests/test_validacao_tecnica_pmi_mindu.py`).
@@ -197,7 +198,7 @@ Conforme preconizado na Seção 5.8, não se pode declarar "custo zero" para uma
 | **Infraestrutura Computacional** | Estação de trabalho local do pesquisador (execução em segundos). | Servidor dedicado ou instâncias de nuvem corporativa com redundância e alta disponibilidade. |
 | **Hospedagem e Banco de Dados** | Servidores locais e instâncias em nuvem sob demanda (Vercel / Render / SQLite). | Banco relacional gerenciado (PostgreSQL/PostGIS) com rotina de backup diário e domínio institucional (`.gov.br`). |
 | **Conectividade e WebServices** | Internet convencional e cotas acadêmicas gratuitas (Open-Meteo, GEE, Telegram). | Link corporativo redundante e contratação de cotas institucionais de APIs em tempo real. |
-| **Assistência de Programação (IA)** | Google Antigravity utilizado como suporte à codificação. | Opcional em contratos de engenharia de software e manutenção continuada. |
+| **Assistência de Programação (IA)** | Ferramentas de IA utilizadas como suporte à codificação. | Opcional em contratos de engenharia de software e manutenção continuada. |
 
 **Tolerâncias Numéricas Formalizadas:**
 - Cálculo de área de bacias e compartimentos: $\pm 0,05\text{ km}^2$ (arredondamento a 2 casas).
@@ -213,13 +214,13 @@ Conforme preconizado na Seção 5.8, não se pode declarar "custo zero" para uma
 ## 6. Dossiê Científico: Racismo Ambiental, Saneamento e Supressão Vegetal
 
 ### 6.1. A Prova Empírica da Desigualdade Socioespacial e Racismo Ambiental
-O cruzamento georreferenciado dos **17.964 domicílios suscetíveis a inundações** na Bacia do Mindu evidencia uma severa segregação socioespacial:
-- **Concentração Periférica nas Zonas Norte e Leste:** Apenas 5 bairros periféricos — **Cidade Nova (6.440)**, **São José Operário (3.749)**, **Jorge Teixeira (2.712)**, **Coroado (1.962)** e **Tancredo Neves (1.714)** — concentram **16.577 residências atingidas**, o que equivale a **92,28% de todo o risco habitacional da bacia**.
-- **Baixa Exposição em Bairros Nobres:** Em contrapartida, bairros de alta renda localizados no Médio Curso — como **Parque 10 de Novembro (370)**, **Aleixo (346)** e **Flores (233)** — somam em conjunto apenas **5,28%** dos domicílios vulneráveis.
+O cruzamento georreferenciado dos **15.372 domicílios suscetíveis a inundações** na Bacia do Mindu evidencia uma severa segregação socioespacial:
+- **Concentração Periférica nas Zonas Norte e Leste:** Apenas 5 bairros periféricos — **Cidade Nova (5.518)**, **São José Operário (3.027)**, **Jorge Teixeira (2.481)**, **Coroado (1.711)** e **Tancredo Neves (1.412)** — concentram **14.149 residências atingidas**, o que equivale a **92,04% de todo o risco habitacional da bacia**.
+- **Baixa Exposição em Bairros Nobres:** Em contrapartida, bairros de alta renda localizados no Médio Curso — como **Parque 10 de Novembro (314)**, **Aleixo (302)** e **Flores (214)** — somam em conjunto apenas **5,40%** dos domicílios vulneráveis.
 - **Interpretação Teórica:** Esses números comprovam que a vulnerabilidade a desastres hidrológicos em Manaus não é um evento puramente natural, mas um processo histórico de produção desigual do espaço urbano (Santos, 1977), em que a população de menor renda é empurrada para as cabeceiras e margens desprovidas de infraestrutura de drenagem.
 
 ### 6.2. Supressão Vegetal e Déficit de Saneamento Básico
-- **Perda de 81% da Floresta Densa (1990–2022):** Com base nos estudos do SEMMAS (2019), Vidal (2022) e Vilhena (2023), a cobertura de mata densa da bacia decaiu de **37% em 1990** para **26% em 2000**, **18% em 2010** e **19% em 2022**, enquanto o solo exposto atingiu pico de **38% em 2010**.
+- **Redução de cerca de metade da vegetação densa (1990–2022):** Os gráficos do estudo do Projeto Viva Mindu (2024, p. 53-55; fonte SEMMAS, 2019; elaboração de Vilhena, 2023) mostram a participação de cada ano na soma dos quatro anos analisados, e não a porcentagem da bacia. Na vegetação densa, 1990 responde por 37%, 2000 por 26%, 2010 por 18% e 2022 por 19%; de 37 para 19, a queda é de cerca de metade. O solo exposto tem a maior participação em 2010 (38%). O estudo afirma que 81% da vegetação densa foi desmatada, mas esses gráficos não sustentam o valor.
 - **Saneamento e Poluição dos Cursos d'Água:** Segundo dados auditados (IBGE, 2021; Águas de Manaus/PROAMA, 2022), apenas **20% das residências da bacia possuem coleta formal de esgoto**; a Estação de Tratamento de Esgoto (ETE Timbiras) trata apenas 50% do efluente coletado; e a rede distribuidora apresenta até **50% de perda física de água tratada**, resultando em constante aporte de carga orgânica na calha do igarapé.
 
 ---

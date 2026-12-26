@@ -1,6 +1,6 @@
 {
   "versao": "1.0",
-  "data_geracao_utc": "2026-11-24T03:41:53Z",
+  "data_geracao_utc": "2026-12-26T19:24:57Z",
   "descricao": "Tabela de linhagem relacionando cada produto final publicado no PMI-Mindu aos seus insumos originais (data/raw) e rotinas de processamento (analysis/).",
   "registros": [
     {
@@ -38,8 +38,8 @@
         "data/raw/Adrielle_Dados/rede_drenagem.gpkg"
       ],
       "rotina_script": "analysis/06_integrar_acervo_completo.py",
-      "transformacoes": "Recorte à BHM e cálculo de extensão total (175,27 km em EPSG:31980).",
-      "natureza": "Oficial"
+      "transformacoes": "Rede extraída do MDE ALOS PALSAR; recorte à BHM e cálculo de extensão total (175,27 km em EPSG:31980).",
+      "natureza": "Derivada da Pesquisa"
     },
     {
       "produto_saida": "data/products/bairros_ibge2022_mindu.geojson",
@@ -61,15 +61,36 @@
       "natureza": "Derivada da Pesquisa"
     },
     {
+      "produto_saida": "data/products/hand_anadem.json",
+      "insumos_originais": [
+        "data/raw/anadem/hand_ana_mindu.tif",
+        "data/raw/anadem/anadem_v1_mindu.tif"
+      ],
+      "rotina_script": "analysis/15_hand_anadem.py",
+      "transformacoes": "Medição do HAND da ANA por setor; cálculo próprio (Wang & Liu, D8) com 3 limiares e 3 cortes; C(x) célula a célula; conferências.",
+      "natureza": "Oficial (HAND da ANA) e Derivada da Pesquisa"
+    },
+    {
+      "produto_saida": "data/products/area_urbanizada_mapbiomas.json",
+      "insumos_originais": [
+        "data/raw/mapbiomas_gee/mapbiomas_c10_mindu_2000_2024.tif",
+        "data/raw/mapbiomas_gee/mapbiomas_c10_mindu_1985.tif"
+      ],
+      "rotina_script": "analysis/16_area_urbanizada_mapbiomas.py",
+      "transformacoes": "Área da classe 24 por setor e ano; regressão; alocação dos cenários; cruzamento com o HAND.",
+      "natureza": "Derivada da Pesquisa"
+    },
+    {
       "produto_saida": "data/products/modelagem_hand_e_prioridades.json",
       "insumos_originais": [
         "data/processed/cursos_mindu.geojson",
         "data/processed/areas_risco_cprm.geojson",
-        "data/processed/hipsometria_curva_mindu.json"
+        "data/products/hand_anadem.json",
+        "data/products/area_urbanizada_mapbiomas.json"
       ],
       "rotina_script": "analysis/10_modelagem_hand_ols_prioridades.py",
-      "transformacoes": "Matriz de até 9 configurações HAND, consistência espacial C(x), regressão OLS A(t), 3 cenários exploratórios e matriz de 27 combinações de prioridades.",
-      "natureza": "Simulada para Teste"
+      "transformacoes": "HAND da ANA (principal), 9 configurações HAND calculadas, consistência espacial C(x), regressão OLS A(t), 3 cenários exploratórios e matriz de 27 combinações de prioridades.",
+      "natureza": "Medida (HAND e área urbanizada até 2024) e projetada (cenários de 2029)"
     }
   ]
 }

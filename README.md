@@ -14,7 +14,7 @@ O Igarapé do Mindu atravessa bairros densamente povoados de Manaus, e muitos mo
 2. **Onde o risco é maior.** Setores de risco mapeados pelo SGB/CPRM, índice de densidade de domicílios vulneráveis e a desigualdade de exposição entre os bairros e setores (Alto, Médio e Baixo Curso) da bacia.
 3. **O que a população está vendo.** Moradores enviam relatos de alagamento com localização; uma curadoria os confere antes de entrarem no mapa público.
 
-A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (29.332 moradores expostos) e 17.964 domicílios georreferenciados em área sujeita a inundação.
+A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (29.332 moradores expostos) e 15.372 domicílios georreferenciados em área sujeita a inundação (espécies 1 e 2 do CNEFE/IBGE 2022).
 
 ## O que dá para fazer
 
@@ -53,7 +53,7 @@ A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (2
 ### Ideias técnicas centrais
 
 - **Separação entre Rio Negro e Igarapé do Mindu.** O nível do Rio Negro (estação ANA `14990000`, Porto de Manaus) é identificado separadamente do Igarapé do Mindu (sem estação fluviométrica telemétrica ativa na API ANA; resposta pluvial estimada localmente).
-- **Modelo HAND.** A altura de cada ponto sobre a drenagem mais próxima (*Height Above Nearest Drainage*, limiar de 10 ha com cortes de 2,0 m, 4,0 m e 6,0 m) é usada como indicador de suscetibilidade no diagnóstico e no simulador. É uma estimativa por altimetria, **não** uma modelagem hidráulica completa.
+- **Modelo HAND.** A altura de cada ponto sobre a drenagem mais próxima (*Height Above Nearest Drainage*, produto da ANA de 30 m, com cortes de 2,0 m, 4,0 m e 6,0 m) é usada como indicador de suscetibilidade no diagnóstico e no simulador. É uma estimativa por altimetria, **não** uma modelagem hidráulica completa.
 - **Dado indisponível não é inventado.** Se uma fonte externa falha, o campo aparece como "indisponível". O sistema nunca preenche com valores fixos ou aleatórios.
 - **Cenário simulado é sempre identificado.** Telas e boletim avisam quando os números vêm de uma simulação, e não do tempo real.
 - **Ciência cidadã com curadoria.** Todo relato entra como pendente. Uma triagem automática compara o ponto com as áreas de risco e atribui um grau de confiança, e uma pessoa decide se ele vai ao mapa.
@@ -67,7 +67,7 @@ A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (2
 | CEMADEN | séries pluviométricas de apoio a gráficos e indicadores (timestamps convertidos de UTC para `America/Manaus`) |
 | SGB/CPRM | setores de risco (Revisita 2019) e referência à carta de suscetibilidade (2024, 1:95.000) |
 | IBGE (Censo 2022) | bairros, setores censitários e malhas territoriais |
-| MapBiomas | cobertura e supressão da vegetação (via Google Earth Engine) |
+| MapBiomas | área urbanizada de 2000 a 2024, Coleção 10 (via Google Earth Engine) |
 | INPE TerraBrasilis (PRODES) | camada WMS de visualização e conferência no mapa |
 | NASA FIRMS (NOAA-20, VIIRS 375 m) | resumo de focos de calor apenas na API de qualidade do ar (não exibido como camada no mapa público) |
 | OpenStreetMap | infraestrutura |

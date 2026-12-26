@@ -9,39 +9,39 @@
 
 A **Sub-Bacia Hidrográfica do Igarapé do Mindu** ($64,85\text{ km}^2$ de área e $175,27\text{ km}$ de rede de drenagem) corta diagonalmente a cidade de Manaus no sentido Nordeste–Sudoeste, atravessando realidades urbanas profundamente desiguais.
 
-Os resultados consolidados pelo geoprocessamento oficial do sistema **PMI - MINDU** comprovam empiricamente que os eventos hidrometeorológicos extremos não atingem a população de maneira homogênea: **91,8% de todos os domicílios afetados por inundação nos principais bairros da bacia concentram-se nas Zonas Norte e Leste (periferias densamente povoadas), enquanto os bairros de alta renda da Zona Centro-Sul absorvem uma fração ínfima do impacto habitacional direto**, embora contribuam fortemente para a impermeabilização do solo no Médio Curso.
+Os resultados consolidados pelo geoprocessamento oficial do sistema **PMI - MINDU** comprovam empiricamente que os eventos hidrometeorológicos extremos não atingem a população de maneira homogênea: **92,0% de todos os domicílios afetados por inundação nos principais bairros da bacia concentram-se nas Zonas Norte e Leste (periferias densamente povoadas), enquanto os bairros de alta renda da Zona Centro-Sul absorvem uma fração ínfima do impacto habitacional direto**, embora contribuam fortemente para a impermeabilização do solo no Médio Curso.
 
 ---
 
 ## 2. Evidências Quantitativas do Cruzamento Espacial (SGB/CPRM + IBGE)
 
 ### 2.1. A Disparidade Brutal entre Bairros (Zonas Norte/Leste vs. Centro-Sul)
-O cruzamento espacial exato (`Spatial Join`) dos **17.964 domicílios atingidos por inundação** (`Dcomicilios_afetados_inundacao.shp`) contra a malha oficial de bairros (`bairros_bhm.gpkg`) revela a hierarquia socioespacial do risco:
+O cruzamento espacial exato (`Spatial Join`) dos **15.372 domicílios atingidos por inundação** (`Dcomicilios_afetados_inundacao.shp`) contra a malha oficial de bairros (`bairros_bhm.gpkg`) revela a hierarquia socioespacial do risco:
 
 | Posição | Bairro (Bacia do Mindu) | Zona Administrativa | Domicílios Atingidos por Inundação | % do Total da Bacia | Perfil Socioespacial Predominante |
 | :---: | :--- | :---: | :---: | :---: | :--- |
-| **1º** | **Cidade Nova** | Zona Norte | **$6.440$** | $35,85\%$ | Adensamento popular e margens canalizadas/ocupadas |
-| **2º** | **São José Operário** | Zona Leste | **$3.749$** | $20,87\%$ | Periferia consolidada com déficit de macrodrenagem |
-| **3º** | **Jorge Teixeira** | Zona Leste | **$2.712$** | $15,10\%$ | Expansão periférica, nascentes degradadas e taludes |
-| **4º** | **Coroado** | Zona Leste | **$1.962$** | $10,92\%$ | Ocupação densa de fundos de vale e planície aluvial |
-| **5º** | **Tancredo Neves** | Zona Leste | **$1.714$** | $9,54\%$ | Baixadas sujeitas a transbordamento brusco |
-| **6º** | **Nossa Senhora das Graças** | Zona Centro-Sul | **$417$** | $2,32\%$ | Transição / Média-Alta renda com pontos de retenção |
-| **7º** | **Parque 10 de Novembro** | Zona Centro-Sul | **$370$** | $2,06\%$ | Alta renda, forte impermeabilização e infraestrutura |
-| **8º** | **Aleixo** | Zona Centro-Sul | **$346$** | $1,93\%$ | Média-Alta renda, verticalização e condomínios |
-| **9º** | **Flores** | Zona Centro-Sul | **$233$** | $1,30\%$ | Eixo comercial/residencial valorizado |
-| **10º** | **Zumbi dos Palmares** | Zona Leste | **$16$** | $0,09\%$ | Porção limítrofe de divisor |
+| **1º** | **Cidade Nova** | Zona Norte | **$5.518$** | $35,90\%$ | Adensamento popular e margens canalizadas/ocupadas |
+| **2º** | **São José Operário** | Zona Leste | **$3.027$** | $19,69\%$ | Periferia consolidada com déficit de macrodrenagem |
+| **3º** | **Jorge Teixeira** | Zona Leste | **$2.481$** | $16,14\%$ | Expansão periférica, nascentes degradadas e taludes |
+| **4º** | **Coroado** | Zona Leste | **$1.711$** | $11,13\%$ | Ocupação densa de fundos de vale e planície aluvial |
+| **5º** | **Tancredo Neves** | Zona Leste | **$1.412$** | $9,19\%$ | Baixadas sujeitas a transbordamento brusco |
+| **6º** | **Nossa Senhora das Graças** | Zona Centro-Sul | **$372$** | $2,42\%$ | Transição / Média-Alta renda com pontos de retenção |
+| **7º** | **Parque 10 de Novembro** | Zona Centro-Sul | **$314$** | $2,04\%$ | Alta renda, forte impermeabilização e infraestrutura |
+| **8º** | **Aleixo** | Zona Centro-Sul | **$302$** | $1,96\%$ | Média-Alta renda, verticalização e condomínios |
+| **9º** | **Flores** | Zona Centro-Sul | **$214$** | $1,39\%$ | Eixo comercial/residencial valorizado |
+| **10º** | **Zumbi dos Palmares** | Zona Leste | **$16$** | $0,10\%$ | Porção limítrofe de divisor |
 
-> **Conclusão Analítica:** Apenas os **5 bairros periféricos das Zonas Norte e Leste** (`Cidade Nova`, `São José Operário`, `Jorge Teixeira`, `Coroado` e `Tancredo Neves`) somam **$16.577$ domicílios inundados** — o que representa **92,28% de todas as residências atingidas em toda a Bacia do Mindu**. Em contrapartida, os bairros valorizados da Zona Centro-Sul (`Parque 10`, `Aleixo` e `Flores`) somam juntos apenas **$949$ domicílios** ($5,28\%$).
+> **Conclusão Analítica:** Apenas os **5 bairros periféricos das Zonas Norte e Leste** (`Cidade Nova`, `São José Operário`, `Jorge Teixeira`, `Coroado` e `Tancredo Neves`) somam **$14.149$ domicílios inundados** — o que representa **92,04% de todas as residências atingidas em toda a Bacia do Mindu**. Em contrapartida, os bairros valorizados da Zona Centro-Sul (`Parque 10`, `Aleixo` e `Flores`) somam juntos apenas **$830$ domicílios** ($5,40\%$).
 
 ---
 
 ### 2.2. Anatomia do Risco nos Três Compartimentos da Bacia
 
 1. **Alto Curso ($15,14\text{ km}^2$ — Nascentes, Jorge Teixeira, Cidade Nova, São José):**
-   * **Dupla Penalização:** Concentra simultaneamente **15.080 moradores em áreas de risco SGB/CPRM** ($51,4\%$ de toda a bacia) e **7.886 domicílios inundados**.
+   * **Dupla Penalização:** Concentra simultaneamente **15.080 moradores em áreas de risco SGB/CPRM** ($51,4\%$ de toda a bacia) e **6.831 domicílios inundados**.
    * **Mecanismo Físico:** Cortes subverticais em taludes de alta declividade sem contenção geotécnica (`59` setores de deslizamento) somados a enxurradas rápidas nos tributários de cabeceira.
 2. **Médio Curso ($31,48\text{ km}^2$ — Parque 10, Flores, Aleixo, N.S. das Graças, Coroado):**
-   * **Geração de Escoamento Superficial:** A intensa impermeabilização histórica (aumento superior a $45\%$ na área urbanizada desde 1985 segundo a Classe 24 do MapBiomas) impede a infiltração da água da chuva, acelerando a onda de cheia que desce em direção à foz.
+   * **Geração de Escoamento Superficial:** A urbanização intensa (a área urbanizada do setor passou de 1.092 ha em 1985 para 2.649 ha em 2024, aumento de 143%, segundo a Classe 24 do MapBiomas, Coleção 10) reduz a infiltração da água da chuva, acelerando a onda de cheia que desce em direção à foz.
 3. **Baixo Curso ($18,22\text{ km}^2$ — São Raimundo, Glória, Aparecida, Cachoeirinha):**
    * **O Fenômeno do Repiquete (Remanso Hidráulico):** Quando a cota do Rio Negro (Estação ANA `14990000`) ultrapassa a marca de atenção/alerta ($27,50\text{ m}$ a $28,94\text{ m}$), o Rio Negro represa a foz do Igarapé do Mindu. A água poluída que desce do Alto e Médio Curso fica estagnada sob as palafitas e moradias ribeirinhas situadas entre as cotas $9\text{ m}$ e $30\text{ m}$, gerando exposição prolongada a patógenos de veiculação hídrica (**Leptospirose, Hepatite A, Dengue e Doenças Diarreicas Agudas**).
 
@@ -57,14 +57,16 @@ O cruzamento espacial exato (`Spatial Join`) dos **17.964 domicílios atingidos 
 
 ## 4. Série Multitemporal de Supressão Vegetal e Solo Exposto (1990–2022) e Déficit de Saneamento
 
-Conforme o *Estudo Técnico — Diretrizes para Termo de Referência do Projeto Viva Mindu (Fratec Engenharia / SEMMASCLIMA / ICLEI / UEA, 2024, p. 49–55)*, fundamentado em levantamentos de sensoriamento remoto (**Landsat 5**, **Landsat 9** e **Copernicus DEM** em **SIRGAS 2000 / EPSG:4674**) conduzidos por **SEMMAS (2019)**, **Vidal (2022)** e **Vilhena (UFAM, 2023)**, **81% da vegetação densa da Bacia do Mindu foi desmatada ao longo de quatro décadas**:
+Conforme o *Estudo Técnico — Diretrizes para Termo de Referência do Projeto Viva Mindu (Fratec Engenharia / SEMMASCLIMA / ICLEI / UEA, 2024, p. 49–55)*, fundamentado em levantamentos de sensoriamento remoto (**Landsat 5**, **Landsat 9** e **Copernicus DEM** em **SIRGAS 2000 / EPSG:4674**) conduzidos por **SEMMAS (2019)**, **Vidal (2022)** e **Vilhena (UFAM, 2023)**, a vegetação densa da bacia caiu **cerca de metade** entre 1990 e 2022 (de 37 para 19; cálculo nosso a partir do Gráfico 01).
+
+**Como ler a tabela:** cada coluna de porcentagem soma 100%. O valor é a participação daquele ano na soma dos quatro anos, como nos gráficos de pizza do estudo, e **não** a porcentagem da bacia. O estudo afirma, na p. 53, que 81% da vegetação densa foi desmatada, mas não mostra o cálculo, e os gráficos não sustentam esse valor.
 
 | Década Analisada | Vegetação Densa (Gráfico 01) | Vegetação Esparsa (Gráfico 02) | Solo Exposto / Antropizado (Gráfico 03) | Dinâmica Territorial Observada |
 | :---: | :---: | :---: | :---: | :--- |
 | **1990** | **$37\%$** | $16\%$ | $19\%$ | Maior integridade da mata ciliar (pré-adensamento da Zona Leste) |
 | **2000** | **$26\%$** | $36\%$ | $14\%$ | Fragmentação intensa por loteamentos e conjuntos no Médio Curso |
 | **2010** | **$18\%$** | $29\%$ | **$38\%$** | Pico crítico de exposição do solo e antropização nas duas margens |
-| **2022** | **$19\%$** | $19\%$ | **$29\%$** | Consolidação da impermeabilização urbana ($81\%$ da mata densa perdida) |
+| **2022** | **$19\%$** | $19\%$ | **$29\%$** | Consolidação da urbanização |
 
 ### 4.1. Indicadores Auditados de Saneamento Básico na Bacia (p. 14–18)
 * **Coleta Formal de Esgoto:** Apenas **20% das residências** da Bacia do Mindu têm acesso à rede coletora formalizada (*meta do Programa Trata Bem Manaus: 45%*). O restante recorre a fossas rudimentares ou lançamento *in natura* nos cursos d'água.

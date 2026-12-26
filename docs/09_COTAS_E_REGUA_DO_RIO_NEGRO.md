@@ -11,15 +11,15 @@
 Somadas, as duas diferenças dão cerca de **18,7 m**. Com a régua em 29,00 m, o corte correto na hipsometria seria perto de 10,3 m, e não 29 m.
 
 ## Quantos domicílios mudavam
-Pontos do levantamento com cota abaixo do nível do rio, entre os 17.964:
+Pontos do levantamento com cota abaixo do nível do rio, entre os 15.372 domicílios (espécies 1 e 2 do CNEFE/IBGE 2022):
 
 | Régua | Sem correção | Corrigido | Faixa com folga de ±4,5 m |
 |---|---|---|---|
-| 27,50 m (inundação) | 3.811 | 0 | 0 a 404 |
-| 29,00 m (inundação severa) | 4.958 | 271 | 0 a 423 |
-| 30,02 m (cheia de 2021) | 6.047 | 337 | 0 a 462 |
+| 27,50 m (inundação) | 3.259 | 0 | 0 a 360 |
+| 29,00 m (inundação severa) | 4.205 | 238 | 0 a 377 |
+| 30,02 m (cheia de 2021) | 5.040 | 302 | 0 a 409 |
 
-- Em 29,00 m, **4.687 pontos** deixariam de aparecer abaixo do rio. Desses, 3.862 ficam no Alto e no Médio Curso.
+- Em 29,00 m, **3.967 pontos** deixariam de aparecer abaixo do rio. Desses, 3.248 ficam no Alto e no Médio Curso.
 - **Setores de risco do Baixo Curso:** a regra antiga ativava 7 de 10 setores (2.136 pessoas) a partir de 27,50 m. Com a correção, seriam 0 em 27,50 m e em 29,00 m, e 1 (860 pessoas) em 30,02 m.
 - **O número corrigido também não serve como alerta.** O SGB fixou os 27,50 m por um ponto de inundação em São Jorge e registrou moradias atingidas em 2021 às margens do Mindu, em Nossa Senhora das Graças. Zero domicílio em 27,50 m é provavelmente subestimado.
 
@@ -39,11 +39,11 @@ O ZIP do SGB foi baixado em 22/12/2026: um shapefile em SIRGAS 2000 com um únic
 |---|---|
 | Área da mancha dentro da bacia | 0,09 km² de 64,8 km² |
 | Setores de risco que tocam a mancha | **1 de 79**: `AM_MANAUS_SR_173_SGB`, em Nossa Senhora das Graças (860 pessoas; 22% da área do setor) |
-| Domicílios dentro da mancha | 8 |
-| Domicílios a até 10 m / 30 m da borda | 56 / 158 |
+| Domicílios dentro da mancha | 6 |
+| Domicílios a até 10 m / 30 m da borda | 50 / 140 |
 
 - **Dois caminhos independentes dão o mesmo setor.** A mancha e a cota corrigida em 30,02 m apontam só o SR_173. Isso reforça a correção, mas é um setor só.
-- **Para domicílios, não concordam:** 8 dentro da mancha contra 337 pela cota corrigida. Os 337, porém, estão todos a menos de 90 m da mancha. O resultado depende de poucos metros na borda, então nenhum dos dois serve como contagem.
+- **Para domicílios, não concordam:** 6 dentro da mancha contra 302 pela cota corrigida. Os 302, porém, estão todos a menos de 90 m da mancha. O resultado depende de poucos metros na borda, então nenhum dos dois serve como contagem.
 - **Divergência no arquivo:** o polígono tem 23,5 km², e a nota do SGB fala em 12,8 km². A causa não foi confirmada; pode ser a inclusão do leito dos rios. Perguntar ao SGB antes de citar a área.
 - **Uso do arquivo:** os termos do RIGeo permitem cópia para uso pessoal e não comercial e não tratam claramente de republicação. O polígono não foi versionado. Convém pedir autorização ao SGB antes de publicá-lo no site ou no repositório.
 
@@ -73,7 +73,7 @@ Pelo ANADEM, só 5 domicílios ficariam abaixo da cheia de 2021 (0 a 403 com a f
 
 **3. Corrigir os rótulos.** Trocar "altitude" por "cota da hipsometria (referência vertical não confirmada)" no Hub, nos laudos e nas exportações, e ajustar o catálogo. Os valores gravados não mudam.
 
-**4. Perguntar à autora da hipsometria** de onde veio o relevo. Um arquivo com nome `AP_..._RT1.dem.tif` ou `AP_..._RT2.dem.tif` confirmaria o ALOS PALSAR.
+**4. Perguntar à autora da hipsometria** de onde veio o relevo. Um arquivo com nome `AP_..._RT1.dem.tif` ou `AP_..._RT2.dem.tif` confirmaria o ALOS PALSAR. Em 26 dez. 2026 os autores informaram que o relevo e a rede de drenagem vêm do MDE ALOS PALSAR, o que confirma a hipótese.
 
 Não recomendo gravar cotas "corrigidas": a soma de 11,9 m resolve a referência, mas não o erro do relevo.
 

@@ -98,7 +98,9 @@ export default function Simulador({
         )}
         <p className="text-sm text-slate-600">
           Os limiares de chuva são critério exploratório do projeto, não da Defesa Civil.
-          {handSimulado(situacao) && ' Os valores do HAND são simulados para teste.'}
+          {handSimulado(situacao)
+            ? ' Os valores do HAND são simulados para teste.'
+            : ' O HAND da ANA mostra terreno baixo perto da drenagem; não prevê quais casas alagam.'}
         </p>
       </section>
 

@@ -86,7 +86,7 @@ dashboard_data = {
         "total_pessoas_risco": int(df_setores["pessoas"].sum()),
         "total_edificacoes_risco": int(df_setores["edificacoes"].sum()),
         "total_setores_risco": len(df_setores),
-        "total_domicilios_inundacao": 17964,
+        "total_domicilios_inundacao": int(cursos_gdf["domicilios_inundacao"].sum()),
         "extensao_drenagem_km": 175.27,
         "area_bacia_km2": 64.85,
         "total_setores_ibge": 875,

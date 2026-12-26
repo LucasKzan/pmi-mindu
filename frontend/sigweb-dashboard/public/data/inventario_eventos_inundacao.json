@@ -1,66 +1,114 @@
 {
-  "natureza": "Simulada para Teste",
-  "aviso_metodologico": "Registros fictícios controlados destinados exclusivamente à verificação técnica das rotinas do PMI-Mindu (Seção 5.7.2). Conforme Seção 5.6.2, a insuficiência de polígonos observados independentes constitui limite explícito da avaliação e não permite calcular falsos positivos a partir de locais sem relatos.",
+  "natureza": "Ocorrências publicadas",
+  "aviso_metodologico": "Ocorrências reais reunidas em plano oficial, artigo e jornais. Nenhuma fonte informa coordenadas, e só uma rua pôde ser localizada sem ambiguidade. Por isso não se calcula taxa de acerto do HAND, e a lista não representa todos os alagamentos da bacia.",
+  "consulta_em": "2026-12-26",
   "eventos": [
     {
-      "id_evento": "EVT-TEST-001",
-      "data": "2024-03-18",
-      "setor": "baixo_curso",
-      "bairro": "São Raimundo / Glória",
-      "lat": -3.1065,
-      "lng": -60.0221,
-      "fonte": "Registro sintético controlado (teste técnico)",
-      "suporte_espacial": "Pontual (precisão estimada ±50m)",
-      "processo_fisico": "extravasamento_fluvial",
-      "confiabilidade": "CONTROLADA_TESTE",
-      "uso_no_protocolo": "avaliacao_independente",
-      "duplicata": false,
-      "dentro_hand_referencia": true
-    },
-    {
-      "id_evento": "EVT-TEST-002",
-      "data": "2024-04-02",
-      "setor": "medio_curso",
-      "bairro": "Parque 10 de Novembro",
-      "lat": -3.0766,
-      "lng": -60.0055,
-      "fonte": "Registro sintético controlado (teste técnico)",
-      "suporte_espacial": "Pontual (precisão estimada ±50m)",
-      "processo_fisico": "extravasamento_fluvial",
-      "confiabilidade": "CONTROLADA_TESTE",
-      "uso_no_protocolo": "avaliacao_independente",
-      "duplicata": false,
-      "dentro_hand_referencia": true
-    },
-    {
-      "id_evento": "EVT-TEST-003",
-      "data": "2024-04-11",
-      "setor": "alto_curso",
+      "id_evento": "OC-01",
+      "data": "2011-02-09",
+      "local": "Comunidade Riacho Doce",
       "bairro": "Cidade Nova",
-      "lat": -3.0355,
-      "lng": -59.9625,
-      "fonte": "Registro sintético controlado (teste técnico)",
-      "suporte_espacial": "Pontual (precisão estimada ±100m)",
-      "processo_fisico": "alagamento_pluvial",
-      "confiabilidade": "CONTROLADA_TESTE",
-      "uso_no_protocolo": "avaliacao_independente",
-      "duplicata": false,
-      "dentro_hand_referencia": false
+      "processo_fisico": "indeterminado",
+      "fonte": "Sinageo 2016, citando A Crítica",
+      "endereco_fonte": "https://www.sinageo.org.br/2016/trabalhos/8/8-46-1418.html",
+      "observacao": "Citada como um dos pontos mais atingidos; não é uma rua.",
+      "localizada": false
     },
     {
-      "id_evento": "EVT-TEST-004",
-      "data": "2023-05-10",
-      "setor": "medio_curso",
-      "bairro": "Coroado",
-      "lat": -3.089,
-      "lng": -59.974,
-      "fonte": "Registro sintético controlado (teste técnico)",
-      "suporte_espacial": "Pontual (precisão estimada ±50m)",
+      "id_evento": "OC-02",
+      "data": "2012-04-07",
+      "local": "Rua Capiúba",
+      "bairro": "Jorge Teixeira",
+      "processo_fisico": "extravasamento_fluvial",
+      "fonte": "Sinageo 2016, citando DM24AM",
+      "endereco_fonte": "https://www.sinageo.org.br/2016/trabalhos/8/8-46-1418.html",
+      "observacao": "Transbordo do igarapé do Mindu. Rua não encontrada no OpenStreetMap.",
+      "localizada": false
+    },
+    {
+      "id_evento": "OC-03",
+      "data": "2024-12-13",
+      "local": "Bairro da União",
+      "bairro": "União",
+      "processo_fisico": "alagamento_pluvial",
+      "fonte": "Plano de Saneamento de Manaus, p. 91",
+      "endereco_fonte": "https://planodesaneamento.manaus.am.gov.br/wp-content/uploads/2025/12/Diagnostico-e-Prognostico-Drenagem-Urbana.pdf",
+      "observacao": "Só o bairro é informado; acumulado de 51,84 mm.",
+      "localizada": false
+    },
+    {
+      "id_evento": "OC-04",
+      "data": "2025-01-24",
+      "local": "Avenida Alphaville",
+      "bairro": "Novo Aleixo",
       "processo_fisico": "indeterminado",
-      "confiabilidade": "CONTROLADA_TESTE",
-      "uso_no_protocolo": "definicao_parametros_excluido_avaliacao",
-      "duplicata": false,
-      "dentro_hand_referencia": true
+      "fonte": "Plano de Saneamento de Manaus, p. 92",
+      "endereco_fonte": "https://planodesaneamento.manaus.am.gov.br/wp-content/uploads/2025/12/Diagnostico-e-Prognostico-Drenagem-Urbana.pdf",
+      "observacao": "Via não encontrada no OpenStreetMap.",
+      "localizada": false
+    },
+    {
+      "id_evento": "OC-05",
+      "data": "2025-01-24",
+      "local": "Gustavo Nascimento",
+      "bairro": "Cidade de Deus",
+      "processo_fisico": "indeterminado",
+      "fonte": "Plano de Saneamento de Manaus, p. 92",
+      "endereco_fonte": "https://planodesaneamento.manaus.am.gov.br/wp-content/uploads/2025/12/Diagnostico-e-Prognostico-Drenagem-Urbana.pdf",
+      "observacao": "Via não encontrada no OpenStreetMap.",
+      "localizada": false
+    },
+    {
+      "id_evento": "OC-06",
+      "data": "2025-01-24",
+      "local": "Rua 7",
+      "bairro": "Cidade Nova",
+      "processo_fisico": "indeterminado",
+      "fonte": "Plano de Saneamento de Manaus, p. 92",
+      "endereco_fonte": "https://planodesaneamento.manaus.am.gov.br/wp-content/uploads/2025/12/Diagnostico-e-Prognostico-Drenagem-Urbana.pdf",
+      "observacao": "Há várias ruas com esse nome no bairro.",
+      "localizada": false
+    },
+    {
+      "id_evento": "OC-07",
+      "data": "2025-01-24",
+      "local": "Rua Leônidas",
+      "bairro": "Jorge Teixeira",
+      "processo_fisico": "indeterminado",
+      "fonte": "D24AM, 24 jan. 2025",
+      "endereco_fonte": "https://d24am.com/amazonas/temporal-deixa-manaus-debaixo-dagua-e-ruas-se-transformam-em-rios-veja/",
+      "observacao": "Localizada no OpenStreetMap (via 50074597).",
+      "localizada": true,
+      "hand_ana_no_trajeto": {
+        "extensao_m": 283,
+        "hand_minimo_m": 0.03,
+        "hand_mediano_m": 3.84,
+        "extensao_dentro_pct": [
+          {
+            "corte_altura_hand_m": 2.0,
+            "pct": 37.93
+          },
+          {
+            "corte_altura_hand_m": 4.0,
+            "pct": 51.72
+          },
+          {
+            "corte_altura_hand_m": 6.0,
+            "pct": 62.07
+          }
+        ]
+      }
+    },
+    {
+      "id_evento": "OC-08",
+      "data": null,
+      "local": "Rua I",
+      "bairro": "Jorge Teixeira",
+      "processo_fisico": "extravasamento_fluvial",
+      "fonte": "A Crítica, 15 mar. 2025",
+      "endereco_fonte": "https://www.acritica.com/manaus/a-agua-acabou-com-tudo-alagamentos-deixam-familias-desabrigadas-em-manaus-1.367179",
+      "observacao": "Transbordo recorrente do igarapé do Mindu; data do evento não informada. Rua não encontrada nesse bairro no OpenStreetMap.",
+      "localizada": false
     }
   ]
 }

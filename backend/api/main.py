@@ -291,7 +291,7 @@ def carregar_analytics():
 # MODELO HIDROLÓGICO DE DIAGNÓSTICO, PREVISÃO E PROGNÓSTICO
 # =========================================================================
 def _carregar_modelo_hand() -> dict:
-    """Carrega a matriz HAND oficial do diretório data/products/."""
+    """Carrega o HAND (o da ANA é o principal) do diretório data/products/."""
     caminho_hand = os.path.join(BASE_DIR, "data", "products", "modelagem_hand_e_prioridades.json")
     if os.path.exists(caminho_hand):
         try:
@@ -372,31 +372,19 @@ def calcular_diagnostico_prognostico(
 
     # Seleção da faixa do Modelo HAND (Height Above Nearest Drainage) conforme condição hidrometeorológica
     if cor_gatilho == "red":
-        config_hand_codigo = "CFG-06-L2-H3"
         corte_hand_ativo_m = 6.0
     elif cor_gatilho == "amber":
-        config_hand_codigo = "CFG-05-L2-H2"
         corte_hand_ativo_m = 4.0
     else:
-        config_hand_codigo = "CFG-04-L2-H1"
         corte_hand_ativo_m = 2.0
 
-    # Cálculo baseado no Modelo HAND (área suscetível por setor e estimativa proporcional de domicílios)
+    # Terreno suscetível pelo HAND da ANA: área e contagem direta dos domicílios (CNEFE) dentro do corte.
     # Sem o arquivo do modelo não há estimativa: fica None, nunca um valor fixo
-    area_inundada_km2 = domicilios_atingidos_agora = None
-    configs_hand = modelo_hand.get("configuracoes_hand", [])
-    setores_ref = modelo_hand.get("setores_referencia", {})
-    cfg_ativa = next((c for c in configs_hand if c.get("codigo") == config_hand_codigo), None)
-
-    if cfg_ativa and setores_ref:
-        area_inundada_km2, domicilios_atingidos_agora = 0.0, 0
-        areas_setor = cfg_ativa.get("areas_por_setor", {})
-        for cod_setor, vals in areas_setor.items():
-            area_ha = float(vals.get("area_suscetivel_ha", 0.0))
-            prop_pct = float(vals.get("proporcao_setor_pct", 0.0)) / 100.0
-            area_inundada_km2 += area_ha / 100.0
-            dom_setor_total = int(setores_ref.get(cod_setor, {}).get("domicilios_inundacao_contexto", 0))
-            domicilios_atingidos_agora += int(round(dom_setor_total * prop_pct))
+    hand_principal = modelo_hand.get("hand_principal", {})
+    corte = next((c for c in hand_principal.get("cortes", []) if c["corte_altura_hand_m"] == corte_hand_ativo_m), None)
+    area_inundada_km2 = corte["area_suscetivel_ha"] / 100.0 if corte else None
+    domicilios_atingidos_agora = corte["domicilios_total"] if corte else None
+    config_hand_codigo = f"ANA-{corte_hand_ativo_m:.0f}M" if corte else None
 
     setores_criticos = []
     pessoas_afetadas_agora = 0
@@ -509,8 +497,8 @@ def calcular_diagnostico_prognostico(
         "domicilios_afetados_cota": domicilios_atingidos_agora,
         "area_inundada_estimada_km2": None if area_inundada_km2 is None else round(area_inundada_km2, 2),
         "modelo_hand": {
-            "natureza_dados": modelo_hand.get("natureza_dados"),
-            "modelo_utilizado": "HAND (Height Above Nearest Drainage — Limiar 10 ha)",
+            "natureza_dados": hand_principal.get("natureza_dados"),
+            "modelo_utilizado": "HAND da ANA (Height Above Nearest Drainage, derivado do ANADEM 30 m)",
             "config_hand_codigo": config_hand_codigo,
             "corte_hand_ativo_m": corte_hand_ativo_m,
             "hipsometria_terreno_real": {
@@ -682,7 +670,7 @@ def construir_geodataframe_hub(
             gdf = gdf[gdf["cota_media_m"] <= cota_max_m]
         return gdf
 
-    # 2. Domicílios Afetados por Inundação (17.964 pontos filtráveis por Cota Altimétrica!)
+    # 2. Domicílios Afetados por Inundação (15.372 pontos filtráveis por Cota Altimétrica!)
     if dataset == "domicilios_inundacao":
         pts_path = os.path.join(PUBLIC_DATA_DIR, "pontos_inundacao_cota.json")
         with open(pts_path, "r") as f:
@@ -932,7 +920,7 @@ def obter_servicos_wms_verificados():
 
 @app.get("/api/modelagem/hand-prioridades")
 def obter_modelagem_hand_e_prioridades():
-    """Retorna as até 9 configurações HAND, consistência C(x), OLS A(t), 3 cenários e matriz 27 combinações (Seções 5.6 e 5.7.1)."""
+    """Retorna o HAND da ANA (principal), as 9 configurações HAND calculadas, consistência C(x), OLS A(t), 3 cenários e matriz 27 combinações (Seções 5.6 e 5.7.1)."""
     return {
         "modelagem": carregar_produto_json("modelagem_hand_e_prioridades.json"),
         "inventario_eventos": carregar_produto_json("inventario_eventos_inundacao.json"),
@@ -1032,6 +1020,7 @@ def exportar_dados_csv_on_demand(
 
     if tipo == "bairros_hipsometria":
         bairros = analytics.get("graficos", {}).get("bairros_inundacao", []) if analytics else []
+        total_domicilios = sum(b["domicilios_inundacao"] for b in bairros) or 1
         linhas = []
         for b in bairros:
             linhas.append({
@@ -1039,7 +1028,7 @@ def exportar_dados_csv_on_demand(
                 "ZONA_ADMINISTRATIVA": b["ZONAS"],
                 "AREA_NA_BACIA_KM2": b["area_km2"],
                 "DOMICILIOS_AFETADOS_INUNDACAO": b["domicilios_inundacao"],
-                "PARTICIPACAO_TOTAL_INUNDACOES_PCT": round((b["domicilios_inundacao"] / 17964.0) * 100, 2)
+                "PARTICIPACAO_TOTAL_INUNDACOES_PCT": round((b["domicilios_inundacao"] / total_domicilios) * 100, 2)
             })
         return gerar_streaming_csv(linhas, f"ranking_bairros_inundacao_mindu_{agora_str}.csv")
 
