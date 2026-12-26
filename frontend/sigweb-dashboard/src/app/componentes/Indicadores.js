@@ -17,7 +17,7 @@ export default function Indicadores({ totais, filtrando, situacao, foco, aoFocar
     ['INUNDACAO', situacao?.domicilios_afetados_cota == null ? '–' : numeroBR(situacao.domicilios_afetados_cota), `${handSimulado(situacao) ? 'domicílios, HAND simulado' : 'domicílios em terreno suscetível (HAND da ANA)'}${escopo}`],
   ];
   return (
-    <div className="grid grid-cols-3 border-b border-borda shrink-0">
+    <div className="grid grid-cols-3 bg-musgo border-b border-borda shrink-0">
       {itens.map(([modo, valor, texto]) => (
         <button
           key={modo}

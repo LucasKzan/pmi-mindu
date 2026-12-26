@@ -10,7 +10,7 @@ export default function BarraSuperior({ meteo, ar, fontes, relatosCount, temFilt
   const noAr = fontes?.filter((f) => f.situacao === 'no_ar').length;
   const situacaoDoAr = { red: 'ar crítico', amber: 'ar moderado', green: 'ar bom' }[ar?.online ? ar.cor : ''];
   return (
-    <header className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4.5 py-2 min-h-13 border-b border-borda shrink-0">
+    <header className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4.5 py-2 min-h-13 bg-mata border-b border-borda shrink-0">
       <strong className="text-xl font-bold mr-auto">SIGWEB Mindu</strong>
       {meteo?.temperatura_c != null && (
         <span className="text-apoio max-lg:hidden">

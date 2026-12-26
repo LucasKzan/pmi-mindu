@@ -69,7 +69,7 @@ export default function LinhaDoTempo({ series, previsao, estacao, escolherEstaca
   const total = medidas.reduce((a, v) => a + (v ?? 0), 0);
 
   return (
-    <div className="relative border-t border-borda px-4.5 pt-2 pb-1.5 shrink-0">
+    <div className="relative bg-musgo border-t border-borda px-4.5 pt-2 pb-1.5 shrink-0">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
         <h2 className="text-lg font-semibold text-apoio">
           Chuva por hora
@@ -80,7 +80,7 @@ export default function LinhaDoTempo({ series, previsao, estacao, escolherEstaca
                 aria-label="Pluviômetro"
                 value={serie.id}
                 onChange={(e) => escolherEstacao(Number(e.target.value))}
-                className="bg-mata text-white border-b border-borda cursor-pointer"
+                className="bg-musgo text-white border-b border-borda cursor-pointer"
               >
                 {series.map((s) => (
                   <option key={s.id} value={s.id}>{s.nome}</option>
@@ -134,7 +134,7 @@ export default function LinhaDoTempo({ series, previsao, estacao, escolherEstaca
         <g className="fill-apoio text-sm">
           {grade.map((v) => (
             <g key={v}>
-              <path d={`M${ESQUERDA},${y(v)}H${w}`} stroke="#1d4031" />
+              <path d={`M${ESQUERDA},${y(v)}H${w}`} stroke="#265c47" />
               <text x="0" y={y(v) + 5}>{v} mm</text>
             </g>
           ))}

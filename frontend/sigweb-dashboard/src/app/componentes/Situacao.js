@@ -109,7 +109,7 @@ export default function Situacao({
   const situacaoAr = { red: 'Crítico', amber: 'Moderado', green: 'Bom' }[ar?.online ? ar.cor : ''];
 
   return (
-    <aside className="md:w-[21.25rem] md:shrink-0 md:border-l md:overflow-y-auto border-borda [scrollbar-width:thin] scheme-dark">
+    <aside className="md:w-[21.25rem] md:shrink-0 md:border-l md:overflow-y-auto bg-floresta border-borda [scrollbar-width:thin] scheme-dark">
       <section className="px-4.5 py-3.5">
         <h2 className="text-lg font-semibold text-apoio">Agora</h2>
         <p className={`flex items-center gap-2.5 text-[2rem] leading-tight font-bold mb-1 ${cor}`}>

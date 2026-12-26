@@ -34,13 +34,15 @@
 
   --color-emerald-500: #10b981;
 
-  /* Sala de situação. Alerta e emergência só para risco; água só para chuva medida */
+  /* Sala de situação — Amazônia em Camadas. Alerta e emergência só para risco; água só para chuva medida */
   --font-sans: var(--font-barlow), "Segoe UI", sans-serif;
-  --color-mata: #081c15;
-  --color-folha: #0f2b20;
-  --color-borda: #24503d;
-  --color-apoio: #b3cbbf;
-  --color-marca: #a5d13a;
+  --color-mata: #0b241b;
+  --color-floresta: #123528;
+  --color-musgo: #184434;
+  --color-folha: #205743;
+  --color-borda: #2d6a4f;
+  --color-apoio: #c8dfd3;
+  --color-marca: #52b788;
   --color-agua: #3987e5;
   --color-alerta: #f7a823;
   --color-emerg: #ff5a4f;

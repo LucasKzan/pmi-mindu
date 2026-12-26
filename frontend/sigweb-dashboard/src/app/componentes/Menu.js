@@ -19,7 +19,7 @@ export default function Menu({ tela, irPara, guiaAberto, abrirGuia }) {
   return (
     <nav
       aria-label="Telas"
-      className="flex shrink-0 border-borda bg-mata md:w-21.5 md:flex-col md:border-r md:pt-1.5 max-md:order-last max-md:border-t"
+      className="flex shrink-0 border-borda bg-floresta md:w-21.5 md:flex-col md:border-r md:pt-1.5 max-md:order-last max-md:border-t"
     >
       {ITENS.map(([destino, icone, nome]) => (
         <button
