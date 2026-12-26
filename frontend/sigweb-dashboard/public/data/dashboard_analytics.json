@@ -3,7 +3,7 @@
     "total_pessoas_risco": 29332,
     "total_edificacoes_risco": 7333,
     "total_setores_risco": 79,
-    "total_domicilios_inundacao": 17964,
+    "total_domicilios_inundacao": 15372,
     "extensao_drenagem_km": 175.27,
     "area_bacia_km2": 64.85,
     "total_setores_ibge": 875,
@@ -85,63 +85,63 @@
         "bairro2": "Cidade Nova",
         "ZONAS": "NORTE",
         "area_km2": 20.65,
-        "domicilios_inundacao": 6440
+        "domicilios_inundacao": 5518
       },
       {
         "NOME": "SÃO JOSÉ OPERÁRIO",
         "bairro2": "São José Operário",
         "ZONAS": "LESTE",
         "area_km2": 7.53,
-        "domicilios_inundacao": 3749
+        "domicilios_inundacao": 3027
       },
       {
         "NOME": "JORGE TEIXEIRA",
         "bairro2": "Jorge Teixeira",
         "ZONAS": "LESTE",
         "area_km2": 8.0,
-        "domicilios_inundacao": 2712
+        "domicilios_inundacao": 2481
       },
       {
         "NOME": "COROADO",
         "bairro2": "Coroado",
         "ZONAS": "LESTE",
         "area_km2": 5.27,
-        "domicilios_inundacao": 1962
+        "domicilios_inundacao": 1711
       },
       {
         "NOME": "TANCREDO NEVES",
         "bairro2": "Tancredo Neves",
         "ZONAS": "LESTE",
         "area_km2": 3.01,
-        "domicilios_inundacao": 1714
+        "domicilios_inundacao": 1412
       },
       {
         "NOME": "NOSSA SENHORA DAS GRAÇAS",
         "bairro2": "Ns. das Graças",
         "ZONAS": "CENTRO-SUL",
         "area_km2": 1.91,
-        "domicilios_inundacao": 417
+        "domicilios_inundacao": 372
       },
       {
         "NOME": "PARQUE 10 DE NOVEMBRO",
         "bairro2": "Parque 10 de Novembro",
         "ZONAS": "CENTRO-SUL",
         "area_km2": 6.0,
-        "domicilios_inundacao": 370
+        "domicilios_inundacao": 314
       },
       {
         "NOME": "ALEIXO",
         "bairro2": "Aleixo",
         "ZONAS": "CENTRO-SUL",
         "area_km2": 5.89,
-        "domicilios_inundacao": 346
+        "domicilios_inundacao": 302
       },
       {
         "NOME": "FLORES",
         "bairro2": "Flores",
         "ZONAS": "CENTRO-SUL",
         "area_km2": 3.4,
-        "domicilios_inundacao": 233
+        "domicilios_inundacao": 214
       },
       {
         "NOME": "ZUMBI DOS PALMARES",
@@ -1894,644 +1894,644 @@
       {
         "DN": 9,
         "area_km2": 0.0684,
-        "domicilios_na_cota": 63,
-        "domicilios_acumulados": 63
+        "domicilios_na_cota": 55,
+        "domicilios_acumulados": 55
       },
       {
         "DN": 10,
         "area_km2": 0.0914,
-        "domicilios_na_cota": 208,
-        "domicilios_acumulados": 271
+        "domicilios_na_cota": 183,
+        "domicilios_acumulados": 238
       },
       {
         "DN": 11,
         "area_km2": 0.0819,
-        "domicilios_na_cota": 66,
-        "domicilios_acumulados": 337
+        "domicilios_na_cota": 64,
+        "domicilios_acumulados": 302
       },
       {
         "DN": 12,
         "area_km2": 0.095,
-        "domicilios_na_cota": 32,
-        "domicilios_acumulados": 369
+        "domicilios_na_cota": 29,
+        "domicilios_acumulados": 331
       },
       {
         "DN": 13,
         "area_km2": 0.1309,
-        "domicilios_na_cota": 35,
-        "domicilios_acumulados": 404
+        "domicilios_na_cota": 29,
+        "domicilios_acumulados": 360
       },
       {
         "DN": 14,
         "area_km2": 0.2047,
-        "domicilios_na_cota": 19,
-        "domicilios_acumulados": 423
+        "domicilios_na_cota": 17,
+        "domicilios_acumulados": 377
       },
       {
         "DN": 15,
         "area_km2": 0.3129,
-        "domicilios_na_cota": 39,
-        "domicilios_acumulados": 462
+        "domicilios_na_cota": 32,
+        "domicilios_acumulados": 409
       },
       {
         "DN": 16,
         "area_km2": 0.3701,
-        "domicilios_na_cota": 17,
-        "domicilios_acumulados": 479
+        "domicilios_na_cota": 14,
+        "domicilios_acumulados": 423
       },
       {
         "DN": 17,
         "area_km2": 0.3667,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 479
+        "domicilios_acumulados": 423
       },
       {
         "DN": 18,
         "area_km2": 0.4044,
         "domicilios_na_cota": 3,
-        "domicilios_acumulados": 482
+        "domicilios_acumulados": 426
       },
       {
         "DN": 19,
         "area_km2": 0.44,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 482
+        "domicilios_acumulados": 426
       },
       {
         "DN": 20,
         "area_km2": 0.5602,
-        "domicilios_na_cota": 30,
-        "domicilios_acumulados": 512
+        "domicilios_na_cota": 22,
+        "domicilios_acumulados": 448
       },
       {
         "DN": 21,
         "area_km2": 0.7345,
-        "domicilios_na_cota": 203,
-        "domicilios_acumulados": 715
+        "domicilios_na_cota": 174,
+        "domicilios_acumulados": 622
       },
       {
         "DN": 22,
         "area_km2": 0.7211,
-        "domicilios_na_cota": 53,
-        "domicilios_acumulados": 768
+        "domicilios_na_cota": 46,
+        "domicilios_acumulados": 668
       },
       {
         "DN": 23,
         "area_km2": 0.8444,
-        "domicilios_na_cota": 76,
-        "domicilios_acumulados": 844
+        "domicilios_na_cota": 65,
+        "domicilios_acumulados": 733
       },
       {
         "DN": 24,
         "area_km2": 1.0109,
-        "domicilios_na_cota": 387,
-        "domicilios_acumulados": 1231
+        "domicilios_na_cota": 340,
+        "domicilios_acumulados": 1073
       },
       {
         "DN": 25,
         "area_km2": 1.0572,
-        "domicilios_na_cota": 724,
-        "domicilios_acumulados": 1955
+        "domicilios_na_cota": 592,
+        "domicilios_acumulados": 1665
       },
       {
         "DN": 26,
         "area_km2": 1.3489,
-        "domicilios_na_cota": 848,
-        "domicilios_acumulados": 2803
+        "domicilios_na_cota": 717,
+        "domicilios_acumulados": 2382
       },
       {
         "DN": 27,
         "area_km2": 1.4017,
-        "domicilios_na_cota": 1008,
-        "domicilios_acumulados": 3811
+        "domicilios_na_cota": 877,
+        "domicilios_acumulados": 3259
       },
       {
         "DN": 28,
         "area_km2": 1.4004,
-        "domicilios_na_cota": 581,
-        "domicilios_acumulados": 4392
+        "domicilios_na_cota": 485,
+        "domicilios_acumulados": 3744
       },
       {
         "DN": 29,
         "area_km2": 1.3537,
-        "domicilios_na_cota": 566,
-        "domicilios_acumulados": 4958
+        "domicilios_na_cota": 461,
+        "domicilios_acumulados": 4205
       },
       {
         "DN": 30,
         "area_km2": 1.5379,
-        "domicilios_na_cota": 1089,
-        "domicilios_acumulados": 6047
+        "domicilios_na_cota": 835,
+        "domicilios_acumulados": 5040
       },
       {
         "DN": 31,
         "area_km2": 1.6046,
-        "domicilios_na_cota": 757,
-        "domicilios_acumulados": 6804
+        "domicilios_na_cota": 654,
+        "domicilios_acumulados": 5694
       },
       {
         "DN": 32,
         "area_km2": 1.6985,
-        "domicilios_na_cota": 734,
-        "domicilios_acumulados": 7538
+        "domicilios_na_cota": 557,
+        "domicilios_acumulados": 6251
       },
       {
         "DN": 33,
         "area_km2": 1.6691,
-        "domicilios_na_cota": 382,
-        "domicilios_acumulados": 7920
+        "domicilios_na_cota": 307,
+        "domicilios_acumulados": 6558
       },
       {
         "DN": 34,
         "area_km2": 1.7516,
-        "domicilios_na_cota": 517,
-        "domicilios_acumulados": 8437
+        "domicilios_na_cota": 411,
+        "domicilios_acumulados": 6969
       },
       {
         "DN": 35,
         "area_km2": 1.7726,
-        "domicilios_na_cota": 284,
-        "domicilios_acumulados": 8721
+        "domicilios_na_cota": 225,
+        "domicilios_acumulados": 7194
       },
       {
         "DN": 36,
         "area_km2": 1.7359,
-        "domicilios_na_cota": 263,
-        "domicilios_acumulados": 8984
+        "domicilios_na_cota": 200,
+        "domicilios_acumulados": 7394
       },
       {
         "DN": 37,
         "area_km2": 1.8211,
-        "domicilios_na_cota": 343,
-        "domicilios_acumulados": 9327
+        "domicilios_na_cota": 299,
+        "domicilios_acumulados": 7693
       },
       {
         "DN": 38,
         "area_km2": 1.8313,
-        "domicilios_na_cota": 296,
-        "domicilios_acumulados": 9623
+        "domicilios_na_cota": 258,
+        "domicilios_acumulados": 7951
       },
       {
         "DN": 39,
         "area_km2": 1.9194,
-        "domicilios_na_cota": 251,
-        "domicilios_acumulados": 9874
+        "domicilios_na_cota": 214,
+        "domicilios_acumulados": 8165
       },
       {
         "DN": 40,
         "area_km2": 1.7885,
-        "domicilios_na_cota": 201,
-        "domicilios_acumulados": 10075
+        "domicilios_na_cota": 173,
+        "domicilios_acumulados": 8338
       },
       {
         "DN": 41,
         "area_km2": 1.7681,
-        "domicilios_na_cota": 456,
-        "domicilios_acumulados": 10531
+        "domicilios_na_cota": 396,
+        "domicilios_acumulados": 8734
       },
       {
         "DN": 42,
         "area_km2": 1.6675,
-        "domicilios_na_cota": 260,
-        "domicilios_acumulados": 10791
+        "domicilios_na_cota": 220,
+        "domicilios_acumulados": 8954
       },
       {
         "DN": 43,
         "area_km2": 1.5839,
-        "domicilios_na_cota": 203,
-        "domicilios_acumulados": 10994
+        "domicilios_na_cota": 175,
+        "domicilios_acumulados": 9129
       },
       {
         "DN": 44,
         "area_km2": 1.4395,
-        "domicilios_na_cota": 264,
-        "domicilios_acumulados": 11258
+        "domicilios_na_cota": 245,
+        "domicilios_acumulados": 9374
       },
       {
         "DN": 45,
         "area_km2": 1.3188,
-        "domicilios_na_cota": 236,
-        "domicilios_acumulados": 11494
+        "domicilios_na_cota": 205,
+        "domicilios_acumulados": 9579
       },
       {
         "DN": 46,
         "area_km2": 1.255,
-        "domicilios_na_cota": 239,
-        "domicilios_acumulados": 11733
+        "domicilios_na_cota": 208,
+        "domicilios_acumulados": 9787
       },
       {
         "DN": 47,
         "area_km2": 1.126,
-        "domicilios_na_cota": 258,
-        "domicilios_acumulados": 11991
+        "domicilios_na_cota": 238,
+        "domicilios_acumulados": 10025
       },
       {
         "DN": 48,
         "area_km2": 1.1024,
-        "domicilios_na_cota": 299,
-        "domicilios_acumulados": 12290
+        "domicilios_na_cota": 268,
+        "domicilios_acumulados": 10293
       },
       {
         "DN": 49,
         "area_km2": 0.9821,
-        "domicilios_na_cota": 233,
-        "domicilios_acumulados": 12523
+        "domicilios_na_cota": 211,
+        "domicilios_acumulados": 10504
       },
       {
         "DN": 50,
         "area_km2": 0.9114,
-        "domicilios_na_cota": 264,
-        "domicilios_acumulados": 12787
+        "domicilios_na_cota": 244,
+        "domicilios_acumulados": 10748
       },
       {
         "DN": 51,
         "area_km2": 0.8734,
-        "domicilios_na_cota": 245,
-        "domicilios_acumulados": 13032
+        "domicilios_na_cota": 220,
+        "domicilios_acumulados": 10968
       },
       {
         "DN": 52,
         "area_km2": 0.7907,
-        "domicilios_na_cota": 272,
-        "domicilios_acumulados": 13304
+        "domicilios_na_cota": 249,
+        "domicilios_acumulados": 11217
       },
       {
         "DN": 53,
         "area_km2": 0.744,
-        "domicilios_na_cota": 235,
-        "domicilios_acumulados": 13539
+        "domicilios_na_cota": 206,
+        "domicilios_acumulados": 11423
       },
       {
         "DN": 54,
         "area_km2": 0.6952,
-        "domicilios_na_cota": 224,
-        "domicilios_acumulados": 13763
+        "domicilios_na_cota": 199,
+        "domicilios_acumulados": 11622
       },
       {
         "DN": 55,
         "area_km2": 0.6674,
-        "domicilios_na_cota": 211,
-        "domicilios_acumulados": 13974
+        "domicilios_na_cota": 191,
+        "domicilios_acumulados": 11813
       },
       {
         "DN": 56,
         "area_km2": 0.6426,
-        "domicilios_na_cota": 207,
-        "domicilios_acumulados": 14181
+        "domicilios_na_cota": 186,
+        "domicilios_acumulados": 11999
       },
       {
         "DN": 57,
         "area_km2": 0.6235,
-        "domicilios_na_cota": 270,
-        "domicilios_acumulados": 14451
+        "domicilios_na_cota": 244,
+        "domicilios_acumulados": 12243
       },
       {
         "DN": 58,
         "area_km2": 0.6056,
-        "domicilios_na_cota": 208,
-        "domicilios_acumulados": 14659
+        "domicilios_na_cota": 185,
+        "domicilios_acumulados": 12428
       },
       {
         "DN": 59,
         "area_km2": 0.5978,
-        "domicilios_na_cota": 263,
-        "domicilios_acumulados": 14922
+        "domicilios_na_cota": 220,
+        "domicilios_acumulados": 12648
       },
       {
         "DN": 60,
         "area_km2": 0.5876,
-        "domicilios_na_cota": 214,
-        "domicilios_acumulados": 15136
+        "domicilios_na_cota": 185,
+        "domicilios_acumulados": 12833
       },
       {
         "DN": 61,
         "area_km2": 0.5739,
-        "domicilios_na_cota": 216,
-        "domicilios_acumulados": 15352
+        "domicilios_na_cota": 185,
+        "domicilios_acumulados": 13018
       },
       {
         "DN": 62,
         "area_km2": 0.6048,
-        "domicilios_na_cota": 164,
-        "domicilios_acumulados": 15516
+        "domicilios_na_cota": 151,
+        "domicilios_acumulados": 13169
       },
       {
         "DN": 63,
         "area_km2": 0.5806,
-        "domicilios_na_cota": 206,
-        "domicilios_acumulados": 15722
+        "domicilios_na_cota": 189,
+        "domicilios_acumulados": 13358
       },
       {
         "DN": 64,
         "area_km2": 0.5782,
-        "domicilios_na_cota": 203,
-        "domicilios_acumulados": 15925
+        "domicilios_na_cota": 181,
+        "domicilios_acumulados": 13539
       },
       {
         "DN": 65,
         "area_km2": 0.5616,
-        "domicilios_na_cota": 140,
-        "domicilios_acumulados": 16065
+        "domicilios_na_cota": 126,
+        "domicilios_acumulados": 13665
       },
       {
         "DN": 66,
         "area_km2": 0.5276,
-        "domicilios_na_cota": 163,
-        "domicilios_acumulados": 16228
+        "domicilios_na_cota": 150,
+        "domicilios_acumulados": 13815
       },
       {
         "DN": 67,
         "area_km2": 0.5217,
-        "domicilios_na_cota": 172,
-        "domicilios_acumulados": 16400
+        "domicilios_na_cota": 155,
+        "domicilios_acumulados": 13970
       },
       {
         "DN": 68,
         "area_km2": 0.5007,
-        "domicilios_na_cota": 165,
-        "domicilios_acumulados": 16565
+        "domicilios_na_cota": 151,
+        "domicilios_acumulados": 14121
       },
       {
         "DN": 69,
         "area_km2": 0.4982,
-        "domicilios_na_cota": 133,
-        "domicilios_acumulados": 16698
+        "domicilios_na_cota": 121,
+        "domicilios_acumulados": 14242
       },
       {
         "DN": 70,
         "area_km2": 0.5084,
-        "domicilios_na_cota": 161,
-        "domicilios_acumulados": 16859
+        "domicilios_na_cota": 143,
+        "domicilios_acumulados": 14385
       },
       {
         "DN": 71,
         "area_km2": 0.5249,
-        "domicilios_na_cota": 104,
-        "domicilios_acumulados": 16963
+        "domicilios_na_cota": 91,
+        "domicilios_acumulados": 14476
       },
       {
         "DN": 72,
         "area_km2": 0.507,
-        "domicilios_na_cota": 139,
-        "domicilios_acumulados": 17102
+        "domicilios_na_cota": 125,
+        "domicilios_acumulados": 14601
       },
       {
         "DN": 73,
         "area_km2": 0.4934,
-        "domicilios_na_cota": 95,
-        "domicilios_acumulados": 17197
+        "domicilios_na_cota": 82,
+        "domicilios_acumulados": 14683
       },
       {
         "DN": 74,
         "area_km2": 0.5261,
-        "domicilios_na_cota": 87,
-        "domicilios_acumulados": 17284
+        "domicilios_na_cota": 80,
+        "domicilios_acumulados": 14763
       },
       {
         "DN": 75,
         "area_km2": 0.5043,
-        "domicilios_na_cota": 111,
-        "domicilios_acumulados": 17395
+        "domicilios_na_cota": 101,
+        "domicilios_acumulados": 14864
       },
       {
         "DN": 76,
         "area_km2": 0.4733,
-        "domicilios_na_cota": 77,
-        "domicilios_acumulados": 17472
+        "domicilios_na_cota": 76,
+        "domicilios_acumulados": 14940
       },
       {
         "DN": 77,
         "area_km2": 0.4301,
-        "domicilios_na_cota": 90,
-        "domicilios_acumulados": 17562
+        "domicilios_na_cota": 83,
+        "domicilios_acumulados": 15023
       },
       {
         "DN": 78,
         "area_km2": 0.349,
-        "domicilios_na_cota": 98,
-        "domicilios_acumulados": 17660
+        "domicilios_na_cota": 92,
+        "domicilios_acumulados": 15115
       },
       {
         "DN": 79,
         "area_km2": 0.3023,
-        "domicilios_na_cota": 76,
-        "domicilios_acumulados": 17736
+        "domicilios_na_cota": 63,
+        "domicilios_acumulados": 15178
       },
       {
         "DN": 80,
         "area_km2": 0.2667,
-        "domicilios_na_cota": 77,
-        "domicilios_acumulados": 17813
+        "domicilios_na_cota": 64,
+        "domicilios_acumulados": 15242
       },
       {
         "DN": 81,
         "area_km2": 0.2791,
-        "domicilios_na_cota": 82,
-        "domicilios_acumulados": 17895
+        "domicilios_na_cota": 70,
+        "domicilios_acumulados": 15312
       },
       {
         "DN": 82,
         "area_km2": 0.3373,
-        "domicilios_na_cota": 35,
-        "domicilios_acumulados": 17930
+        "domicilios_na_cota": 29,
+        "domicilios_acumulados": 15341
       },
       {
         "DN": 83,
         "area_km2": 0.3472,
-        "domicilios_na_cota": 18,
-        "domicilios_acumulados": 17948
+        "domicilios_na_cota": 16,
+        "domicilios_acumulados": 15357
       },
       {
         "DN": 84,
         "area_km2": 0.3914,
         "domicilios_na_cota": 10,
-        "domicilios_acumulados": 17958
+        "domicilios_acumulados": 15367
       },
       {
         "DN": 85,
         "area_km2": 0.405,
-        "domicilios_na_cota": 6,
-        "domicilios_acumulados": 17964
+        "domicilios_na_cota": 5,
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 86,
         "area_km2": 0.3147,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 87,
         "area_km2": 0.2157,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 88,
         "area_km2": 0.1402,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 89,
         "area_km2": 0.1202,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 90,
         "area_km2": 0.0742,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 91,
         "area_km2": 0.0296,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 92,
         "area_km2": 0.0117,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 93,
         "area_km2": 0.011,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 94,
         "area_km2": 0.0082,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 95,
         "area_km2": 0.0119,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 96,
         "area_km2": 0.0107,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 97,
         "area_km2": 0.0108,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 98,
         "area_km2": 0.0106,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 99,
         "area_km2": 0.0071,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 100,
         "area_km2": 0.0068,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 101,
         "area_km2": 0.0056,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 102,
         "area_km2": 0.0065,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 103,
         "area_km2": 0.0072,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 104,
         "area_km2": 0.0059,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 105,
         "area_km2": 0.0073,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 106,
         "area_km2": 0.0081,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 107,
         "area_km2": 0.0106,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 108,
         "area_km2": 0.0064,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 109,
         "area_km2": 0.0052,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 110,
         "area_km2": 0.0033,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 111,
         "area_km2": 0.0013,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 112,
         "area_km2": 0.0011,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 113,
         "area_km2": 0.0008,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 114,
         "area_km2": 0.0006,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       },
       {
         "DN": 115,
         "area_km2": 0.0001,
         "domicilios_na_cota": 0,
-        "domicilios_acumulados": 17964
+        "domicilios_acumulados": 15372
       }
     ]
   }

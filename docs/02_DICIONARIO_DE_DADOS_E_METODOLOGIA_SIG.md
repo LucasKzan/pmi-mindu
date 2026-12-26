@@ -31,10 +31,10 @@ O acervo geoespacial original foi recebido em três sistemas de referência dist
 
 | Compartimento Hidrológico | Área Oficial ($\text{km}^2$) | % da Bacia | Setores de Risco SGB/CPRM | Pessoas Expostas (SGB) | Edificações em Risco | Domicílios Afetados por Inundação |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Alto Curso** | $15,14\text{ km}^2$ | $23,3\%$ | $31$ setores | $15.080$ hab. ($51,4\%$) | $3.770$ edif. | $7.886$ dom. ($43,9\%$) |
-| **Médio Curso** | $31,48\text{ km}^2$ | $48,6\%$ | $38$ setores | $11.100$ hab. ($37,8\%$) | $2.775$ edif. | $8.166$ dom. ($45,5\%$) |
-| **Baixo Curso** | $18,22\text{ km}^2$ | $28,1\%$ | $10$ setores | $3.152$ hab. ($10,8\%$) | $788$ edif. | $1.912$ dom. ($10,6\%$) |
-| **TOTAL BACIA** | **$64,85\text{ km}^2$** | **$100\%$** | **$79$ setores** | **$29.332$ hab.** | **$7.333$ edif.** | **$17.964$ dom.** |
+| **Alto Curso** | $15,14\text{ km}^2$ | $23,3\%$ | $31$ setores | $15.080$ hab. ($51,4\%$) | $3.770$ edif. | $6.831$ dom. ($44,4\%$) |
+| **Médio Curso** | $31,48\text{ km}^2$ | $48,6\%$ | $38$ setores | $11.100$ hab. ($37,8\%$) | $2.775$ edif. | $6.833$ dom. ($44,5\%$) |
+| **Baixo Curso** | $18,22\text{ km}^2$ | $28,1\%$ | $10$ setores | $3.152$ hab. ($10,8\%$) | $788$ edif. | $1.708$ dom. ($11,1\%$) |
+| **TOTAL BACIA** | **$64,85\text{ km}^2$** | **$100\%$** | **$79$ setores** | **$29.332$ hab.** | **$7.333$ edif.** | **$15.372$ dom.** |
 
 ### 2.3. Cartografia de Áreas de Risco Geológico e Hidrológico (SGB / CPRM)
 * **Arquivo Original:** `BHM_Area_risco.shp` (`79 polígonos`, atualização `2024-06-04`)
@@ -47,11 +47,12 @@ O acervo geoespacial original foi recebido em três sistemas de referência dist
   * **Erosão / Ravina:** `4` setores | **$804$ pessoas expostas** ($201$ edificações)
 
 ### 2.4. Cadastro de Domicílios Afetados por Inundação e Hipsometria
-* **Arquivos Originais:** `Dcomicilios_afetados_inundacao.shp` (`17.964 pontos`) + `BHM_Hipsometria.shp` (`119.471 polígonos altimétricos`).
+* **Arquivos Originais:** `Dcomicilios_afetados_inundacao.shp` (`17.964 endereços`, dos quais `15.372` são domicílios) + `BHM_Hipsometria.shp` (`119.471 polígonos altimétricos`).
 * **Metodologia de Cruzamento Hipsométrico (`analysis/08_Extrair_Cotas_Hipsometria.py`):**
-  * Cada um dos `17.964` domicílios e dos `79` setores de risco foi cruzado espacialmente (`gpd.sjoin` com predicado `within`) contra os `119.471` polígonos de altitude (` atributo DN`, variando de $5\text{ m}$ na foz a $115\text{ m}$ nos divisores do Alto Curso).
+  * **Critério (CNEFE/IBGE 2022):** entram só as espécies `1` (domicílio particular) e `2` (domicílio coletivo). Os outros `2.592` endereços são estabelecimentos, templos e edificações em construção ou reforma. [Dicionário do IBGE](https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Dicionario_CNEFE_Censo_2022.xls).
+  * Cada um dos `15.372` domicílios e dos `79` setores de risco foi cruzado espacialmente (`gpd.sjoin` com predicado `within`) contra os `119.471` polígonos de altitude (` atributo DN`, variando de $5\text{ m}$ na foz a $115\text{ m}$ nos divisores do Alto Curso).
   * **Estatísticas Altimétricas dos Domicílios Inundados:**
-    * Cota Mínima: **$9,0\text{ m}$** | 1º Quartil (25%): **$29,0\text{ m}$** | Mediana (50%): **$36,0\text{ m}$** | Média: **$41,35\text{ m}$** | 3º Quartil (75%): **$53,0\text{ m}$**.
+    * Cota Mínima: **$9,0\text{ m}$** | 1º Quartil (25%): **$29,0\text{ m}$** | Mediana (50%): **$37,0\text{ m}$** | Média: **$41,83\text{ m}$** | 3º Quartil (75%): **$54,0\text{ m}$**.
 
 ### 2.5. Hidrografia, Bairros e Malha Censitária
 * **Rede de Drenagem (`rede_drenagem.gpkg`):** `1.294` segmentos de canais fluviais totalizando **$175,27\text{ km}$** de extensão linear dentro da sub-bacia.

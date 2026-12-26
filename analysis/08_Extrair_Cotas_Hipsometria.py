@@ -15,14 +15,16 @@ hipso = gpd.read_file(os.path.join(base_dir, "BHM_Hipsometria.shp")).to_crs(epsg
 print("Carregando Setores de Risco SGB/CPRM e Domicílios Inundados...")
 risco_gdf = gpd.read_file(os.path.join(processed_dir, "areas_risco_cprm.geojson")).to_crs(epsg=32720)
 dom_pts = gpd.read_file(os.path.join(base_dir, "Dcomicilios_afetados_inundacao.shp")).to_crs(epsg=32720)
+# CNEFE/IBGE 2022: só as espécies 1 (domicílio particular) e 2 (coletivo) são domicílios
+dom_pts = dom_pts[dom_pts["COD_ESPECI"].astype(int).isin([1, 2])]
 
-# 1. Cruzar os 17.964 domicílios afetados por inundação com a Hipsometria (DN = cota altimétrica em metros!)
+# 1. Cruzar os 15.372 domicílios afetados por inundação com a Hipsometria (DN = cota altimétrica em metros!)
 dom_hipso = gpd.sjoin(dom_pts, hipso[["DN", "geometry"]], how="left", predicate="within")
 # Remover duplicatas caso um ponto caia na borda
 dom_hipso = dom_hipso[~dom_hipso.index.duplicated(keep="first")]
 dom_hipso["cota_m"] = dom_hipso["DN"].fillna(28).astype(int)
 
-print("Distribuição altimétrica dos 17.964 domicílios afetados por inundação (em metros):")
+print("Distribuição altimétrica dos 15.372 domicílios afetados por inundação (em metros):")
 print(dom_hipso["cota_m"].describe())
 
 # 2. Cruzar os 79 setores de risco SGB/CPRM (centroide e ponto mínimo) com a Hipsometria

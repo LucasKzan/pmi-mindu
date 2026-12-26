@@ -44,8 +44,10 @@ baixo["area_km2"] = round(float(baixo.geometry.area.sum() / 1e6), 2)
 
 cursos_gdf = pd.concat([alto, medio, baixo], ignore_index=True)
 
-# 2. Domicílios afetados por inundação (17.964 pontos) - Contagem por Curso e por Bairro!
+# 2. Domicílios afetados por inundação (15.372 dos 17.964 endereços do arquivo) - Contagem por Curso e por Bairro!
 dom_pts = gpd.read_file(os.path.join(base_dir, "Dcomicilios_afetados_inundacao.shp")).to_crs(epsg=32720)
+# CNEFE/IBGE 2022: só as espécies 1 (domicílio particular) e 2 (coletivo) são domicílios
+dom_pts = dom_pts[dom_pts["COD_ESPECI"].astype(int).isin([1, 2])]
 print(f"Total de domicílios afetados por inundação: {len(dom_pts)}")
 
 # Spatial join domicílios x cursos
@@ -118,7 +120,7 @@ total_edif_risco = int(risco_gdf["NUM_EDIF"].sum())
 total_setores_risco = len(risco_gdf)
 total_domicilios_inundacao = len(dom_pts)
 
-# Gerar pontos em formato leve [lat, lng] para Heatmap/Cluster dos 17.964 domicílios inundados
+# Gerar pontos em formato leve [lat, lng] para Heatmap/Cluster dos 15.372 domicílios inundados
 dom_wgs = dom_pts.to_crs(epsg=4326)
 coords_inundacao = [[round(pt.y, 5), round(pt.x, 5)] for pt in dom_wgs.geometry]
 with open(os.path.join(nextjs_data_dir, "pontos_inundacao_heat.json"), "w") as f:

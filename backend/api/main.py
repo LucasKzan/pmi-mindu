@@ -682,7 +682,7 @@ def construir_geodataframe_hub(
             gdf = gdf[gdf["cota_media_m"] <= cota_max_m]
         return gdf
 
-    # 2. Domicílios Afetados por Inundação (17.964 pontos filtráveis por Cota Altimétrica!)
+    # 2. Domicílios Afetados por Inundação (15.372 pontos filtráveis por Cota Altimétrica!)
     if dataset == "domicilios_inundacao":
         pts_path = os.path.join(PUBLIC_DATA_DIR, "pontos_inundacao_cota.json")
         with open(pts_path, "r") as f:
@@ -1032,6 +1032,7 @@ def exportar_dados_csv_on_demand(
 
     if tipo == "bairros_hipsometria":
         bairros = analytics.get("graficos", {}).get("bairros_inundacao", []) if analytics else []
+        total_domicilios = sum(b["domicilios_inundacao"] for b in bairros) or 1
         linhas = []
         for b in bairros:
             linhas.append({
@@ -1039,7 +1040,7 @@ def exportar_dados_csv_on_demand(
                 "ZONA_ADMINISTRATIVA": b["ZONAS"],
                 "AREA_NA_BACIA_KM2": b["area_km2"],
                 "DOMICILIOS_AFETADOS_INUNDACAO": b["domicilios_inundacao"],
-                "PARTICIPACAO_TOTAL_INUNDACOES_PCT": round((b["domicilios_inundacao"] / 17964.0) * 100, 2)
+                "PARTICIPACAO_TOTAL_INUNDACOES_PCT": round((b["domicilios_inundacao"] / total_domicilios) * 100, 2)
             })
         return gerar_streaming_csv(linhas, f"ranking_bairros_inundacao_mindu_{agora_str}.csv")
 
