@@ -45,6 +45,7 @@ export default function Dashboard() {
   const [foco, setFoco] = useState('TODOS');
   const [setorAberto, setSetorAberto] = useState(null);
   const [estacao, setEstacao] = useState(null);
+  const [sugestaoIva, setSugestaoIva] = useState(null);
   const [showHelpModal, setShowHelpModal] = useState(false);
 
   // Filtros sincronizados com o mapa, os gráficos e a tabela
@@ -266,6 +267,20 @@ export default function Dashboard() {
     return () => sendToMap({ type: 'MODELO', tema: null });
   }, [activeTab, sendToMap]);
 
+  // Destaque das microbacias por sugestão na aba Propostas
+  useEffect(() => {
+    if (activeTab !== 'PROPOSTAS') return undefined;
+    sendToMap({ type: 'DESTACAR_IVA', sugestao: sugestaoIva });
+    return undefined;
+  }, [activeTab, sugestaoIva, sendToMap]);
+
+  // Limpa o destaque ao sair da aba Propostas
+  const [abaAnterior, setAbaAnterior] = useState(null);
+  if (activeTab !== abaAnterior) {
+    setAbaAnterior(activeTab);
+    if (abaAnterior === 'PROPOSTAS' && sugestaoIva !== null) setSugestaoIva(null);
+  }
+
   // Nome da tela na aba do navegador
   useEffect(() => {
     document.title = activeTab ? `${TITULOS[activeTab]} | SIGWEB Mindu` : 'SIGWEB Mindu: situação da bacia (Manaus/AM)';
@@ -433,7 +448,7 @@ export default function Dashboard() {
 
             {activeTab === 'MODELOS' && <Modelos />}
 
-            {activeTab === 'PROPOSTAS' && <Propostas />}
+            {activeTab === 'PROPOSTAS' && <Propostas sugestaoAtiva={sugestaoIva} aoEscolherSugestao={setSugestaoIva} />}
 
             {activeTab === 'DATAHUB' && <HubDados resumo={analytics?.resumo} {...hub} />}
 

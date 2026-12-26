@@ -518,7 +518,8 @@
 
         // 6. Setores de Risco SGB/CPRM (Com suporte a filtragem dinâmica!)
         // Um setor só ganha cor de risco se o servidor o pôs em atenção, ou se a pessoa pediu para ver todos
-        const estado = { criticos: new Set(), foco: 'TODOS', filtros: {}, selecionado: null, modelo: null };
+        const estado = { criticos: new Set(), foco: 'TODOS', filtros: {}, selecionado: null, modelo: null, sugestaoIva: null };
+        let camadaModeloGeoJSON = null;
         const temFiltro = () => Object.values(estado.filtros).some((v) => v && v !== 'TODOS');
         const modoAdm = new URLSearchParams(window.location.search).get('modo') === 'adm';
 
@@ -647,10 +648,46 @@
             iva: { url: '/data/mapa/iva_microbacias.geojson', cor: (p) => corDoIva(p.iva), popup: popupDoIva }
         };
 
+        function estiloModelo(tema, f) {
+            if (tema === 'iva' && estado.sugestaoIva) {
+                const selecionada = Array.isArray(f.properties.sugestoes) && f.properties.sugestoes.includes(estado.sugestaoIva);
+                return selecionada
+                    ? { color: '#14231c', weight: 2.2, fillColor: '#6f4796', fillOpacity: 0.92 }
+                    : { color: '#94a3b8', weight: 0.4, fillColor: '#e2e8f0', fillOpacity: 0.35 };
+            }
+            return { color: '#6b6472', weight: 0.6, fillColor: TEMAS[tema].cor(f.properties), fillOpacity: 0.85 };
+        }
+
+        function atualizarAvisoMapa(texto) {
+            const badge = document.getElementById('filter-indicator');
+            if (!badge) return;
+            badge.innerText = texto;
+            badge.style.display = texto ? 'block' : 'none';
+        }
+
+        function aplicarDestaqueIva() {
+            if (!camadaModeloGeoJSON || estado.modelo !== 'iva') return;
+            let total = 0;
+            camadaModeloGeoJSON.eachLayer((l) => {
+                const f = l.feature;
+                l.setStyle(estiloModelo('iva', f));
+                if (estado.sugestaoIva && Array.isArray(f.properties.sugestoes) && f.properties.sugestoes.includes(estado.sugestaoIva)) {
+                    l.bringToFront();
+                    total += 1;
+                }
+            });
+            grpDrenagem.eachLayer((l) => l.bringToFront());
+            atualizarAvisoMapa(estado.sugestaoIva ? `Destaque IVA: ${total} microbacias` : '');
+        }
+
         async function mostrarModelo(tema) {
+            const tinhaDestaque = Boolean(estado.sugestaoIva);
             estado.modelo = tema;
+            if (tema !== 'iva') estado.sugestaoIva = null;
+            camadaModeloGeoJSON = null;
             grpModelo.clearLayers();
             map.closePopup();
+            if (tinhaDestaque && tema !== 'iva') atualizarAvisoMapa('');
             if (tema) map.addLayer(grpModelo); else map.removeLayer(grpModelo);
             // Igarapés mais finos com o modelo aberto, para não cobrir as cores
             grpDrenagem.eachLayer((l) => l.setStyle(tema ? { weight: 0.8, opacity: 0.55 } : { weight: 1.6, opacity: 0.85 }));
@@ -661,11 +698,12 @@
             t.dados ??= await fetch(t.url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
             // saiu da tela ou trocou de aba enquanto baixava
             if (estado.modelo !== tema || !t.dados || grpModelo.getLayers().length) return;
-            L.geoJSON(t.dados, {
-                style: (f) => ({ color: '#6b6472', weight: 0.6, fillColor: t.cor(f.properties), fillOpacity: 0.85 }),
+            camadaModeloGeoJSON = L.geoJSON(t.dados, {
+                style: (f) => estiloModelo(tema, f),
                 onEachFeature: (f, l) => { l.bindPopup(t.popup(f.properties)); }
             }).addTo(grpModelo);
-            grpDrenagem.eachLayer((l) => l.bringToFront());
+            if (tema === 'iva' && estado.sugestaoIva) aplicarDestaqueIva();
+            else grpDrenagem.eachLayer((l) => l.bringToFront());
             renderRiscoCPRM();
         }
 
@@ -928,6 +966,12 @@
 
             // A.1) Tela Modelos aberta (tema) ou fechada (null)
             if (msg.type === 'MODELO') mostrarModelo(msg.tema);
+
+            // A.2) Destaque das microbacias por sugestão na aba Propostas (IVA)
+            if (msg.type === 'DESTACAR_IVA') {
+                estado.sugestaoIva = msg.sugestao || null;
+                if (estado.modelo === 'iva') aplicarDestaqueIva();
+            }
 
             // B) Destaque escolhido nos indicadores: RISCO, ATENCAO, INUNDACAO ou TODOS
             if (msg.type === 'FOCUS_MODE') {

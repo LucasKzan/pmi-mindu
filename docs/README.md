@@ -12,7 +12,15 @@ Cada documento atende um leitor diferente. Por isso não foram fundidos.
 | Quem atualiza as fontes de dados | [05_CRONOGRAMA_ATUALIZACAO_FONTES_E_METADADOS.md](05_CRONOGRAMA_ATUALIZACAO_FONTES_E_METADADOS.md) |
 | Orientador e banca | [00_DISSERTACAO_DOCUMENTACAO_COMPLETA_SIGWEB.md](00_DISSERTACAO_DOCUMENTACAO_COMPLETA_SIGWEB.md) e [RELATORIO_TECNICO_PROJETO_SIGWEB.md](RELATORIO_TECNICO_PROJETO_SIGWEB.md) |
 | Quem quer entender o HAND e a troca dos valores simulados | [08_HAND_ANADEM_ANTES_E_DEPOIS.md](08_HAND_ANADEM_ANTES_E_DEPOIS.md) e [Relatorio_Implementacao_HAND.pdf](Relatorio_Implementacao_HAND.pdf) |
+| Quem quer entender as cotas e a régua do Rio Negro | [09_COTAS_E_REGUA_DO_RIO_NEGRO.md](09_COTAS_E_REGUA_DO_RIO_NEGRO.md) |
+| Quem quer uma visão consolidada do projeto em PDF | [Relatorio_Completo_SIGWEB_Mindu.pdf](Relatorio_Completo_SIGWEB_Mindu.pdf) |
+| Quem usa ou testa o plugin do QGIS (`sigweb_mindu`) | [`../qgis/README.md`](../qgis/README.md) |
 | Quem vai apresentar | [07_ROTEIRO_DA_BANCA.md](07_ROTEIRO_DA_BANCA.md) |
+
+## Modelos exploratórios e propostas (IVA)
+- **Exposição por setor censitário (Moran global e local):** `analysis/18_agrupamentos.py` → `data/products/agrupamentos_resumo.json` e `agrupamentos_setores.geojson`.
+- **Índice de Vulnerabilidade Ambiental (IVA) por microbacia:** `analysis/19_iva_mindu.py` → `data/products/iva_resumo.json` e `iva_microbacias.geojson`.
+- Os dois módulos são resultados exploratórios (com espelho em `frontend/sigweb-dashboard/public/data/`).
 
 ## Organização dos dados
 - `data/raw/`: originais preservados. Parte fica fora do Git (ver `data/raw/README.md`).

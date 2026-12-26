@@ -23,7 +23,8 @@ A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (2
 - Ver o mapa da bacia com camadas de risco, drenagem, setores (Alto, Médio e Baixo Curso), bairros e relatos aprovados.
 - **Simular cenários:** informar uma cota do Rio Negro e uma chuva e ver quais setores seriam ativados e a estimativa baseada no modelo HAND.
 - Ver o prognóstico para as próximas horas e os laudos de cada setor de risco.
-- Baixar os dados em CSV (com colunas `latitude` e `longitude` em WGS 84), GeoJSON, Shapefile, GeoPackage ou KML.
+- Explorar a tela **Modelos** (exposição à inundação por setor censitário com teste de Moran global/local e correção FDR) e a aba **Propostas** (Índice de Vulnerabilidade Ambiental — IVA — por microbacia, com destaque interativo das sugestões no mapa).
+- Baixar os dados em CSV (com colunas `latitude` e `longitude` em WGS 84), GeoJSON, Shapefile, GeoPackage ou KML, e baixar o **plugin do QGIS (`sigweb_mindu`)** na tela Dados.
 - Gerar um boletim situacional em PDF.
 - Relatar um alagamento marcando o ponto no mapa.
 - Receber alertas pelo canal do Telegram.
@@ -68,6 +69,8 @@ A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (2
 | SGB/CPRM | setores de risco (Revisita 2019) e referência à carta de suscetibilidade (2024, 1:95.000) |
 | IBGE (Censo 2022) | bairros, setores censitários e malhas territoriais |
 | MapBiomas | área urbanizada de 2000 a 2024, Coleção 10 (via Google Earth Engine) |
+| Copernicus Sentinel-2 L2A | NDVI para o cálculo exploratório do IVA por microbacia (10 m) |
+| MDE ALOS PALSAR | relevo e declividade para o cálculo exploratório do IVA por microbacia |
 | INPE TerraBrasilis (PRODES) | camada WMS de visualização e conferência no mapa |
 | NASA FIRMS (NOAA-20, VIIRS 375 m) | resumo de focos de calor apenas na API de qualidade do ar (não exibido como camada no mapa público) |
 | OpenStreetMap | infraestrutura |
@@ -106,7 +109,7 @@ npm --prefix frontend/sigweb-dashboard run dev
 
 Abra http://localhost:3000. A área restrita fica em http://localhost:3000/adm.
 
-Testes da API (em `tests/`): `python -m unittest discover -s tests`. Testes do site: `npm --prefix frontend/sigweb-dashboard test`
+Testes da API e dos dados (em `tests/`, 122 testes): `python -m unittest discover -s tests`. Testes do site: `npm --prefix frontend/sigweb-dashboard test` (ou `node --test frontend/sigweb-dashboard/src/app/lib/filtros.test.mjs frontend/sigweb-dashboard/src/app/lib/telas.test.mjs`).
 
 ## Estrutura
 
