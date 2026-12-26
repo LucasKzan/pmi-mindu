@@ -12,6 +12,7 @@ export const TITULOS = {
   PROGNOSIS: 'Diagnóstico e previsão',
   GRAFICOS: 'Setores de risco',
   GERAL: 'Setores de risco',
+  MODELOS: 'Modelos',
   DATAHUB: 'Baixar dados',
   CIDADAO: 'Relatar alagamento',
   TELEGRAM: 'Canal no Telegram',
@@ -19,4 +20,4 @@ export const TITULOS = {
 };
 
 // Ficam no lugar da coluna da direita, com o mapa visível; as demais cobrem o mapa
-export const AO_LADO_DO_MAPA = new Set(['SIMULADOR', 'GERAL', 'FONTES']);
+export const AO_LADO_DO_MAPA = new Set(['SIMULADOR', 'GERAL', 'MODELOS', 'FONTES']);

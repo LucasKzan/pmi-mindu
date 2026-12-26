@@ -94,16 +94,17 @@ Conforme o *Estudo Técnico — Diretrizes para Termo de Referência do Projeto 
 
 1. **AGÊNCIA NACIONAL DE ÁGUAS E SANEAMENTO BÁSICO (ANA).** *Relatório de Conjuntura dos Recursos Hídricos no Brasil / Hidrotelemetria Estação 14990000*. Brasília, 2022–2024.
 2. **ÁGUAS DE MANAUS / PROAMA.** *Relatório de Progresso e Impacto Ambiental / Relatório Técnico PROAMA*. Manaus, 2022.
-3. **BARROS, Hellyzabeth da Silva.** *A segregação socioespacial em Manaus/AM: o urbano para poucos*. Monografia (Geografia) — Universidade do Estado do Amazonas (UEA), Manaus, 2022.
-4. **CASSIANO, K. R. M.** *Análise Geográfica de Áreas de Risco na Bacia Hidrográfica do Igarapé do Mindu – Manaus (AM)*. Dissertação (Mestrado em Geografia) — UFSC, Florianópolis, 2013.
-5. **FRATEC ENGENHARIA / SEMMASCLIMA / ICLEI / UEA.** *Projeto Viva Mindu — Estudo Técnico: Diretrizes para Termo de Referência*. Manaus-AM, 15 jul. 2024. 94 p.
-6. **INSTITUTO BRASILEIRO DE GEOGRAFIA E ESTATÍSTICA (IBGE).** *Censo Demográfico 2022 (Malha de Setores Censitários e Bairros)* e *Estudos de Impacto Ambiental: Bacia Hidrográfica do Mindu (2021)*. Rio de Janeiro: IBGE.
-7. **MACENA.** *Dinâmica Socioambiental do Igarapé do Mindu em Manaus*. Manaus, 2016.
-8. **MENDONÇA, R. S.** *Políticas Públicas e a Gestão de Riscos Ambientais em Manaus*. Tese (Doutorado) — Universidade Federal do Amazonas (UFAM), Manaus, 2018.
-9. **RODRIGUES, S. C.; SILVA, V. P.** *Impactos da urbanização sobre o igarapé do Mindu em Manaus*. 1. ed. Manaus: Editora Valer, 2015.
-10. **SANTOS, Milton.** *A Natureza do Espaço: Técnica e Tempo, Razão e Emoção*. São Paulo: Hucitec, 1977.
-11. **SCHERER, A. M.** *O Igarapé do Mindu e os desafios ambientais de Manaus*. Dissertação (Mestrado) — UFAM, Manaus, 2014.
-12. **SERVIÇO GEOLÓGICO DO BRASIL (SGB / CPRM).** *Setorização de Áreas em Alto e Muito Alto Risco a Movimentos de Massa, Enchentes e Inundações — Manaus/AM*. 2024.
-13. **SOUZA, R. S. et al.** *Esgotamento Sanitário e Qualidade da Água na Bacia do Mindu, Manaus: Desafios e Soluções*. Revista Brasileira de Recursos Hídricos, 2020.
-14. **VIDAL, B. / SEMMAS.** *Mapeamento de Índice de Vegetação por Diferença Normalizada (NDVI) e Solo Exposto da Bacia Hidrográfica do Mindu (1990–2022)*. Manaus: SEMMAS, 2022.
-15. **VILHENA, F. da S.** *Análise da Degradação Ambiental na Área de Proteção Permanente (APP) da Sub-Bacia do Mindu no Contexto de Gestão dos Recursos Hídricos — Manaus (AM)*. Dissertação (Mestrado em Geografia) — UFAM, 2023.
+3. **BARBOSA, Ana Julia Soares da Silva.** *Modelagem numérica-experimental da produção de sedimentos de pequenas bacias hidrográficas da Amazônia*. Tese (Doutorado em Engenharia de Recursos Naturais da Amazônia) — Universidade Federal do Pará (UFPA), Belém, 2021. Disponível em: https://repositorio.ufpa.br/bitstream/2011/13235/1/Tese_ModelagemNumerica-Experimental.pdf. Acesso em: 26 dez. 2026.
+4. **BARROS, Hellyzabeth da Silva.** *A segregação socioespacial em Manaus/AM: o urbano para poucos*. Monografia (Geografia) — Universidade do Estado do Amazonas (UEA), Manaus, 2022.
+5. **CASSIANO, K. R. M.** *Análise Geográfica de Áreas de Risco na Bacia Hidrográfica do Igarapé do Mindu – Manaus (AM)*. Dissertação (Mestrado em Geografia) — UFSC, Florianópolis, 2013.
+6. **FRATEC ENGENHARIA / SEMMASCLIMA / ICLEI / UEA.** *Projeto Viva Mindu — Estudo Técnico: Diretrizes para Termo de Referência*. Manaus-AM, 15 jul. 2024. 94 p.
+7. **INSTITUTO BRASILEIRO DE GEOGRAFIA E ESTATÍSTICA (IBGE).** *Censo Demográfico 2022 (Malha de Setores Censitários e Bairros)* e *Estudos de Impacto Ambiental: Bacia Hidrográfica do Mindu (2021)*. Rio de Janeiro: IBGE.
+8. **MACENA.** *Dinâmica Socioambiental do Igarapé do Mindu em Manaus*. Manaus, 2016.
+9. **MENDONÇA, R. S.** *Políticas Públicas e a Gestão de Riscos Ambientais em Manaus*. Tese (Doutorado) — Universidade Federal do Amazonas (UFAM), Manaus, 2018.
+10. **RODRIGUES, S. C.; SILVA, V. P.** *Impactos da urbanização sobre o igarapé do Mindu em Manaus*. 1. ed. Manaus: Editora Valer, 2015.
+11. **SANTOS, Milton.** *A Natureza do Espaço: Técnica e Tempo, Razão e Emoção*. São Paulo: Hucitec, 1977.
+12. **SCHERER, A. M.** *O Igarapé do Mindu e os desafios ambientais de Manaus*. Dissertação (Mestrado) — UFAM, Manaus, 2014.
+13. **SERVIÇO GEOLÓGICO DO BRASIL (SGB / CPRM).** *Setorização de Áreas em Alto e Muito Alto Risco a Movimentos de Massa, Enchentes e Inundações — Manaus/AM*. 2024.
+14. **SOUZA, R. S. et al.** *Esgotamento Sanitário e Qualidade da Água na Bacia do Mindu, Manaus: Desafios e Soluções*. Revista Brasileira de Recursos Hídricos, 2020.
+15. **VIDAL, B. / SEMMAS.** *Mapeamento de Índice de Vegetação por Diferença Normalizada (NDVI) e Solo Exposto da Bacia Hidrográfica do Mindu (1990–2022)*. Manaus: SEMMAS, 2022.
+16. **VILHENA, F. da S.** *Análise da Degradação Ambiental na Área de Proteção Permanente (APP) da Sub-Bacia do Mindu no Contexto de Gestão dos Recursos Hídricos — Manaus (AM)*. Dissertação (Mestrado em Geografia) — UFAM, 2023.

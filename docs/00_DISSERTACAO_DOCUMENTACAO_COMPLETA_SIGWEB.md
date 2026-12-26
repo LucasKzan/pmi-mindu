@@ -25,6 +25,7 @@
 6. [Dossiê Científico: Racismo Ambiental, Saneamento e Supressão Vegetal](#6-dossiê-científico-racismo-ambiental-saneamento-e-supressão-vegetal)
 7. [Resultados das Auditorias Automatizadas e Suíte de Testes Técnicos](#7-resultados-das-auditorias-automatizadas-e-suíte-de-testes-técnicos)
 8. [Estrutura de Arquivos e Roteiro de Reprodução Local](#8-estrutura-de-arquivos-e-roteiro-de-reprodução-local)
+9. [Referências dos Modelos Exploratórios](#9-referências-dos-modelos-exploratórios)
 
 ---
 
@@ -283,6 +284,16 @@ python tests\test_validacao_tecnica_pmi_mindu.py
 # 4. Compilar e validar a integridade do frontend Next.js
 npm --prefix frontend\sigweb-dashboard run build
 ```
+
+---
+
+## 9. Referências dos Modelos Exploratórios
+
+- **BARBOSA, Ana Julia Soares da Silva.** *Modelagem numérica-experimental da produção de sedimentos de pequenas bacias hidrográficas da Amazônia*. Tese (Doutorado em Engenharia de Recursos Naturais da Amazônia) — Universidade Federal do Pará (UFPA), Belém, 2021. Disponível em: https://repositorio.ufpa.br/bitstream/2011/13235/1/Tese_ModelagemNumerica-Experimental.pdf. Acesso em: 26 dez. 2026.
+  - *Uso no projeto:* a Tabela 7 (p. 44) é a fonte dos valores do fator C por classe de cobertura (floresta e área urbana: 0,001) no índice relativo de erosão (`analysis/17_suscetibilidade_encostas.py`).
+  - *Situação:* esse índice **não passou** na conferência com os setores do SGB (AUC 0,454; IC95% 0,382 a 0,622) e não é exibido no site. A tese entra como fonte do método testado, não de um mapa publicado.
+- **WISCHMEIER, W. H.; SMITH, D. D.** *Predicting rainfall erosion losses: a guide to conservation planning*. Washington, D.C.: USDA, 1978. (Agriculture Handbook, n. 537).
+  - *Uso no projeto:* valor 1 do fator C para solo exposto, classe que a tese não traz.
 
 ---
 

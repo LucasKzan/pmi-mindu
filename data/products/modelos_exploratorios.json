@@ -1,0 +1,222 @@
+{
+  "natureza": "Resultado exploratório",
+  "gerado_em_utc": "2026-12-26T20:10:02Z",
+  "fontes": [
+    "ANA, ANADEM v1 (relevo, 30 m)",
+    "MapBiomas, 2025 (cobertura, 30 m)",
+    "SGB, setores de risco de Manaus",
+    "IBGE, CNEFE 2022 (células ocupadas)",
+    "Fator C: Barbosa (2021), tese, UFPA, Tabela 7; solo exposto = 1 (referência da USLE)"
+  ],
+  "cobertura_pct": {
+    "3": 8.9,
+    "6": 0.6,
+    "15": 0.1,
+    "21": 0.0,
+    "24": 90.3,
+    "25": 0.1,
+    "33": 0.0
+  },
+  "erosao": {
+    "cenarios": {
+      "atual": {
+        "Alto Curso": {
+          "Sem dado": 0.0,
+          "Muito baixa": 260.9,
+          "Baixa": 253.6,
+          "Média": 266.4,
+          "Alta": 293.9,
+          "Muito alta": 439.1
+        },
+        "Médio Curso": {
+          "Sem dado": 3.0,
+          "Muito baixa": 661.7,
+          "Baixa": 633.5,
+          "Média": 625.1,
+          "Alta": 609.0,
+          "Muito alta": 616.1
+        },
+        "Baixo Curso": {
+          "Sem dado": 0.0,
+          "Muito baixa": 373.6,
+          "Baixa": 409.2,
+          "Média": 404.8,
+          "Alta": 393.5,
+          "Muito alta": 241.1
+        },
+        "Bacia": {
+          "Sem dado": 3.0,
+          "Muito baixa": 1296.2,
+          "Baixa": 1296.3,
+          "Média": 1296.3,
+          "Alta": 1296.4,
+          "Muito alta": 1296.3
+        }
+      },
+      "margens": {
+        "Alto Curso": {
+          "Sem dado": 0.0,
+          "Muito baixa": 260.9,
+          "Baixa": 253.6,
+          "Média": 266.4,
+          "Alta": 293.9,
+          "Muito alta": 439.1
+        },
+        "Médio Curso": {
+          "Sem dado": 3.0,
+          "Muito baixa": 662.4,
+          "Baixa": 633.8,
+          "Média": 625.6,
+          "Alta": 609.2,
+          "Muito alta": 614.3
+        },
+        "Baixo Curso": {
+          "Sem dado": 0.0,
+          "Muito baixa": 373.9,
+          "Baixa": 409.7,
+          "Média": 404.9,
+          "Alta": 393.9,
+          "Muito alta": 239.9
+        },
+        "Bacia": {
+          "Sem dado": 3.0,
+          "Muito baixa": 1297.2,
+          "Baixa": 1297.1,
+          "Média": 1296.9,
+          "Alta": 1297.0,
+          "Muito alta": 1293.3
+        }
+      },
+      "perda": {
+        "Alto Curso": {
+          "Sem dado": 0.0,
+          "Muito baixa": 260.9,
+          "Baixa": 253.6,
+          "Média": 266.4,
+          "Alta": 293.4,
+          "Muito alta": 439.6
+        },
+        "Médio Curso": {
+          "Sem dado": 3.0,
+          "Muito baixa": 661.7,
+          "Baixa": 633.5,
+          "Média": 625.1,
+          "Alta": 606.6,
+          "Muito alta": 618.5
+        },
+        "Baixo Curso": {
+          "Sem dado": 0.0,
+          "Muito baixa": 373.6,
+          "Baixa": 409.2,
+          "Média": 404.8,
+          "Alta": 393.0,
+          "Muito alta": 241.6
+        },
+        "Bacia": {
+          "Sem dado": 3.0,
+          "Muito baixa": 1296.2,
+          "Baixa": 1296.3,
+          "Média": 1296.3,
+          "Alta": 1293.0,
+          "Muito alta": 1299.7
+        }
+      }
+    },
+    "conferencia": {
+      "auc": 0.454,
+      "ic95": [
+        0.382,
+        0.622
+      ],
+      "setores_sgb": 28,
+      "celulas_dentro": 1349,
+      "celulas_fora": 33769,
+      "publicar": false
+    },
+    "sensibilidade": {
+      "solo exposto 0,061": {
+        "muito_alta_mantida_pct": 100.0,
+        "auc": 0.454
+      },
+      "área urbana 0,01": {
+        "muito_alta_mantida_pct": 88.6,
+        "auc": 0.455
+      },
+      "área urbana 0,1": {
+        "muito_alta_mantida_pct": 88.1,
+        "auc": 0.455
+      },
+      "sem cobertura (só relevo)": {
+        "muito_alta_mantida_pct": 99.0,
+        "auc": 0.454
+      }
+    }
+  },
+  "deslizamento": {
+    "cenarios": {
+      "atual": {
+        "Alto Curso": {
+          "Sem dado": 0.0,
+          "Muito baixa": 203.3,
+          "Baixa": 245.3,
+          "Média": 254.1,
+          "Alta": 326.9,
+          "Muito alta": 484.3
+        },
+        "Médio Curso": {
+          "Sem dado": 3.0,
+          "Muito baixa": 715.5,
+          "Baixa": 637.3,
+          "Média": 611.7,
+          "Alta": 606.9,
+          "Muito alta": 574.0
+        },
+        "Baixo Curso": {
+          "Sem dado": 0.0,
+          "Muito baixa": 377.4,
+          "Baixa": 413.8,
+          "Média": 430.3,
+          "Alta": 362.6,
+          "Muito alta": 238.2
+        },
+        "Bacia": {
+          "Sem dado": 3.0,
+          "Muito baixa": 1296.2,
+          "Baixa": 1296.4,
+          "Média": 1296.1,
+          "Alta": 1296.4,
+          "Muito alta": 1296.5
+        }
+      }
+    },
+    "conferencia": {
+      "auc": 0.879,
+      "ic95": [
+        0.859,
+        0.896
+      ],
+      "setores_sgb": 60,
+      "celulas_dentro": 1254,
+      "celulas_fora": 33864,
+      "publicar": true
+    },
+    "sensibilidade": {
+      "sem declividade": {
+        "muito_alta_mantida_pct": 81.0,
+        "auc": 0.811
+      },
+      "sem curvatura": {
+        "muito_alta_mantida_pct": 67.1,
+        "auc": 0.926
+      },
+      "sem amplitude": {
+        "muito_alta_mantida_pct": 82.9,
+        "auc": 0.795
+      },
+      "sem cobertura": {
+        "muito_alta_mantida_pct": 86.5,
+        "auc": 0.878
+      }
+    }
+  }
+}

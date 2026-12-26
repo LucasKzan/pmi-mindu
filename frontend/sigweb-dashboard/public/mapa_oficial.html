@@ -240,6 +240,7 @@
         const grpRiscoCPRM = L.layerGroup().addTo(map);
         const grpPluviometros = L.layerGroup().addTo(map);
         const grpContorno = L.layerGroup().addTo(map); // bairro escolhido na busca
+        const grpModelo = L.layerGroup(); // tela Modelos; fora do controle de camadas
         const grpHeatInundacao = L.layerGroup();
         const grpCienciaCidada = L.layerGroup().addTo(map);
         const grpQueimadas = L.layerGroup(); // Focos de Calor / Queimadas NASA FIRMS
@@ -517,7 +518,7 @@
 
         // 6. Setores de Risco SGB/CPRM (Com suporte a filtragem dinâmica!)
         // Um setor só ganha cor de risco se o servidor o pôs em atenção, ou se a pessoa pediu para ver todos
-        const estado = { criticos: new Set(), foco: 'TODOS', filtros: {}, selecionado: null };
+        const estado = { criticos: new Set(), foco: 'TODOS', filtros: {}, selecionado: null, modelo: null };
         const temFiltro = () => Object.values(estado.filtros).some((v) => v && v !== 'TODOS');
         const modoAdm = new URLSearchParams(window.location.search).get('modo') === 'adm';
 
@@ -525,6 +526,8 @@
             const muitoAlto = /muito alto/i.test(p.GRAU_RISCO || '');
             const pintar = estado.criticos.has(p.NUM_SETOR) || estado.foco === 'RISCO' || temFiltro() || modoAdm;
             const selecionado = p.NUM_SETOR === estado.selecionado;
+            // Com um modelo aberto, o SGB vira só contorno: não esconde a cor nem o clique do modelo
+            if (estado.modelo) return { color: '#14231c', weight: 1.5, fill: false, interactive: false };
             return {
                 color: selecionado ? '#000000' : !pintar ? '#5f655a' : muitoAlto ? '#7a0d07' : '#8a4b00',
                 weight: selecionado ? 4 : 1.5,
@@ -595,6 +598,44 @@
             });
 
         // 7. Heatmap dos 15.372 Domicílios Afetados por Inundação (com suporte a Cota Altimétrica!)
+        // 6.1 Modelo exploratório: domicílios em área de inundação ÷ domicílios do setor do censo
+        const FAIXAS_EXPOSICAO = [[0, '#f3eef7', 'Nenhum domicílio'], [10, '#cdb9de', 'Até 10%'], [30, '#9f7dbd', '10% a 30%'], [60, '#6f4796', '30% a 60%'], [100, '#3f1a63', 'Mais de 60%']];
+        const SEM_DADO = '#c4c8c0';
+        const corDaExposicao = (pct) => (pct == null ? SEM_DADO : FAIXAS_EXPOSICAO.find(([ate]) => pct <= ate)[1]);
+        let exposicaoGeoJSON = null; // só baixa quando a tela abre
+
+        async function mostrarModelo(tema) {
+            estado.modelo = tema;
+            grpModelo.clearLayers();
+            map.closePopup();
+            if (tema) map.addLayer(grpModelo); else map.removeLayer(grpModelo);
+            // Igarapés mais finos com o modelo aberto, para não cobrir as cores
+            grpDrenagem.eachLayer((l) => l.setStyle(tema ? { weight: 0.8, opacity: 0.55 } : { weight: 1.6, opacity: 0.85 }));
+            renderRiscoCPRM();
+            map.fire('modelo');
+            if (!tema) return;
+            exposicaoGeoJSON ??= await fetch('/data/mapa/agrupamentos_setores.geojson').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+            if (!estado.modelo || !exposicaoGeoJSON || grpModelo.getLayers().length) return; // saiu da tela enquanto baixava
+            L.geoJSON(exposicaoGeoJSON, {
+                style: (f) => ({ color: '#6b6472', weight: 0.6, fillColor: corDaExposicao(f.properties.exposicao_pct), fillOpacity: 0.85 }),
+                onEachFeature: (f, l) => {
+                    const p = escaparProps(f.properties);
+                    const pct = f.properties.exposicao_pct;
+                    l.bindPopup(`
+                        <div class="sig-popup-card">
+                            <div class="sig-popup-header" style="background:#ede4f4; color:#3f1a63;">Setor do censo, ${p.NM_BAIRRO || 'bairro não informado'}</div>
+                            <div class="sig-popup-row"><span>Domicílios:</span><strong>${f.properties.domicilios.toLocaleString('pt-BR')}</strong></div>
+                            <div class="sig-popup-row"><span>Em área de inundação:</span><strong>${f.properties.domicilios_expostos.toLocaleString('pt-BR')}${pct == null ? '' : ` (${pct.toLocaleString('pt-BR')}%)`}</strong></div>
+                            <div class="sig-popup-row"><span>Código IBGE:</span><code>${p.CD_SETOR}</code></div>
+                            <div style="font-size:12px; color:#475569; margin-top:4px;">${pct == null ? 'Menos de 20 domicílios: sem porcentagem. ' : ''}Resultado exploratório.</div>
+                        </div>
+                    `);
+                }
+            }).addTo(grpModelo);
+            grpDrenagem.eachLayer((l) => l.bringToFront());
+            renderRiscoCPRM();
+        }
+
         function renderHeatInundacao() {
             grpHeatInundacao.clearLayers();
             if (!rawPontosCota.length || !window.L || !L.heatLayer) return;
@@ -851,6 +892,9 @@
                 renderPluviometros(msg.estacoes);
             }
 
+            // A.1) Tela Modelos aberta (tema) ou fechada (null)
+            if (msg.type === 'MODELO') mostrarModelo(msg.tema);
+
             // B) Destaque escolhido nos indicadores: RISCO, ATENCAO, INUNDACAO ou TODOS
             if (msg.type === 'FOCUS_MODE') {
                 estado.foco = msg.mode;
@@ -969,6 +1013,9 @@
                 [grpRiscoCPRM, 'background:#d6261c', 'Risco muito alto'],
                 [grpRiscoCPRM, 'background:#f08c00', 'Risco alto'],
                 [grpRiscoCPRM, 'background:#a9aea0', 'Setor fora de atenção agora'],
+                ...FAIXAS_EXPOSICAO.map(([, cor, nome]) => [grpModelo, `background:${cor}`, nome]),
+                [grpModelo, `background:${SEM_DADO}`, 'Menos de 20 domicílios'],
+                [grpModelo, 'border:2px solid #14231c', 'Setor de risco (SGB)'],
                 [grpPluviometros, 'background:#3987e588; border-radius:50%; height:16px', 'Chuva medida em 24 h, em mm'],
                 [grpDrenagem, 'border:0; border-top:3px solid #2f6fb0; height:0', 'Igarapés'],
                 [grpCursos, 'background:#c9a227', 'Alto Curso'],
@@ -980,11 +1027,11 @@
                 [grpQueimadas, 'background:#ef4444; border:2px solid #fbbf24; border-radius:50%; height:16px', 'Foco de calor'],
             ];
             const atualizar = () => {
-                const ligados = itens.filter(([camada]) => map.hasLayer(camada));
+                const ligados = itens.filter(([camada]) => map.hasLayer(camada) && !(estado.modelo && camada === grpRiscoCPRM));
                 div.style.display = ligados.length ? '' : 'none';
                 div.innerHTML = '<summary>Legenda</summary>' + ligados.map(([, estilo, nome]) => `<span><i style="${estilo}"></i>${nome}</span>`).join('');
             };
-            map.on('overlayadd overlayremove', atualizar);
+            map.on('overlayadd overlayremove modelo', atualizar);
             atualizar();
             return div;
         };
