@@ -1,7 +1,7 @@
-import { Barlow } from "next/font/google";
+import { IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 
-const barlow = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-barlow" });
+const ibmPlexSans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-ibm-plex-sans" });
 
 export const metadata = {
   title: "SIGWEB Mindu: situação da bacia (Manaus/AM)",
@@ -10,13 +10,13 @@ export const metadata = {
   icons: { icon: '/icones/icone-192.png', apple: '/icones/icone-192.png' },
 };
 
-export const viewport = { themeColor: '#081c15' };
+export const viewport = { themeColor: '#0b241b' };
 
 export default function RootLayout({ children }) {
   return (
     <html
       lang="pt-BR"
-      className={`${barlow.variable} h-full antialiased font-sans`}
+      className={`${ibmPlexSans.variable} h-full antialiased font-sans`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
