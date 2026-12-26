@@ -72,8 +72,8 @@ export default function Prognostico({
             </span>
             <span className="block text-sm text-slate-700">
               {situacao?.modelo_hand?.corte_hand_ativo_m
-                ? `Corte HAND ≤ ${situacao.modelo_hand.corte_hand_ativo_m}m`
-                : 'Modelo HAND (limiar 10 ha)'}
+                ? `HAND da ANA, até ${situacao.modelo_hand.corte_hand_ativo_m} m`
+                : 'HAND da ANA'}
             </span>
             {handSimulado(situacao) && (
               <span className="block text-sm font-semibold text-slate-700">Dado simulado para teste</span>

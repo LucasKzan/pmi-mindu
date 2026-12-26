@@ -53,7 +53,7 @@ A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (2
 ### Ideias técnicas centrais
 
 - **Separação entre Rio Negro e Igarapé do Mindu.** O nível do Rio Negro (estação ANA `14990000`, Porto de Manaus) é identificado separadamente do Igarapé do Mindu (sem estação fluviométrica telemétrica ativa na API ANA; resposta pluvial estimada localmente).
-- **Modelo HAND.** A altura de cada ponto sobre a drenagem mais próxima (*Height Above Nearest Drainage*, limiar de 10 ha com cortes de 2,0 m, 4,0 m e 6,0 m) é usada como indicador de suscetibilidade no diagnóstico e no simulador. É uma estimativa por altimetria, **não** uma modelagem hidráulica completa.
+- **Modelo HAND.** A altura de cada ponto sobre a drenagem mais próxima (*Height Above Nearest Drainage*, produto da ANA de 30 m, com cortes de 2,0 m, 4,0 m e 6,0 m) é usada como indicador de suscetibilidade no diagnóstico e no simulador. É uma estimativa por altimetria, **não** uma modelagem hidráulica completa.
 - **Dado indisponível não é inventado.** Se uma fonte externa falha, o campo aparece como "indisponível". O sistema nunca preenche com valores fixos ou aleatórios.
 - **Cenário simulado é sempre identificado.** Telas e boletim avisam quando os números vêm de uma simulação, e não do tempo real.
 - **Ciência cidadã com curadoria.** Todo relato entra como pendente. Uma triagem automática compara o ponto com as áreas de risco e atribui um grau de confiança, e uma pessoa decide se ele vai ao mapa.

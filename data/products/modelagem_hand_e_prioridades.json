@@ -1,8 +1,18 @@
 {
-  "versao_protocolo": "1.0.0",
-  "data_geracao_utc": "2026-11-24T03:15:08Z",
-  "natureza_dados": "Simulada para Teste",
-  "aviso_transparencia": "Protocolo analítico completo das Seções 5.6 e 5.7.1 executado com dados controlados de teste ancorados nas áreas oficiais dos 3 compartimentos (Alto, Médio e Baixo Curso). Os resultados científicos definitivos serão atualizados automaticamente assim que o MDE raster contínuo e as séries classificadas no GEE forem depositados em data/raw/.",
+  "versao_protocolo": "2.0.0",
+  "data_geracao_utc": "2026-12-26T18:47:21Z",
+  "natureza_dados": "Mista: ver natureza_por_parte",
+  "natureza_por_parte": {
+    "hand_principal": "Publicada pela ANA e medida nos setores do Mindu",
+    "configuracoes_hand": "Calculada sobre relevo ANADEM v1 (ANA/UFRGS)",
+    "consistencia_espacial_C": "Calculada sobre relevo ANADEM v1 (ANA/UFRGS)",
+    "regressoes_ols_area_construida": "Simulada para Teste",
+    "cenarios_exploratorios": "Simulada para Teste",
+    "estabilidade_prioridades": "Simulada para Teste",
+    "matriz_27_combinacoes": "Simulada para Teste",
+    "avaliacao_evidencias_independentes": "Ocorrências publicadas"
+  },
+  "aviso_transparencia": "O HAND é real: o da ANA é o principal e o calculado pelo SIGWEB mede a sensibilidade. A área construída (séries de 2000 a 2024) ainda é simulada; por isso a regressão, os cenários e a matriz de 27 combinações também são. Uso do HAND da ANA: decisão dos autores em 2026-12-26, aguardando o orientador.",
   "interpretacao_hand": "O HAND representa suscetibilidade topográfica relativa à drenagem local. NÃO representa profundidade de lâmina d'água, probabilidade anual, período de retorno ou cota do Rio Negro (Seções 5.6.1, 5.6.3 e 5.6.4).",
   "setores_referencia": {
     "alto_curso": {
@@ -30,6 +40,212 @@
       "domicilios_inundacao_contexto": 1708
     }
   },
+  "hand_principal": {
+    "natureza_dados": "Publicada pela ANA e medida nos setores do Mindu",
+    "produto": "HAND da ANA, derivado do ANADEM (30 m)",
+    "fonte": "https://metadados.snirh.gov.br/files/5fd2b554-8576-4f14-b387-96036c69a08b/hand.tif",
+    "acesso_em": "2026-12-26",
+    "limite_do_registro": "O arquivo é público, mas o registro nacional não está aberto no catálogo da ANA; título e ano não foram confirmados.",
+    "drenagem": {
+      "metodo": "TPS (área de contribuição mínima, máxima e posição no relevo), D8, TerraHidro 5 (INPE)",
+      "area_minima_ha": 9.0,
+      "area_sempre_drenagem_ha": 90.0,
+      "origem_dos_valores": "Medidos pelo SIGWEB em tps.tif e d8ca.tif, publicados junto com o HAND: menor área na drenagem de 100 células e maior área fora dela de 989 células de 900 m². O método vem dos registros irmãos da ANA (Guaíba e RS)."
+    },
+    "celulas_negativas_pct": 0.55,
+    "valor_minimo_m": -2.71,
+    "celulas_sem_valor": 0,
+    "cortes": [
+      {
+        "corte_altura_hand_m": 2.0,
+        "corte_rotulo": "Inferior (2,0 m)",
+        "eh_referencia": false,
+        "area_suscetivel_ha": 989.18,
+        "proporcao_bacia_pct": 15.26,
+        "areas_por_setor": {
+          "alto_curso": {
+            "area_suscetivel_ha": 246.12,
+            "proporcao_setor_pct": 16.26
+          },
+          "medio_curso": {
+            "area_suscetivel_ha": 468.23,
+            "proporcao_setor_pct": 14.87
+          },
+          "baixo_curso": {
+            "area_suscetivel_ha": 274.83,
+            "proporcao_setor_pct": 15.08
+          }
+        },
+        "domicilios_por_setor": {
+          "alto_curso": {
+            "domicilios": 2529,
+            "proporcao_setor_pct": 37.02
+          },
+          "medio_curso": {
+            "domicilios": 3371,
+            "proporcao_setor_pct": 49.33
+          },
+          "baixo_curso": {
+            "domicilios": 721,
+            "proporcao_setor_pct": 42.21
+          }
+        },
+        "domicilios_total": 6621,
+        "domicilios_total_pct": 43.07
+      },
+      {
+        "corte_altura_hand_m": 4.0,
+        "corte_rotulo": "Referência (4,0 m)",
+        "eh_referencia": true,
+        "area_suscetivel_ha": 1540.39,
+        "proporcao_bacia_pct": 23.76,
+        "areas_por_setor": {
+          "alto_curso": {
+            "area_suscetivel_ha": 364.13,
+            "proporcao_setor_pct": 24.05
+          },
+          "medio_curso": {
+            "area_suscetivel_ha": 734.98,
+            "proporcao_setor_pct": 23.35
+          },
+          "baixo_curso": {
+            "area_suscetivel_ha": 441.28,
+            "proporcao_setor_pct": 24.22
+          }
+        },
+        "domicilios_por_setor": {
+          "alto_curso": {
+            "domicilios": 3282,
+            "proporcao_setor_pct": 48.05
+          },
+          "medio_curso": {
+            "domicilios": 4013,
+            "proporcao_setor_pct": 58.73
+          },
+          "baixo_curso": {
+            "domicilios": 1072,
+            "proporcao_setor_pct": 62.76
+          }
+        },
+        "domicilios_total": 8367,
+        "domicilios_total_pct": 54.43
+      },
+      {
+        "corte_altura_hand_m": 6.0,
+        "corte_rotulo": "Superior (6,0 m)",
+        "eh_referencia": false,
+        "area_suscetivel_ha": 2033.44,
+        "proporcao_bacia_pct": 31.36,
+        "areas_por_setor": {
+          "alto_curso": {
+            "area_suscetivel_ha": 467.98,
+            "proporcao_setor_pct": 30.91
+          },
+          "medio_curso": {
+            "area_suscetivel_ha": 975.05,
+            "proporcao_setor_pct": 30.97
+          },
+          "baixo_curso": {
+            "area_suscetivel_ha": 590.41,
+            "proporcao_setor_pct": 32.4
+          }
+        },
+        "domicilios_por_setor": {
+          "alto_curso": {
+            "domicilios": 3745,
+            "proporcao_setor_pct": 54.82
+          },
+          "medio_curso": {
+            "domicilios": 4341,
+            "proporcao_setor_pct": 63.53
+          },
+          "baixo_curso": {
+            "domicilios": 1230,
+            "proporcao_setor_pct": 72.01
+          }
+        },
+        "domicilios_total": 9316,
+        "domicilios_total_pct": 60.6
+      }
+    ],
+    "areas_risco_cprm": {
+      "processo_hidrico": {
+        "poligonos": 27,
+        "hand_mediano_m": 0.84,
+        "por_corte": [
+          {
+            "corte_altura_hand_m": 2.0,
+            "area_dentro_pct": 69.11,
+            "poligonos_tocados": 19
+          },
+          {
+            "corte_altura_hand_m": 4.0,
+            "area_dentro_pct": 81.54,
+            "poligonos_tocados": 21
+          },
+          {
+            "corte_altura_hand_m": 6.0,
+            "area_dentro_pct": 86.27,
+            "poligonos_tocados": 22
+          }
+        ]
+      },
+      "so_deslizamento_ou_erosao": {
+        "poligonos": 52,
+        "hand_mediano_m": 17.67,
+        "por_corte": [
+          {
+            "corte_altura_hand_m": 2.0,
+            "area_dentro_pct": 3.35,
+            "poligonos_tocados": 12
+          },
+          {
+            "corte_altura_hand_m": 4.0,
+            "area_dentro_pct": 7.56,
+            "poligonos_tocados": 18
+          },
+          {
+            "corte_altura_hand_m": 6.0,
+            "area_dentro_pct": 13.11,
+            "poligonos_tocados": 28
+          }
+        ]
+      },
+      "bacia_inteira_pct": [
+        {
+          "corte_altura_hand_m": 2.0,
+          "area_dentro_pct": 15.26
+        },
+        {
+          "corte_altura_hand_m": 4.0,
+          "area_dentro_pct": 23.76
+        },
+        {
+          "corte_altura_hand_m": 6.0,
+          "area_dentro_pct": 31.36
+        }
+      ]
+    },
+    "rua_leonidas": {
+      "extensao_m": 283,
+      "hand_minimo_m": 0.03,
+      "hand_mediano_m": 3.84,
+      "extensao_dentro_pct": [
+        {
+          "corte_altura_hand_m": 2.0,
+          "pct": 37.93
+        },
+        {
+          "corte_altura_hand_m": 4.0,
+          "pct": 51.72
+        },
+        {
+          "corte_altura_hand_m": 6.0,
+          "pct": 62.07
+        }
+      ]
+    }
+  },
   "configuracoes_hand": [
     {
       "codigo": "CFG-01-L1-H1",
@@ -42,18 +258,34 @@
       "corte_rotulo": "Inferior (2,0 m)",
       "areas_por_setor": {
         "alto_curso": {
-          "area_suscetivel_ha": 180.19,
-          "proporcao_setor_pct": 11.9
+          "area_suscetivel_ha": 334.82,
+          "proporcao_setor_pct": 22.12
         },
         "medio_curso": {
-          "area_suscetivel_ha": 434.09,
-          "proporcao_setor_pct": 13.79
+          "area_suscetivel_ha": 832.54,
+          "proporcao_setor_pct": 26.45
         },
         "baixo_curso": {
-          "area_suscetivel_ha": 381.35,
-          "proporcao_setor_pct": 20.93
+          "area_suscetivel_ha": 476.34,
+          "proporcao_setor_pct": 26.14
         }
-      }
+      },
+      "domicilios_por_setor": {
+        "alto_curso": {
+          "domicilios": 3046,
+          "proporcao_setor_pct": 44.59
+        },
+        "medio_curso": {
+          "domicilios": 3900,
+          "proporcao_setor_pct": 57.08
+        },
+        "baixo_curso": {
+          "domicilios": 1155,
+          "proporcao_setor_pct": 67.62
+        }
+      },
+      "domicilios_total": 8101,
+      "domicilios_total_pct": 52.7
     },
     {
       "codigo": "CFG-02-L1-H2",
@@ -66,18 +298,34 @@
       "corte_rotulo": "Referência (4,0 m)",
       "areas_por_setor": {
         "alto_curso": {
-          "area_suscetivel_ha": 250.26,
-          "proporcao_setor_pct": 16.53
+          "area_suscetivel_ha": 467.12,
+          "proporcao_setor_pct": 30.85
         },
         "medio_curso": {
-          "area_suscetivel_ha": 602.9,
-          "proporcao_setor_pct": 19.15
+          "area_suscetivel_ha": 1159.49,
+          "proporcao_setor_pct": 36.83
         },
         "baixo_curso": {
-          "area_suscetivel_ha": 529.66,
-          "proporcao_setor_pct": 29.07
+          "area_suscetivel_ha": 688.96,
+          "proporcao_setor_pct": 37.81
         }
-      }
+      },
+      "domicilios_por_setor": {
+        "alto_curso": {
+          "domicilios": 3638,
+          "proporcao_setor_pct": 53.26
+        },
+        "medio_curso": {
+          "domicilios": 4349,
+          "proporcao_setor_pct": 63.65
+        },
+        "baixo_curso": {
+          "domicilios": 1317,
+          "proporcao_setor_pct": 77.11
+        }
+      },
+      "domicilios_total": 9304,
+      "domicilios_total_pct": 60.53
     },
     {
       "codigo": "CFG-03-L1-H3",
@@ -90,18 +338,34 @@
       "corte_rotulo": "Superior (6,0 m)",
       "areas_por_setor": {
         "alto_curso": {
-          "area_suscetivel_ha": 320.34,
-          "proporcao_setor_pct": 21.16
+          "area_suscetivel_ha": 578.85,
+          "proporcao_setor_pct": 38.23
         },
         "medio_curso": {
-          "area_suscetivel_ha": 771.72,
-          "proporcao_setor_pct": 24.51
+          "area_suscetivel_ha": 1454.14,
+          "proporcao_setor_pct": 46.19
         },
         "baixo_curso": {
-          "area_suscetivel_ha": 677.96,
-          "proporcao_setor_pct": 37.21
+          "area_suscetivel_ha": 869.21,
+          "proporcao_setor_pct": 47.71
         }
-      }
+      },
+      "domicilios_por_setor": {
+        "alto_curso": {
+          "domicilios": 4003,
+          "proporcao_setor_pct": 58.6
+        },
+        "medio_curso": {
+          "domicilios": 4712,
+          "proporcao_setor_pct": 68.96
+        },
+        "baixo_curso": {
+          "domicilios": 1430,
+          "proporcao_setor_pct": 83.72
+        }
+      },
+      "domicilios_total": 10145,
+      "domicilios_total_pct": 66.0
     },
     {
       "codigo": "CFG-04-L2-H1",
@@ -114,18 +378,34 @@
       "corte_rotulo": "Inferior (2,0 m)",
       "areas_por_setor": {
         "alto_curso": {
-          "area_suscetivel_ha": 158.06,
-          "proporcao_setor_pct": 10.44
+          "area_suscetivel_ha": 292.15,
+          "proporcao_setor_pct": 19.3
         },
         "medio_curso": {
-          "area_suscetivel_ha": 380.78,
-          "proporcao_setor_pct": 12.1
+          "area_suscetivel_ha": 733.69,
+          "proporcao_setor_pct": 23.31
         },
         "baixo_curso": {
-          "area_suscetivel_ha": 334.52,
-          "proporcao_setor_pct": 18.36
+          "area_suscetivel_ha": 419.53,
+          "proporcao_setor_pct": 23.03
         }
-      }
+      },
+      "domicilios_por_setor": {
+        "alto_curso": {
+          "domicilios": 2868,
+          "proporcao_setor_pct": 41.99
+        },
+        "medio_curso": {
+          "domicilios": 3797,
+          "proporcao_setor_pct": 55.57
+        },
+        "baixo_curso": {
+          "domicilios": 1155,
+          "proporcao_setor_pct": 67.62
+        }
+      },
+      "domicilios_total": 7820,
+      "domicilios_total_pct": 50.87
     },
     {
       "codigo": "CFG-05-L2-H2",
@@ -138,18 +418,34 @@
       "corte_rotulo": "Referência (4,0 m)",
       "areas_por_setor": {
         "alto_curso": {
-          "area_suscetivel_ha": 219.53,
-          "proporcao_setor_pct": 14.5
+          "area_suscetivel_ha": 410.23,
+          "proporcao_setor_pct": 27.1
         },
         "medio_curso": {
-          "area_suscetivel_ha": 528.86,
-          "proporcao_setor_pct": 16.8
+          "area_suscetivel_ha": 1027.63,
+          "proporcao_setor_pct": 32.64
         },
         "baixo_curso": {
-          "area_suscetivel_ha": 464.61,
-          "proporcao_setor_pct": 25.5
+          "area_suscetivel_ha": 609.35,
+          "proporcao_setor_pct": 33.44
         }
-      }
+      },
+      "domicilios_por_setor": {
+        "alto_curso": {
+          "domicilios": 3448,
+          "proporcao_setor_pct": 50.48
+        },
+        "medio_curso": {
+          "domicilios": 4260,
+          "proporcao_setor_pct": 62.34
+        },
+        "baixo_curso": {
+          "domicilios": 1308,
+          "proporcao_setor_pct": 76.58
+        }
+      },
+      "domicilios_total": 9016,
+      "domicilios_total_pct": 58.65
     },
     {
       "codigo": "CFG-06-L2-H3",
@@ -162,18 +458,34 @@
       "corte_rotulo": "Superior (6,0 m)",
       "areas_por_setor": {
         "alto_curso": {
-          "area_suscetivel_ha": 281.0,
-          "proporcao_setor_pct": 18.56
+          "area_suscetivel_ha": 511.67,
+          "proporcao_setor_pct": 33.8
         },
         "medio_curso": {
-          "area_suscetivel_ha": 676.95,
-          "proporcao_setor_pct": 21.5
+          "area_suscetivel_ha": 1296.26,
+          "proporcao_setor_pct": 41.18
         },
         "baixo_curso": {
-          "area_suscetivel_ha": 594.7,
-          "proporcao_setor_pct": 32.64
+          "area_suscetivel_ha": 778.6,
+          "proporcao_setor_pct": 42.73
         }
-      }
+      },
+      "domicilios_por_setor": {
+        "alto_curso": {
+          "domicilios": 3795,
+          "proporcao_setor_pct": 55.56
+        },
+        "medio_curso": {
+          "domicilios": 4518,
+          "proporcao_setor_pct": 66.12
+        },
+        "baixo_curso": {
+          "domicilios": 1428,
+          "proporcao_setor_pct": 83.61
+        }
+      },
+      "domicilios_total": 9741,
+      "domicilios_total_pct": 63.37
     },
     {
       "codigo": "CFG-07-L3-H1",
@@ -186,18 +498,34 @@
       "corte_rotulo": "Inferior (2,0 m)",
       "areas_por_setor": {
         "alto_curso": {
-          "area_suscetivel_ha": 137.51,
-          "proporcao_setor_pct": 9.08
+          "area_suscetivel_ha": 251.09,
+          "proporcao_setor_pct": 16.58
         },
         "medio_curso": {
-          "area_suscetivel_ha": 331.28,
-          "proporcao_setor_pct": 10.52
+          "area_suscetivel_ha": 632.97,
+          "proporcao_setor_pct": 20.11
         },
         "baixo_curso": {
-          "area_suscetivel_ha": 291.03,
-          "proporcao_setor_pct": 15.97
+          "area_suscetivel_ha": 375.88,
+          "proporcao_setor_pct": 20.63
         }
-      }
+      },
+      "domicilios_por_setor": {
+        "alto_curso": {
+          "domicilios": 2739,
+          "proporcao_setor_pct": 40.1
+        },
+        "medio_curso": {
+          "domicilios": 3631,
+          "proporcao_setor_pct": 53.14
+        },
+        "baixo_curso": {
+          "domicilios": 943,
+          "proporcao_setor_pct": 55.21
+        }
+      },
+      "domicilios_total": 7313,
+      "domicilios_total_pct": 47.57
     },
     {
       "codigo": "CFG-08-L3-H2",
@@ -210,18 +538,34 @@
       "corte_rotulo": "Referência (4,0 m)",
       "areas_por_setor": {
         "alto_curso": {
-          "area_suscetivel_ha": 190.99,
-          "proporcao_setor_pct": 12.61
+          "area_suscetivel_ha": 362.37,
+          "proporcao_setor_pct": 23.93
         },
         "medio_curso": {
-          "area_suscetivel_ha": 460.11,
-          "proporcao_setor_pct": 14.62
+          "area_suscetivel_ha": 887.19,
+          "proporcao_setor_pct": 28.18
         },
         "baixo_curso": {
-          "area_suscetivel_ha": 404.21,
-          "proporcao_setor_pct": 22.18
+          "area_suscetivel_ha": 546.47,
+          "proporcao_setor_pct": 29.99
         }
-      }
+      },
+      "domicilios_por_setor": {
+        "alto_curso": {
+          "domicilios": 3175,
+          "proporcao_setor_pct": 46.48
+        },
+        "medio_curso": {
+          "domicilios": 4074,
+          "proporcao_setor_pct": 59.62
+        },
+        "baixo_curso": {
+          "domicilios": 989,
+          "proporcao_setor_pct": 57.9
+        }
+      },
+      "domicilios_total": 8238,
+      "domicilios_total_pct": 53.59
     },
     {
       "codigo": "CFG-09-L3-H3",
@@ -234,18 +578,34 @@
       "corte_rotulo": "Superior (6,0 m)",
       "areas_por_setor": {
         "alto_curso": {
-          "area_suscetivel_ha": 244.47,
-          "proporcao_setor_pct": 16.15
+          "area_suscetivel_ha": 463.28,
+          "proporcao_setor_pct": 30.6
         },
         "medio_curso": {
-          "area_suscetivel_ha": 588.94,
-          "proporcao_setor_pct": 18.71
+          "area_suscetivel_ha": 1130.41,
+          "proporcao_setor_pct": 35.91
         },
         "baixo_curso": {
-          "area_suscetivel_ha": 517.39,
-          "proporcao_setor_pct": 28.4
+          "area_suscetivel_ha": 705.51,
+          "proporcao_setor_pct": 38.72
         }
-      }
+      },
+      "domicilios_por_setor": {
+        "alto_curso": {
+          "domicilios": 3461,
+          "proporcao_setor_pct": 50.67
+        },
+        "medio_curso": {
+          "domicilios": 4416,
+          "proporcao_setor_pct": 64.63
+        },
+        "baixo_curso": {
+          "domicilios": 1083,
+          "proporcao_setor_pct": 63.41
+        }
+      },
+      "domicilios_total": 8960,
+      "domicilios_total_pct": 58.29
     }
   ],
   "consistencia_espacial_C": {
@@ -253,42 +613,36 @@
       "setor": "Alto Curso",
       "area_total_ha": 1514.0,
       "k_configuracoes_admissiveis": 9,
-      "area_suscetivel_min_ha": 137.51,
-      "area_suscetivel_max_ha": 320.34,
-      "proporcao_min_pct": 9.08,
-      "proporcao_max_pct": 21.16,
-      "area_concordancia_plena_c1_ha": 137.51,
-      "area_dependente_config_ha": 182.83,
-      "iou_extremos_min_max": 0.4293
+      "area_concordancia_plena_c1_ha": 251.09,
+      "area_dependente_config_ha": 327.75,
+      "area_em_alguma_config_ha": 578.85,
+      "area_em_nenhuma_config_ha": 935.05,
+      "iou_extremos_min_max": 0.4338
     },
     "medio_curso": {
       "setor": "Médio Curso",
       "area_total_ha": 3148.0,
       "k_configuracoes_admissiveis": 9,
-      "area_suscetivel_min_ha": 331.28,
-      "area_suscetivel_max_ha": 771.72,
-      "proporcao_min_pct": 10.52,
-      "proporcao_max_pct": 24.51,
-      "area_concordancia_plena_c1_ha": 331.28,
-      "area_dependente_config_ha": 440.44,
-      "iou_extremos_min_max": 0.4293
+      "area_concordancia_plena_c1_ha": 632.97,
+      "area_dependente_config_ha": 821.18,
+      "area_em_alguma_config_ha": 1454.14,
+      "area_em_nenhuma_config_ha": 1694.32,
+      "iou_extremos_min_max": 0.4353
     },
     "baixo_curso": {
       "setor": "Baixo Curso",
       "area_total_ha": 1822.0,
       "k_configuracoes_admissiveis": 9,
-      "area_suscetivel_min_ha": 291.03,
-      "area_suscetivel_max_ha": 677.96,
-      "proporcao_min_pct": 15.97,
-      "proporcao_max_pct": 37.21,
-      "area_concordancia_plena_c1_ha": 291.03,
-      "area_dependente_config_ha": 386.93,
-      "iou_extremos_min_max": 0.4293
+      "area_concordancia_plena_c1_ha": 375.88,
+      "area_dependente_config_ha": 493.33,
+      "area_em_alguma_config_ha": 869.21,
+      "area_em_nenhuma_config_ha": 953.48,
+      "iou_extremos_min_max": 0.4324
     }
   },
   "regressoes_ols_area_construida": {
     "alto_curso": {
-      "motor_estatistico": "numpy_ols_equivalente (instale statsmodels via analysis/requirements.txt)",
+      "motor_estatistico": "statsmodels.api.OLS",
       "periodo_treino": [
         2000,
         2020
@@ -316,7 +670,7 @@
       "compativel_limite_setor": true
     },
     "medio_curso": {
-      "motor_estatistico": "numpy_ols_equivalente (instale statsmodels via analysis/requirements.txt)",
+      "motor_estatistico": "statsmodels.api.OLS",
       "periodo_treino": [
         2000,
         2020
@@ -344,7 +698,7 @@
       "compativel_limite_setor": true
     },
     "baixo_curso": {
-      "motor_estatistico": "numpy_ols_equivalente (instale statsmodels via analysis/requirements.txt)",
+      "motor_estatistico": "statsmodels.api.OLS",
       "periodo_treino": [
         2000,
         2020
@@ -460,22 +814,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 965.0,
-          "area_construida_suscetivel_ha": 130.69,
-          "exposicao_relativa_pct": 13.54,
+          "area_construida_suscetivel_ha": 129.96,
+          "exposicao_relativa_pct": 13.47,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2295.0,
-          "area_construida_suscetivel_ha": 286.33,
-          "exposicao_relativa_pct": 12.48,
+          "area_construida_suscetivel_ha": 282.61,
+          "exposicao_relativa_pct": 12.31,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1320.0,
-          "area_construida_suscetivel_ha": 268.7,
-          "exposicao_relativa_pct": 20.36,
+          "area_construida_suscetivel_ha": 255.9,
+          "exposicao_relativa_pct": 19.39,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -488,22 +842,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 1088.85,
-          "area_construida_suscetivel_ha": 148.81,
-          "exposicao_relativa_pct": 13.67,
+          "area_construida_suscetivel_ha": 147.97,
+          "exposicao_relativa_pct": 13.59,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2463.88,
-          "area_construida_suscetivel_ha": 309.08,
-          "exposicao_relativa_pct": 12.54,
+          "area_construida_suscetivel_ha": 305.07,
+          "exposicao_relativa_pct": 12.38,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1369.52,
-          "area_construida_suscetivel_ha": 279.58,
-          "exposicao_relativa_pct": 20.41,
+          "area_construida_suscetivel_ha": 266.27,
+          "exposicao_relativa_pct": 19.44,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -516,22 +870,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 1088.85,
-          "area_construida_suscetivel_ha": 130.69,
-          "exposicao_relativa_pct": 12.0,
+          "area_construida_suscetivel_ha": 129.96,
+          "exposicao_relativa_pct": 11.94,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2463.88,
-          "area_construida_suscetivel_ha": 286.33,
-          "exposicao_relativa_pct": 11.62,
+          "area_construida_suscetivel_ha": 282.61,
+          "exposicao_relativa_pct": 11.47,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1369.52,
-          "area_construida_suscetivel_ha": 268.7,
-          "exposicao_relativa_pct": 19.62,
+          "area_construida_suscetivel_ha": 255.9,
+          "exposicao_relativa_pct": 18.69,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -544,22 +898,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 965.0,
-          "area_construida_suscetivel_ha": 181.52,
-          "exposicao_relativa_pct": 18.81,
+          "area_construida_suscetivel_ha": 181.31,
+          "exposicao_relativa_pct": 18.79,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2295.0,
-          "area_construida_suscetivel_ha": 397.68,
-          "exposicao_relativa_pct": 17.33,
+          "area_construida_suscetivel_ha": 393.6,
+          "exposicao_relativa_pct": 17.15,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1320.0,
-          "area_construida_suscetivel_ha": 373.19,
-          "exposicao_relativa_pct": 28.27,
+          "area_construida_suscetivel_ha": 370.13,
+          "exposicao_relativa_pct": 28.04,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -572,22 +926,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 1088.85,
-          "area_construida_suscetivel_ha": 206.68,
-          "exposicao_relativa_pct": 18.98,
+          "area_construida_suscetivel_ha": 206.44,
+          "exposicao_relativa_pct": 18.96,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2463.88,
-          "area_construida_suscetivel_ha": 429.28,
-          "exposicao_relativa_pct": 17.42,
+          "area_construida_suscetivel_ha": 424.88,
+          "exposicao_relativa_pct": 17.24,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1369.52,
-          "area_construida_suscetivel_ha": 388.31,
-          "exposicao_relativa_pct": 28.35,
+          "area_construida_suscetivel_ha": 385.13,
+          "exposicao_relativa_pct": 28.12,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -600,22 +954,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 1088.85,
-          "area_construida_suscetivel_ha": 181.52,
-          "exposicao_relativa_pct": 16.67,
+          "area_construida_suscetivel_ha": 181.31,
+          "exposicao_relativa_pct": 16.65,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2463.88,
-          "area_construida_suscetivel_ha": 397.68,
-          "exposicao_relativa_pct": 16.14,
+          "area_construida_suscetivel_ha": 393.6,
+          "exposicao_relativa_pct": 15.97,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1369.52,
-          "area_construida_suscetivel_ha": 373.19,
-          "exposicao_relativa_pct": 27.25,
+          "area_construida_suscetivel_ha": 370.13,
+          "exposicao_relativa_pct": 27.03,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -628,22 +982,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 965.0,
-          "area_construida_suscetivel_ha": 232.34,
-          "exposicao_relativa_pct": 24.08,
+          "area_construida_suscetivel_ha": 224.67,
+          "exposicao_relativa_pct": 23.28,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2295.0,
-          "area_construida_suscetivel_ha": 509.03,
-          "exposicao_relativa_pct": 22.18,
+          "area_construida_suscetivel_ha": 493.62,
+          "exposicao_relativa_pct": 21.51,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1320.0,
-          "area_construida_suscetivel_ha": 477.69,
-          "exposicao_relativa_pct": 36.19,
+          "area_construida_suscetivel_ha": 466.96,
+          "exposicao_relativa_pct": 35.38,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -656,22 +1010,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 1088.85,
-          "area_construida_suscetivel_ha": 264.55,
-          "exposicao_relativa_pct": 24.3,
+          "area_construida_suscetivel_ha": 255.81,
+          "exposicao_relativa_pct": 23.49,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2463.88,
-          "area_construida_suscetivel_ha": 549.49,
-          "exposicao_relativa_pct": 22.3,
+          "area_construida_suscetivel_ha": 532.85,
+          "exposicao_relativa_pct": 21.63,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1369.52,
-          "area_construida_suscetivel_ha": 497.04,
-          "exposicao_relativa_pct": 36.29,
+          "area_construida_suscetivel_ha": 485.88,
+          "exposicao_relativa_pct": 35.48,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -684,22 +1038,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 1088.85,
-          "area_construida_suscetivel_ha": 239.8,
-          "exposicao_relativa_pct": 22.02,
+          "area_construida_suscetivel_ha": 231.88,
+          "exposicao_relativa_pct": 21.3,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2463.88,
-          "area_construida_suscetivel_ha": 518.4,
-          "exposicao_relativa_pct": 21.04,
+          "area_construida_suscetivel_ha": 502.7,
+          "exposicao_relativa_pct": 20.4,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1369.52,
-          "area_construida_suscetivel_ha": 482.17,
-          "exposicao_relativa_pct": 35.21,
+          "area_construida_suscetivel_ha": 471.34,
+          "exposicao_relativa_pct": 34.42,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -712,22 +1066,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 965.0,
-          "area_construida_suscetivel_ha": 114.64,
-          "exposicao_relativa_pct": 11.88,
+          "area_construida_suscetivel_ha": 113.39,
+          "exposicao_relativa_pct": 11.75,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2295.0,
-          "area_construida_suscetivel_ha": 251.17,
-          "exposicao_relativa_pct": 10.94,
+          "area_construida_suscetivel_ha": 249.06,
+          "exposicao_relativa_pct": 10.85,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1320.0,
-          "area_construida_suscetivel_ha": 235.7,
-          "exposicao_relativa_pct": 17.86,
+          "area_construida_suscetivel_ha": 225.38,
+          "exposicao_relativa_pct": 17.07,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -740,22 +1094,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 1088.85,
-          "area_construida_suscetivel_ha": 130.53,
-          "exposicao_relativa_pct": 11.99,
+          "area_construida_suscetivel_ha": 129.11,
+          "exposicao_relativa_pct": 11.86,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2463.88,
-          "area_construida_suscetivel_ha": 271.13,
-          "exposicao_relativa_pct": 11.0,
+          "area_construida_suscetivel_ha": 268.85,
+          "exposicao_relativa_pct": 10.91,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1369.52,
-          "area_construida_suscetivel_ha": 245.25,
-          "exposicao_relativa_pct": 17.91,
+          "area_construida_suscetivel_ha": 234.52,
+          "exposicao_relativa_pct": 17.12,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -768,22 +1122,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 1088.85,
-          "area_construida_suscetivel_ha": 114.64,
-          "exposicao_relativa_pct": 10.53,
+          "area_construida_suscetivel_ha": 113.39,
+          "exposicao_relativa_pct": 10.41,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2463.88,
-          "area_construida_suscetivel_ha": 251.17,
-          "exposicao_relativa_pct": 10.19,
+          "area_construida_suscetivel_ha": 249.06,
+          "exposicao_relativa_pct": 10.11,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1369.52,
-          "area_construida_suscetivel_ha": 235.7,
-          "exposicao_relativa_pct": 17.21,
+          "area_construida_suscetivel_ha": 225.38,
+          "exposicao_relativa_pct": 16.46,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -880,22 +1234,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 965.0,
-          "area_construida_suscetivel_ha": 203.81,
-          "exposicao_relativa_pct": 21.12,
+          "area_construida_suscetivel_ha": 198.6,
+          "exposicao_relativa_pct": 20.58,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2295.0,
-          "area_construida_suscetivel_ha": 446.52,
-          "exposicao_relativa_pct": 19.46,
+          "area_construida_suscetivel_ha": 440.03,
+          "exposicao_relativa_pct": 19.17,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1320.0,
-          "area_construida_suscetivel_ha": 419.03,
-          "exposicao_relativa_pct": 31.74,
+          "area_construida_suscetivel_ha": 418.29,
+          "exposicao_relativa_pct": 31.69,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -908,22 +1262,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 1088.85,
-          "area_construida_suscetivel_ha": 232.06,
-          "exposicao_relativa_pct": 21.31,
+          "area_construida_suscetivel_ha": 226.12,
+          "exposicao_relativa_pct": 20.77,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2463.88,
-          "area_construida_suscetivel_ha": 482.01,
-          "exposicao_relativa_pct": 19.56,
+          "area_construida_suscetivel_ha": 475.0,
+          "exposicao_relativa_pct": 19.28,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1369.52,
-          "area_construida_suscetivel_ha": 436.0,
-          "exposicao_relativa_pct": 31.84,
+          "area_construida_suscetivel_ha": 435.23,
+          "exposicao_relativa_pct": 31.78,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -936,22 +1290,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 1088.85,
-          "area_construida_suscetivel_ha": 210.35,
-          "exposicao_relativa_pct": 19.32,
+          "area_construida_suscetivel_ha": 204.97,
+          "exposicao_relativa_pct": 18.82,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2463.88,
-          "area_construida_suscetivel_ha": 454.74,
-          "exposicao_relativa_pct": 18.46,
+          "area_construida_suscetivel_ha": 448.12,
+          "exposicao_relativa_pct": 18.19,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1369.52,
-          "area_construida_suscetivel_ha": 422.96,
-          "exposicao_relativa_pct": 30.88,
+          "area_construida_suscetivel_ha": 422.21,
+          "exposicao_relativa_pct": 30.83,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -964,22 +1318,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 965.0,
-          "area_construida_suscetivel_ha": 99.74,
-          "exposicao_relativa_pct": 10.34,
+          "area_construida_suscetivel_ha": 97.46,
+          "exposicao_relativa_pct": 10.1,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2295.0,
-          "area_construida_suscetivel_ha": 218.51,
-          "exposicao_relativa_pct": 9.52,
+          "area_construida_suscetivel_ha": 214.87,
+          "exposicao_relativa_pct": 9.36,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1320.0,
-          "area_construida_suscetivel_ha": 205.06,
-          "exposicao_relativa_pct": 15.53,
+          "area_construida_suscetivel_ha": 201.93,
+          "exposicao_relativa_pct": 15.3,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -992,22 +1346,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 1088.85,
-          "area_construida_suscetivel_ha": 113.56,
-          "exposicao_relativa_pct": 10.43,
+          "area_construida_suscetivel_ha": 110.97,
+          "exposicao_relativa_pct": 10.19,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2463.88,
-          "area_construida_suscetivel_ha": 235.88,
-          "exposicao_relativa_pct": 9.57,
+          "area_construida_suscetivel_ha": 231.94,
+          "exposicao_relativa_pct": 9.41,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1369.52,
-          "area_construida_suscetivel_ha": 213.37,
-          "exposicao_relativa_pct": 15.58,
+          "area_construida_suscetivel_ha": 210.11,
+          "exposicao_relativa_pct": 15.34,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -1020,22 +1374,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 1088.85,
-          "area_construida_suscetivel_ha": 99.74,
-          "exposicao_relativa_pct": 9.16,
+          "area_construida_suscetivel_ha": 97.46,
+          "exposicao_relativa_pct": 8.95,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2463.88,
-          "area_construida_suscetivel_ha": 218.51,
-          "exposicao_relativa_pct": 8.87,
+          "area_construida_suscetivel_ha": 214.87,
+          "exposicao_relativa_pct": 8.72,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1369.52,
-          "area_construida_suscetivel_ha": 205.06,
-          "exposicao_relativa_pct": 14.97,
+          "area_construida_suscetivel_ha": 201.93,
+          "exposicao_relativa_pct": 14.74,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -1048,22 +1402,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 965.0,
-          "area_construida_suscetivel_ha": 138.53,
-          "exposicao_relativa_pct": 14.36,
+          "area_construida_suscetivel_ha": 140.65,
+          "exposicao_relativa_pct": 14.58,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2295.0,
-          "area_construida_suscetivel_ha": 303.49,
-          "exposicao_relativa_pct": 13.22,
+          "area_construida_suscetivel_ha": 301.17,
+          "exposicao_relativa_pct": 13.12,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1320.0,
-          "area_construida_suscetivel_ha": 284.8,
-          "exposicao_relativa_pct": 21.58,
+          "area_construida_suscetivel_ha": 293.58,
+          "exposicao_relativa_pct": 22.24,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -1076,22 +1430,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 1088.85,
-          "area_construida_suscetivel_ha": 157.73,
-          "exposicao_relativa_pct": 14.49,
+          "area_construida_suscetivel_ha": 160.14,
+          "exposicao_relativa_pct": 14.71,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2463.88,
-          "area_construida_suscetivel_ha": 327.61,
-          "exposicao_relativa_pct": 13.3,
+          "area_construida_suscetivel_ha": 325.1,
+          "exposicao_relativa_pct": 13.19,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1369.52,
-          "area_construida_suscetivel_ha": 296.34,
-          "exposicao_relativa_pct": 21.64,
+          "area_construida_suscetivel_ha": 305.47,
+          "exposicao_relativa_pct": 22.3,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -1104,22 +1458,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 1088.85,
-          "area_construida_suscetivel_ha": 138.53,
-          "exposicao_relativa_pct": 12.72,
+          "area_construida_suscetivel_ha": 140.65,
+          "exposicao_relativa_pct": 12.92,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2463.88,
-          "area_construida_suscetivel_ha": 303.49,
-          "exposicao_relativa_pct": 12.32,
+          "area_construida_suscetivel_ha": 301.17,
+          "exposicao_relativa_pct": 12.22,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1369.52,
-          "area_construida_suscetivel_ha": 284.8,
-          "exposicao_relativa_pct": 20.8,
+          "area_construida_suscetivel_ha": 293.58,
+          "exposicao_relativa_pct": 21.44,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -1132,22 +1486,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 965.0,
-          "area_construida_suscetivel_ha": 177.31,
-          "exposicao_relativa_pct": 18.37,
+          "area_construida_suscetivel_ha": 179.82,
+          "exposicao_relativa_pct": 18.63,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2295.0,
-          "area_construida_suscetivel_ha": 388.47,
-          "exposicao_relativa_pct": 16.93,
+          "area_construida_suscetivel_ha": 383.73,
+          "exposicao_relativa_pct": 16.72,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1320.0,
-          "area_construida_suscetivel_ha": 364.55,
-          "exposicao_relativa_pct": 27.62,
+          "area_construida_suscetivel_ha": 379.02,
+          "exposicao_relativa_pct": 28.71,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -1160,22 +1514,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 1088.85,
-          "area_construida_suscetivel_ha": 201.89,
-          "exposicao_relativa_pct": 18.54,
+          "area_construida_suscetivel_ha": 204.74,
+          "exposicao_relativa_pct": 18.8,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2463.88,
-          "area_construida_suscetivel_ha": 419.34,
-          "exposicao_relativa_pct": 17.02,
+          "area_construida_suscetivel_ha": 414.23,
+          "exposicao_relativa_pct": 16.81,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1369.52,
-          "area_construida_suscetivel_ha": 379.32,
-          "exposicao_relativa_pct": 27.7,
+          "area_construida_suscetivel_ha": 394.38,
+          "exposicao_relativa_pct": 28.8,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -1188,22 +1542,22 @@
       "setores": {
         "alto_curso": {
           "area_construida_total_ha": 1088.85,
-          "area_construida_suscetivel_ha": 183.0,
-          "exposicao_relativa_pct": 16.81,
+          "area_construida_suscetivel_ha": 185.59,
+          "exposicao_relativa_pct": 17.04,
           "posicao_magnitude_absoluta": 3,
           "posicao_exposicao_relativa": 2
         },
         "medio_curso": {
           "area_construida_total_ha": 2463.88,
-          "area_construida_suscetivel_ha": 395.62,
-          "exposicao_relativa_pct": 16.06,
+          "area_construida_suscetivel_ha": 390.79,
+          "exposicao_relativa_pct": 15.86,
           "posicao_magnitude_absoluta": 1,
           "posicao_exposicao_relativa": 3
         },
         "baixo_curso": {
           "area_construida_total_ha": 1369.52,
-          "area_construida_suscetivel_ha": 367.97,
-          "exposicao_relativa_pct": 26.87,
+          "area_construida_suscetivel_ha": 382.57,
+          "exposicao_relativa_pct": 27.93,
           "posicao_magnitude_absoluta": 2,
           "posicao_exposicao_relativa": 1
         }
@@ -1211,11 +1565,11 @@
     }
   ],
   "avaliacao_evidencias_independentes": {
-    "natureza": "Simulada para Teste",
-    "total_eventos_avaliacao_independente": 3,
-    "pontos_na_area_indicada_hand_ref": 2,
-    "proporcao_pontos_na_area_indicada_pct": 66.7,
-    "metricas_poligonais_exemplo_nulo": {
+    "natureza": "Ocorrências publicadas",
+    "total_ocorrencias": 8,
+    "ocorrencias_localizadas": 1,
+    "proporcao_na_area_indicada_pct": "N/A",
+    "metricas_poligonais": {
       "vp_ha": 0.0,
       "fp_ha": 0.0,
       "fn_ha": 0.0,
@@ -1228,6 +1582,6 @@
       "proporcao_omissao": "N/A",
       "proporcao_indicacao_excedente": "N/A"
     },
-    "limitacao_declarada": "Apenas registros pontuais de teste controlado estão carregados. Conforme Seção 5.6.2, pontos isolados não permitem estimar a delimitação completa da mancha nem calcular falsos positivos a partir de locais sem relatos. Métricas CSI/Omissão/Excedente retornam 'N/A' até a incorporação de polígonos observados independentes."
+    "limitacao_declarada": "Uma única rua localizada não permite medir acerto. CSI, omissão e excedente ficam 'N/A' até haver ocorrências com coordenadas ou polígonos observados (Seção 5.6.2)."
   }
 }

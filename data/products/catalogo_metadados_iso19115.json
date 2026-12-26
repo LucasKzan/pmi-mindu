@@ -4,7 +4,7 @@
     "ISO 19157-1:2023 (Qualidade de Dados Geográficos)"
   ],
   "versao_catalogo": "2.0.0",
-  "data_geracao_utc": "2026-11-24T03:41:53Z",
+  "data_geracao_utc": "2026-12-26T18:41:43Z",
   "areas_armazenamento": {
     "originais_preservados": "data/raw/ (somente leitura; nunca sobrescritos)",
     "dados_tratados": "data/processed/ (padronizados em WGS 84 / SIRGAS 2000)",
@@ -61,7 +61,7 @@
         "geometrias_invalidas": 0,
         "geometrias_vazias": 0,
         "duplicidades_geometricas": 0,
-        "data_auditoria_utc": "2026-11-24T03:41:54Z"
+        "data_auditoria_utc": "2026-12-26T18:41:44Z"
       }
     },
     {
@@ -109,32 +109,32 @@
         "geometrias_invalidas": 0,
         "geometrias_vazias": 0,
         "duplicidades_geometricas": 0,
-        "data_auditoria_utc": "2026-11-24T03:41:54Z"
+        "data_auditoria_utc": "2026-12-26T18:41:44Z"
       }
     },
     {
       "id": "BHM-DRE-01",
       "grupo": "1. Limites e drenagem",
       "titulo": "Rede de Drenagem Superficial da Bacia do Mindu",
-      "natureza": "Oficial",
-      "orgao_produtor": "Base hidrográfica oficial / Recorte PMI-Mindu",
+      "natureza": "Derivada da Pesquisa",
+      "orgao_produtor": "Pesquisa de Mestrado (Amaral; Kzan), extraída do MDE ALOS PALSAR",
       "distribuidor": "Acervo SIGWEB (data/raw/Adrielle_Dados/rede_drenagem.gpkg)",
       "endereco_acesso": "data/raw/Adrielle_Dados/rede_drenagem.gpkg",
       "data_aquisicao": "2026-03-15",
       "data_atualizacao": "2026-04-08",
-      "escala_ou_resolucao": "1:25.000 (1.294 trechos; 175,27 km)",
+      "escala_ou_resolucao": "MDE ALOS PALSAR (1.294 trechos; 175,27 km)",
       "src": "EPSG:4326 (intercâmbio) / EPSG:31980 (extensão métrica)",
       "datum_vertical": "Não aplicável",
       "cobertura_temporal": "Base de referência atual",
-      "licenca": "Dados públicos / Uso acadêmico",
+      "licenca": "Uso acadêmico",
       "formato": "GeoPackage -> GeoJSON",
       "versao": "1.0",
       "unidade_contagem": "Trechos de curso d'água (extensão em km)",
-      "transformacoes": "Recorte pelo limite da bacia e exportação em EPSG:4326.",
+      "transformacoes": "Extração a partir do MDE ALOS PALSAR, recorte pelo limite da bacia e exportação em EPSG:4326.",
       "qualidade_iso19157": {
-        "completude": "Rede superficial mapeada; não inclui galerias pluviais subterrâneas de microdrenagem.",
+        "completude": "Rede extraída de modelo de relevo, sem conferência em campo; não inclui galerias pluviais subterrâneas de microdrenagem.",
         "consistencia_geometrica": "Validada automaticamente.",
-        "compatibilidade_tematica": "Referência para aferição das redes extraídas nos limiares do HAND (Seção 5.6.1).",
+        "compatibilidade_tematica": "Comparação, não verdade de campo, para aferição das redes extraídas nos limiares do HAND (Seção 5.6.1).",
         "restricoes_uso": "Ausência de cadastro completo de microdrenagem urbana constitui limitação explícita."
       },
       "auditoria_automatizada": {
@@ -154,7 +154,7 @@
         "geometrias_invalidas": 0,
         "geometrias_vazias": 0,
         "duplicidades_geometricas": 0,
-        "data_auditoria_utc": "2026-11-24T03:41:54Z"
+        "data_auditoria_utc": "2026-12-26T18:41:44Z"
       }
     },
     {
@@ -177,15 +177,45 @@
       "unidade_contagem": "Célula raster / classes de elevação (m)",
       "transformacoes": "Extração de curva hipsométrica via analysis/08_Extrair_Cotas_Hipsometria.py.",
       "qualidade_iso19157": {
-        "completude": "Cobertura contínua da bacia em declividade e hipsometria; MDE bruto contínuo (elevação raster) ainda pendente de depósito em data/raw/ para execução plena do HAND.",
+        "completude": "Cobertura contínua da bacia em declividade e hipsometria; o HAND usa o relevo contínuo ANADEM (30 m, ANA/UFRGS).",
         "consistencia_geometrica": "Modelos de superfície (DSM) sofrem influência de dossel e edificações urbanas.",
         "compatibilidade_tematica": "Permite representação topográfica de suscetibilidade (HAND), sem equivaler a simulação hidrodinâmica.",
         "restricoes_uso": "Proibido aplicar cota do Rio Negro como superfície horizontal uniforme sobre a bacia (Seção 5.6.4)."
       },
       "auditoria_automatizada": {
-        "status": "PENDENTE_MDE_CONTINUO",
+        "status": "PARCIAL",
         "arquivo": "data/raw/Adrielle_Dados/BHM_Declividade.tif",
-        "observacao": "Declividade e microbacias presentes; MDE raster contínuo (elevação) aguardando incorporação para substituir matriz HAND exploratória."
+        "observacao": "Declividade e microbacias presentes. O HAND não usa estes arquivos: ver a ficha BHM-HAND-01."
+      }
+    },
+    {
+      "id": "BHM-HAND-01",
+      "grupo": "2. Elevação",
+      "titulo": "HAND da sub-bacia do Mindu: produto da ANA e nove configurações de conferência",
+      "natureza": "Oficial (HAND da ANA) e Derivada da Pesquisa (configurações calculadas)",
+      "orgao_produtor": "ANA (HAND e ANADEM, com IPH/UFRGS); Pesquisa de Mestrado (Amaral; Kzan) nas medições",
+      "distribuidor": "ANA / SNIRH",
+      "endereco_acesso": "https://metadados.snirh.gov.br/files/5fd2b554-8576-4f14-b387-96036c69a08b/hand.tif",
+      "data_aquisicao": "2026-12-21",
+      "data_atualizacao": "2026-12-26",
+      "escala_ou_resolucao": "30 m",
+      "src": "Albers de área equivalente (HAND da ANA) / EPSG:4326 (ANADEM)",
+      "datum_vertical": "EGM2008 (ANADEM)",
+      "cobertura_temporal": "Não informada no arquivo; o registro nacional não está aberto no catálogo da ANA",
+      "licenca": "CC BY 4.0 (ANADEM); licença do HAND não confirmada no registro",
+      "formato": "GeoTIFF -> JSON / GeoJSON",
+      "versao": "2.0",
+      "unidade_contagem": "Hectares e domicílios (espécies 1 e 2 do CNEFE 2022) por corte e por setor",
+      "transformacoes": "Medição por setor na grade original e cálculo próprio com limiares de 5, 10 e 20 ha via analysis/15_hand_anadem.py.",
+      "qualidade_iso19157": {
+        "completude": "Sem células vazias na bacia.",
+        "consistencia_geometrica": "0,55% das células da bacia têm valor negativo (mínimo de -2,71 m) e contam como área baixa.",
+        "compatibilidade_tematica": "Suscetibilidade do terreno; não é profundidade, probabilidade nem previsão.",
+        "restricoes_uso": "Erro vertical do ANADEM no Amazonas (4,50 m) da mesma ordem dos cortes; não usar por lote."
+      },
+      "auditoria_automatizada": {
+        "status": "OK",
+        "arquivo": "data/products/hand_anadem.json"
       }
     },
     {
@@ -197,7 +227,7 @@
       "distribuidor": "Google Earth Engine (script em analysis/gee/01_classificacao_rf_mindu.js)",
       "endereco_acesso": "https://earthengine.google.com/ (rotina local: analysis/gee/01_classificacao_rf_mindu.js)",
       "data_aquisicao": "Protocolo fixado em 2026-11",
-      "data_atualizacao": "2026-11-24",
+      "data_atualizacao": "2026-12-26",
       "escala_ou_resolucao": "30 m (Landsat SR) / 10–20 m (Sentinel-2 SR harmonizado)",
       "src": "EPSG:31980 / EPSG:4326",
       "datum_vertical": "Não aplicável",
@@ -227,7 +257,7 @@
       "distribuidor": "WebService ANA Telemetria e API Open-Meteo",
       "endereco_acesso": "http://telemetriaws1.ana.gov.br/ServiceANA.asmx e https://api.open-meteo.com/v1/forecast",
       "data_aquisicao": "Consulta sob demanda em tempo real",
-      "data_atualizacao": "2026-11-24",
+      "data_atualizacao": "2026-12-26",
       "escala_ou_resolucao": "Pontual (estação 14990000) / Grade meteorológica ~9–11 km",
       "src": "EPSG:4326 (coordenadas da estação / centróide bacia)",
       "datum_vertical": "Zero da régua linimétrica do Porto de Manaus (não convertido para EGM96/SIRGAS sem nivelamento geodésico)",
@@ -292,7 +322,7 @@
         "geometrias_invalidas": 0,
         "geometrias_vazias": 0,
         "duplicidades_geometricas": 0,
-        "data_auditoria_utc": "2026-11-24T03:41:54Z"
+        "data_auditoria_utc": "2026-12-26T18:41:44Z"
       }
     },
     {
@@ -343,36 +373,36 @@
         "geometrias_invalidas": 0,
         "geometrias_vazias": 0,
         "duplicidades_geometricas": 0,
-        "data_auditoria_utc": "2026-11-24T03:41:54Z"
+        "data_auditoria_utc": "2026-12-26T18:41:44Z"
       }
     },
     {
       "id": "BHM-EVT-01",
       "grupo": "6. Setores de risco e registros históricos",
       "titulo": "Inventário de Registros Históricos de Inundação e Alagamento (Evidências Independentes)",
-      "natureza": "Simulada para Teste",
-      "orgao_produtor": "Protocolo de Avaliação PMI-Mindu (Defesa Civil / Mídia / Ciência Cidadã controlada)",
+      "natureza": "Ocorrências publicadas",
+      "orgao_produtor": "Compilação PMI-Mindu: Plano de Saneamento de Manaus, Sinageo 2016, D24AM e A Crítica",
       "distribuidor": "Repositório Local (data/products/inventario_eventos_inundacao.json)",
       "endereco_acesso": "data/products/inventario_eventos_inundacao.json",
-      "data_aquisicao": "2026-11-24",
-      "data_atualizacao": "2026-11-24",
-      "escala_ou_resolucao": "Pontual / Setor (precisão de georreferenciamento declarada por registro)",
+      "data_aquisicao": "2026-12-26",
+      "data_atualizacao": "2026-12-26",
+      "escala_ou_resolucao": "Rua, comunidade ou bairro; nenhuma fonte traz coordenadas",
       "src": "EPSG:4326",
       "datum_vertical": "Não aplicável",
-      "cobertura_temporal": "Registros fictícios controlados para teste técnico (Seção 5.7.2)",
+      "cobertura_temporal": "2011 a 2025",
       "licenca": "Uso acadêmico",
       "formato": "JSON / GeoJSON",
-      "versao": "0.1-teste-controlado",
+      "versao": "1.0",
       "unidade_contagem": "Eventos individuais (distinguindo extravasamento fluvial, alagamento pluvial e processo indeterminado)",
-      "transformacoes": "Deduplicação, classificação do processo físico e separação entre registros de calibração e avaliação independente (Seção 5.6.2).",
+      "transformacoes": "Conferência em cada fonte e classificação do processo físico (Seção 5.6.2). Sem nomes de moradores.",
       "qualidade_iso19157": {
-        "completude": "Base inicial em modo de teste controlado; insuficiência de polígonos observados independentes registrada como limite explícito da avaliação.",
-        "consistencia_geometrica": "Coordenadas verificadas dentro da BHM.",
-        "compatibilidade_tematica": "Permite testar cálculo de proporção de pontos em área indicada e métricas CSI/omissão/comissão quando polígonos observados estiverem disponíveis.",
-        "restricoes_uso": "Dados de teste controlado não constituem validação científica da modelagem (Seção 5.6.2 e 5.7.2)."
+        "completude": "Oito ocorrências; não representa todos os alagamentos da bacia.",
+        "consistencia_geometrica": "Uma rua localizada sem ambiguidade no OpenStreetMap.",
+        "compatibilidade_tematica": "Contexto histórico; não permite calcular CSI, omissão ou comissão.",
+        "restricoes_uso": "Não constitui validação do HAND (Seção 5.6.2)."
       },
       "auditoria_automatizada": {
-        "status": "DADOS_FICTICIOS_CONTROLADOS_PARA_TESTE",
+        "status": "SEM_COORDENADAS_NAS_FONTES",
         "arquivo": "data/products/inventario_eventos_inundacao.json"
       }
     }

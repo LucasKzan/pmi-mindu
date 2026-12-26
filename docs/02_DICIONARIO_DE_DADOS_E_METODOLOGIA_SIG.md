@@ -55,7 +55,7 @@ O acervo geoespacial original foi recebido em três sistemas de referência dist
     * Cota Mínima: **$9,0\text{ m}$** | 1º Quartil (25%): **$29,0\text{ m}$** | Mediana (50%): **$37,0\text{ m}$** | Média: **$41,83\text{ m}$** | 3º Quartil (75%): **$54,0\text{ m}$**.
 
 ### 2.5. Hidrografia, Bairros e Malha Censitária
-* **Rede de Drenagem (`rede_drenagem.gpkg`):** `1.294` segmentos de canais fluviais totalizando **$175,27\text{ km}$** de extensão linear dentro da sub-bacia.
+* **Rede de Drenagem (`rede_drenagem.gpkg`):** `1.294` segmentos de canais fluviais totalizando **$175,27\text{ km}$** de extensão linear dentro da sub-bacia. Extraída do MDE ALOS PALSAR pela pesquisa; não é levantamento de campo.
 * **Malha de Bairros (`bairros_bhm.gpkg` e `AM_bairros_CD2022.shp`):** `17` bairros no recorte hidrográfico direto e `21` bairros na malha oficial do Censo IBGE 2022 que interceptam a sub-bacia.
 * **Setores Censitários (`setores_mindu.gpkg`):** `875` polígonos de setores censitários urbanos do IBGE.
 
@@ -79,4 +79,6 @@ O diagnóstico (`calcular_diagnostico_prognostico` em `backend/api/main.py`) com
 
 **Horários.** O CEMADEN informa em UTC; a ANA e o INMET, em hora de Brasília. O sistema converte tudo para a hora de Manaus.
 
-A sobrelevação do igarapé (0,065 × chuva por hora + 0,018 × chuva em 24 h), as projeções de 24 h, a fração municipal da dengue e o risco de leptospirose foram retirados em dezembro de 2026, por não terem referência que os sustente. Os valores do modelo HAND aparecem na tela como "dado simulado para teste" até serem calculados com relevo real.
+A sobrelevação do igarapé (0,065 × chuva por hora + 0,018 × chuva em 24 h), as projeções de 24 h, a fração municipal da dengue e o risco de leptospirose foram retirados em dezembro de 2026, por não terem referência que os sustente. 
+
+**HAND.** Desde 26 dez. 2026 o painel usa o HAND da ANA (30 m), com cortes de 2, 4 e 6 m conforme o nível de alerta. O número de domicílios é a contagem direta dos 15.372 do levantamento que ficam dentro do corte: 6.621, 8.367 e 9.316. Significa terreno baixo perto da drenagem, não casa atingida. A área construída, os cenários e a matriz de 27 combinações ainda são simulados. Ver `docs/08_HAND_ANADEM_ANTES_E_DEPOIS.md`.

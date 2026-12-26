@@ -104,7 +104,7 @@ cont_cd = dom_por_cd.groupby("NM_BAIRRO").size().to_dict()
 bairros_cd_mindu["domicilios_inundacao"] = bairros_cd_mindu["NM_BAIRRO"].map(lambda n: int(cont_cd.get(n, 0)))
 save_geojson_both(bairros_cd_mindu[["CD_BAIRRO", "NM_BAIRRO", "NM_SUBDIST", "domicilios_inundacao", "geometry"]], "bairros_ibge2022_mindu.geojson")
 
-# 6. Rede de Drenagem (Hidrografia oficial do Mindu)
+# 6. Rede de Drenagem (extraída do MDE ALOS PALSAR pela pesquisa)
 drenagem = gpd.read_file(os.path.join(base_dir, "rede_drenagem.gpkg")).to_crs(epsg=32720)
 # Simplificar levemente geometria de drenagem (1m) para ficar ultra rápida no navegador mantendo 100% da fidelidade visual
 drenagem["geometry"] = drenagem.geometry.simplify(1.5)

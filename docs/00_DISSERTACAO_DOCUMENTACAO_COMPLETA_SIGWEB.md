@@ -158,7 +158,7 @@ Conforme normatizado pela Seção 5.3, a integridade da pesquisa exige a preserv
    - `catalogo_metadados_iso19115.json`: Ficha completa de metadados padrão ISO 19115-1.
    - `tabela_linhagem.json`: Rastreabilidade de cada saída aos seus insumos originais.
    - `relatorio_auditoria_camadas.json`: Avaliação quantitativa de consistência e completude conforme ISO 19157-1.
-   - `modelagem_hand_e_prioridades.json`: Matriz de 9 configurações HAND, modelo OLS e 27 combinações de cenários.
+   - `modelagem_hand_e_prioridades.json`: HAND da ANA (principal), 9 configurações HAND calculadas, modelo OLS e 27 combinações de cenários.
 
 ### 5.4 Integração WMS e Serviços Remotos
 O sistema implementou e executou rotina de auditoria (`analysis/11_verificar_servicos_wms.py`) consultando os documentos `GetCapabilities` dos provedores institucionais selecionados:
@@ -175,7 +175,8 @@ A rotina desenvolvida em `analysis/gee/01_classificacao_rf_mindu.js` detalha o p
 
 ### 5.6 Modelagem da Bacia e Modelo HAND
 A Seção 5.6.1 determina que o HAND (*Height Above the Nearest Drainage*) deve ser interpretado como representação topográfica de suscetibilidade relativa, sem atribuição arbitrária de probabilidade de inundação:
-- **Matriz de Incerteza (9 Configurações HAND):** Cruzamento de 3 limiares de contribuição de drenagem ($100$, $200$ e $400$ células) com 3 cortes de altura relativa ($2,0\text{ m}$, $4,0\text{ m}$ e $6,0\text{ m}$).
+- **HAND principal:** produto da ANA derivado do ANADEM (30 m). Até 4 m acima da drenagem estão $1.540\text{ ha}$ ($23,8\%$ da bacia) e $8.367$ domicílios do levantamento. A escolha é dos autores e aguarda o orientador (`docs/08_HAND_ANADEM_ANTES_E_DEPOIS.md`).
+- **Matriz de Incerteza (9 Configurações HAND):** cálculo próprio sobre o ANADEM, cruzando 3 limiares de contribuição de drenagem ($5$, $10$ e $20\text{ ha}$, ou $56$, $111$ e $222$ células de $30\text{ m}$) com 3 cortes de altura relativa ($2,0\text{ m}$, $4,0\text{ m}$ e $6,0\text{ m}$).
 - **Condicionante de Jusante (Seção 5.6.4):** A cota fluviométrica do Rio Negro (Estação ANA 14990000 - Porto de Manaus) é tratada exclusivamente como condicionante de remanso para o Baixo Curso da bacia. Não se aplica uma superfície horizontal uniforme sobre toda a bacia e nem se confundem cortes HAND com cotas do Rio Negro.
 
 ### 5.7 Protocolo de Avaliação e Registro do Uso de IA
