@@ -2,7 +2,7 @@
 name=SIGWEB Mindu
 description=Calcula o HAND de qualquer bacia, mede exposição e reúne os dados do Igarapé do Mindu, em Manaus.
 about=Três funções: (1) calcular a altura acima da drenagem mais próxima (HAND) a partir de um relevo e do limite de uma bacia; (2) medir quanto de cada bairro e quantos domicílios estão dentro de uma mancha; (3) abrir as camadas e a situação atual da sub-bacia do Igarapé do Mindu. Ferramenta de pesquisa: não prevê alagamentos nem substitui a Defesa Civil (199). No Mindu, o SIGWEB usa como principal o HAND publicado pela ANA; o cálculo do plugin é análise de sensibilidade.
-version=0.1.2
+version=0.1.3
 qgisMinimumVersion=3.44
 author=Adrielly Amaral e Lucas Kzan
 email=
