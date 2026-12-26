@@ -14,7 +14,7 @@ O Igarapé do Mindu atravessa bairros densamente povoados de Manaus, e muitos mo
 2. **Onde o risco é maior.** Setores de risco mapeados pelo SGB/CPRM, índice de densidade de domicílios vulneráveis e a desigualdade de exposição entre os bairros e setores (Alto, Médio e Baixo Curso) da bacia.
 3. **O que a população está vendo.** Moradores enviam relatos de alagamento com localização; uma curadoria os confere antes de entrarem no mapa público.
 
-A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (29.332 moradores expostos) e 17.964 domicílios georreferenciados em área sujeita a inundação.
+A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (29.332 moradores expostos) e 15.372 domicílios georreferenciados em área sujeita a inundação (espécies 1 e 2 do CNEFE/IBGE 2022).
 
 ## O que dá para fazer
 

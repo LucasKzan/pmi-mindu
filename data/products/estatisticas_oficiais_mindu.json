@@ -7,7 +7,7 @@
   "total_setores_risco_cprm": 79,
   "total_pessoas_risco_cprm": 29332,
   "total_edificacoes_risco_cprm": 7333,
-  "total_domicilios_afetados_inundacao": 17964,
+  "total_domicilios_afetados_inundacao": 15372,
   "extensao_rede_drenagem_km": 175.27,
   "compartimentos": [
     {
@@ -17,7 +17,7 @@
       "codigo": "alto_curso",
       "perfil_socioambiental": "Expansão Urbana Periférica / Nascentes (Cidade de Deus, Jorge Teixeira)",
       "area_km2": 15.14,
-      "domicilios_inundacao": 7886,
+      "domicilios_inundacao": 6831,
       "setores_risco_cprm": 31,
       "pessoas_risco_cprm": 15080,
       "edificacoes_risco_cprm": 3770
@@ -29,7 +29,7 @@
       "codigo": "medio_curso",
       "perfil_socioambiental": "Alta Renda / Forte Impermeabilização (Parque 10, Aleixo, N.S. das Graças)",
       "area_km2": 31.48,
-      "domicilios_inundacao": 8166,
+      "domicilios_inundacao": 6833,
       "setores_risco_cprm": 38,
       "pessoas_risco_cprm": 11100,
       "edificacoes_risco_cprm": 2775
@@ -41,7 +41,7 @@
       "codigo": "baixo_curso",
       "perfil_socioambiental": "Vulnerabilidade Crítica / Repiquete + Enxurrada (São Raimundo, Glória, Aparecida)",
       "area_km2": 18.22,
-      "domicilios_inundacao": 1912,
+      "domicilios_inundacao": 1708,
       "setores_risco_cprm": 10,
       "pessoas_risco_cprm": 3152,
       "edificacoes_risco_cprm": 788
@@ -51,47 +51,47 @@
     {
       "NOME": "CIDADE NOVA",
       "ZONAS": "NORTE",
-      "domicilios_inundacao": 6440
+      "domicilios_inundacao": 5518
     },
     {
       "NOME": "SÃO JOSÉ OPERÁRIO",
       "ZONAS": "LESTE",
-      "domicilios_inundacao": 3749
+      "domicilios_inundacao": 3027
     },
     {
       "NOME": "JORGE TEIXEIRA",
       "ZONAS": "LESTE",
-      "domicilios_inundacao": 2712
+      "domicilios_inundacao": 2481
     },
     {
       "NOME": "COROADO",
       "ZONAS": "LESTE",
-      "domicilios_inundacao": 1962
+      "domicilios_inundacao": 1711
     },
     {
       "NOME": "TANCREDO NEVES",
       "ZONAS": "LESTE",
-      "domicilios_inundacao": 1714
+      "domicilios_inundacao": 1412
     },
     {
       "NOME": "NOSSA SENHORA DAS GRAÇAS",
       "ZONAS": "CENTRO-SUL",
-      "domicilios_inundacao": 417
+      "domicilios_inundacao": 372
     },
     {
       "NOME": "PARQUE 10 DE NOVEMBRO",
       "ZONAS": "CENTRO-SUL",
-      "domicilios_inundacao": 370
+      "domicilios_inundacao": 314
     },
     {
       "NOME": "ALEIXO",
       "ZONAS": "CENTRO-SUL",
-      "domicilios_inundacao": 346
+      "domicilios_inundacao": 302
     },
     {
       "NOME": "FLORES",
       "ZONAS": "CENTRO-SUL",
-      "domicilios_inundacao": 233
+      "domicilios_inundacao": 214
     },
     {
       "NOME": "ZUMBI DOS PALMARES",

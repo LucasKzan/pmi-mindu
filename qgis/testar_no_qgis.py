@@ -231,7 +231,7 @@ class TestPlugin(unittest.TestCase):
         ordem = [no.layer().name() for no in projeto.layerTreeRoot().findGroup(p.GRUPO).findLayers()]
         self.assertEqual(ordem, [c[1] for c in p.CAMADAS])
         contagem = {c.name(): c.featureCount() for c in projeto.mapLayers().values()}
-        self.assertEqual(contagem["Domicílios em área de inundação"], 17964)
+        self.assertEqual(contagem["Domicílios em área de inundação"], 15372)
         self.assertEqual(contagem["Setores de risco (SGB/CPRM)"], 79)
 
     def test_situacao_nunca_inventa_valor(self):

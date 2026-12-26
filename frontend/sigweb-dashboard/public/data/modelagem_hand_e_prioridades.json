@@ -11,7 +11,7 @@
       "area_total_ha": 1514.0,
       "setores_risco_sgb_contexto": 31,
       "pessoas_risco_sgb_contexto": 15080,
-      "domicilios_inundacao_contexto": 7886
+      "domicilios_inundacao_contexto": 6831
     },
     "medio_curso": {
       "codigo": "medio_curso",
@@ -19,7 +19,7 @@
       "area_total_ha": 3148.0,
       "setores_risco_sgb_contexto": 38,
       "pessoas_risco_sgb_contexto": 11100,
-      "domicilios_inundacao_contexto": 8166
+      "domicilios_inundacao_contexto": 6833
     },
     "baixo_curso": {
       "codigo": "baixo_curso",
@@ -27,7 +27,7 @@
       "area_total_ha": 1822.0,
       "setores_risco_sgb_contexto": 10,
       "pessoas_risco_sgb_contexto": 3152,
-      "domicilios_inundacao_contexto": 1912
+      "domicilios_inundacao_contexto": 1708
     }
   },
   "configuracoes_hand": [

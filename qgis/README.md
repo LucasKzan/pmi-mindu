@@ -32,7 +32,7 @@ O cálculo foi reescrito só com `numpy`, porque o `pyflwdir`, usado na pesquisa
 
 Na referência (10 ha e 4 m), o plugin dá 2.027 ha, contra 2.047 ha. No elipsoide a célula é 0,18% menor do que em UTM, e o limiar de 10 ha passa de 112 para 113 células. A folga ao redor da bacia (1,5 a 2 km) não mudou o resultado.
 
-Domicílios na mancha de referência: 10.734 pelo plugin, contra 10.793 na pesquisa.
+Pontos na mancha de referência: 10.734 pelo plugin, contra 10.793 na pesquisa. As duas contagens usaram os 17.964 endereços do levantamento, antes do filtro de domicílios do CNEFE (15.372), e precisam ser refeitas.
 
 **Os números do plugin não substituem os da dissertação.**
 

@@ -265,7 +265,7 @@
       "licenca": "Domínio público (IBGE)",
       "formato": "Shapefile / GeoPackage -> GeoJSON",
       "versao": "CD2022",
-      "unidade_contagem": "21 bairros IBGE intersectados; 17 bairros BHM; 875 setores censitários; 17.964 registros pontuais de domicílios (estimativa espacial, não contagem cadastral verificada — Seção 5.9.1)",
+      "unidade_contagem": "21 bairros IBGE intersectados; 17 bairros BHM; 875 setores censitários; 15.372 registros pontuais de domicílios (espécies 1 e 2 do CNEFE 2022) (estimativa espacial, não contagem cadastral verificada — Seção 5.9.1)",
       "transformacoes": "Interseção espacial com a bacia do Mindu via analysis/06_integrar_acervo_completo.py.",
       "qualidade_iso19157": {
         "completude": "Bairros e setores completos na interseção da bacia.",

@@ -60,7 +60,7 @@ class TestValidacaoTecnicaPMIMindu(unittest.TestCase):
         self.assertAlmostEqual(est_proc["area_bacia_km2"], est_pub["area_bacia_km2"], delta=TOLERANCIA_AREA_KM2)
         self.assertAlmostEqual(est_proc["area_bacia_km2"], 64.85, delta=TOLERANCIA_AREA_KM2)
         self.assertEqual(est_proc["total_setores_risco_cprm"], 79)
-        self.assertEqual(est_proc["total_domicilios_afetados_inundacao"], 17964)
+        self.assertEqual(est_proc["total_domicilios_afetados_inundacao"], 15372)  # espécies 1 e 2 do CNEFE 2022
 
         # Soma das áreas dos 3 compartimentos deve corresponder à área total da bacia dentro da tolerância
         soma_cursos = sum(c["area_km2"] for c in est_pub["compartimentos"])
