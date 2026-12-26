@@ -73,7 +73,7 @@ Pelo ANADEM, só 5 domicílios ficariam abaixo da cheia de 2021 (0 a 403 com a f
 
 **3. Corrigir os rótulos.** Trocar "altitude" por "cota da hipsometria (referência vertical não confirmada)" no Hub, nos laudos e nas exportações, e ajustar o catálogo. Os valores gravados não mudam.
 
-**4. Perguntar à autora da hipsometria** de onde veio o relevo. Um arquivo com nome `AP_..._RT1.dem.tif` ou `AP_..._RT2.dem.tif` confirmaria o ALOS PALSAR.
+**4. Perguntar à autora da hipsometria** de onde veio o relevo. Um arquivo com nome `AP_..._RT1.dem.tif` ou `AP_..._RT2.dem.tif` confirmaria o ALOS PALSAR. Em 26 dez. 2026 os autores informaram que o relevo e a rede de drenagem vêm do MDE ALOS PALSAR, o que confirma a hipótese.
 
 Não recomendo gravar cotas "corrigidas": a soma de 11,9 m resolve a referência, mas não o erro do relevo.
 

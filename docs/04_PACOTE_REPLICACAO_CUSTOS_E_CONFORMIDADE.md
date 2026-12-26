@@ -31,7 +31,13 @@ python analysis\09_auditoria_iso19115_e_linhagem.py
 # 2. Verificação real de provedores WMS via GetCapabilities (requer internet)
 python analysis\11_verificar_servicos_wms.py
 
-# 3. Pipeline analítico: 9 configs HAND, C(x), OLS A(t), 3 cenários e matriz 27 combinações
+# 3. HAND da ANA por setor e 9 configurações calculadas (na 1ª vez, use --baixar --baixar-hand-ana)
+python analysis\15_hand_anadem.py
+
+# 4. Área urbanizada (antes, rodar analysis/gee/02_mapbiomas_mindu.js e guardar o .tif em data/raw/mapbiomas_gee/)
+python analysis\16_area_urbanizada_mapbiomas.py
+
+# 5. Pipeline analítico: 9 configs HAND, C(x), OLS A(t), 3 cenários e matriz 27 combinações
 python analysis\10_modelagem_hand_ols_prioridades.py
 
 # 4. Suíte automatizada de validação técnica (comparação base analítica × SIGWEB)

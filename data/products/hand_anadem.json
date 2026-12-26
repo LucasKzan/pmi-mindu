@@ -1,0 +1,887 @@
+{
+  "versao_protocolo": "HAND-ANADEM 2.0",
+  "data_geracao_utc": "2026-12-26T18:47:14Z",
+  "natureza_dados": "Calculada sobre relevo ANADEM v1 (ANA/UFRGS)",
+  "aviso_transparencia": "Troca dos valores simulados decidida pelos autores em 2026-12-26, aguardando o orientador. Não é mapa de inundação: o erro vertical do relevo é da mesma ordem dos cortes de 2, 4 e 6 m.",
+  "interpretacao_hand": "O HAND representa suscetibilidade topográfica relativa à drenagem local. NÃO representa profundidade de lâmina d'água, probabilidade anual, período de retorno ou cota do Rio Negro (Seções 5.6.1, 5.6.3 e 5.6.4).",
+  "relevo": {
+    "produto": "ANADEM v1",
+    "resolucao_m": 30,
+    "datum_vertical": "EGM2008",
+    "origem": [
+      "https://metadados.snirh.gov.br/files/anadem_v1_tiles/anadem_v1_20M.tif",
+      "https://metadados.snirh.gov.br/files/anadem_v1_tiles/anadem_v1_21M.tif"
+    ],
+    "pagina": "https://www.ufrgs.br/hge/download-anadem/",
+    "recorte_sha256_altitudes": "ae694cd7efb883f8d4e2df6cbaadf80fe54ec59d19266db2f3a754bf2fd9ea8a",
+    "forma_celulas": [
+      545,
+      559
+    ],
+    "biblioteca": "pyflwdir 0.6.0",
+    "area_corrigida_na_bacia_pct": 9.81,
+    "area_corrigida_mais_de_2m_pct": 3.55,
+    "suscetivel_ref_em_celula_corrigida_mais_de_2m_pct": 11.13,
+    "correcao_maxima_m": 10.63
+  },
+  "setores_referencia": {
+    "alto_curso": {
+      "codigo": "alto_curso",
+      "nome": "Alto Curso",
+      "area_total_ha": 1514.0,
+      "setores_risco_sgb_contexto": 31,
+      "pessoas_risco_sgb_contexto": 15080,
+      "domicilios_inundacao_contexto": 6831
+    },
+    "medio_curso": {
+      "codigo": "medio_curso",
+      "nome": "Médio Curso",
+      "area_total_ha": 3148.0,
+      "setores_risco_sgb_contexto": 38,
+      "pessoas_risco_sgb_contexto": 11100,
+      "domicilios_inundacao_contexto": 6833
+    },
+    "baixo_curso": {
+      "codigo": "baixo_curso",
+      "nome": "Baixo Curso",
+      "area_total_ha": 1822.0,
+      "setores_risco_sgb_contexto": 10,
+      "pessoas_risco_sgb_contexto": 3152,
+      "domicilios_inundacao_contexto": 1708
+    }
+  },
+  "hand_principal": {
+    "natureza_dados": "Publicada pela ANA e medida nos setores do Mindu",
+    "produto": "HAND da ANA, derivado do ANADEM (30 m)",
+    "fonte": "https://metadados.snirh.gov.br/files/5fd2b554-8576-4f14-b387-96036c69a08b/hand.tif",
+    "acesso_em": "2026-12-26",
+    "limite_do_registro": "O arquivo é público, mas o registro nacional não está aberto no catálogo da ANA; título e ano não foram confirmados.",
+    "drenagem": {
+      "metodo": "TPS (área de contribuição mínima, máxima e posição no relevo), D8, TerraHidro 5 (INPE)",
+      "area_minima_ha": 9.0,
+      "area_sempre_drenagem_ha": 90.0,
+      "origem_dos_valores": "Medidos pelo SIGWEB em tps.tif e d8ca.tif, publicados junto com o HAND: menor área na drenagem de 100 células e maior área fora dela de 989 células de 900 m². O método vem dos registros irmãos da ANA (Guaíba e RS)."
+    },
+    "celulas_negativas_pct": 0.55,
+    "valor_minimo_m": -2.71,
+    "celulas_sem_valor": 0,
+    "cortes": [
+      {
+        "corte_altura_hand_m": 2.0,
+        "corte_rotulo": "Inferior (2,0 m)",
+        "eh_referencia": false,
+        "area_suscetivel_ha": 989.18,
+        "proporcao_bacia_pct": 15.26,
+        "areas_por_setor": {
+          "alto_curso": {
+            "area_suscetivel_ha": 246.12,
+            "proporcao_setor_pct": 16.26
+          },
+          "medio_curso": {
+            "area_suscetivel_ha": 468.23,
+            "proporcao_setor_pct": 14.87
+          },
+          "baixo_curso": {
+            "area_suscetivel_ha": 274.83,
+            "proporcao_setor_pct": 15.08
+          }
+        },
+        "domicilios_por_setor": {
+          "alto_curso": {
+            "domicilios": 2529,
+            "proporcao_setor_pct": 37.02
+          },
+          "medio_curso": {
+            "domicilios": 3371,
+            "proporcao_setor_pct": 49.33
+          },
+          "baixo_curso": {
+            "domicilios": 721,
+            "proporcao_setor_pct": 42.21
+          }
+        },
+        "domicilios_total": 6621,
+        "domicilios_total_pct": 43.07
+      },
+      {
+        "corte_altura_hand_m": 4.0,
+        "corte_rotulo": "Referência (4,0 m)",
+        "eh_referencia": true,
+        "area_suscetivel_ha": 1540.39,
+        "proporcao_bacia_pct": 23.76,
+        "areas_por_setor": {
+          "alto_curso": {
+            "area_suscetivel_ha": 364.13,
+            "proporcao_setor_pct": 24.05
+          },
+          "medio_curso": {
+            "area_suscetivel_ha": 734.98,
+            "proporcao_setor_pct": 23.35
+          },
+          "baixo_curso": {
+            "area_suscetivel_ha": 441.28,
+            "proporcao_setor_pct": 24.22
+          }
+        },
+        "domicilios_por_setor": {
+          "alto_curso": {
+            "domicilios": 3282,
+            "proporcao_setor_pct": 48.05
+          },
+          "medio_curso": {
+            "domicilios": 4013,
+            "proporcao_setor_pct": 58.73
+          },
+          "baixo_curso": {
+            "domicilios": 1072,
+            "proporcao_setor_pct": 62.76
+          }
+        },
+        "domicilios_total": 8367,
+        "domicilios_total_pct": 54.43
+      },
+      {
+        "corte_altura_hand_m": 6.0,
+        "corte_rotulo": "Superior (6,0 m)",
+        "eh_referencia": false,
+        "area_suscetivel_ha": 2033.44,
+        "proporcao_bacia_pct": 31.36,
+        "areas_por_setor": {
+          "alto_curso": {
+            "area_suscetivel_ha": 467.98,
+            "proporcao_setor_pct": 30.91
+          },
+          "medio_curso": {
+            "area_suscetivel_ha": 975.05,
+            "proporcao_setor_pct": 30.97
+          },
+          "baixo_curso": {
+            "area_suscetivel_ha": 590.41,
+            "proporcao_setor_pct": 32.4
+          }
+        },
+        "domicilios_por_setor": {
+          "alto_curso": {
+            "domicilios": 3745,
+            "proporcao_setor_pct": 54.82
+          },
+          "medio_curso": {
+            "domicilios": 4341,
+            "proporcao_setor_pct": 63.53
+          },
+          "baixo_curso": {
+            "domicilios": 1230,
+            "proporcao_setor_pct": 72.01
+          }
+        },
+        "domicilios_total": 9316,
+        "domicilios_total_pct": 60.6
+      }
+    ],
+    "areas_risco_cprm": {
+      "processo_hidrico": {
+        "poligonos": 27,
+        "hand_mediano_m": 0.84,
+        "por_corte": [
+          {
+            "corte_altura_hand_m": 2.0,
+            "area_dentro_pct": 69.11,
+            "poligonos_tocados": 19
+          },
+          {
+            "corte_altura_hand_m": 4.0,
+            "area_dentro_pct": 81.54,
+            "poligonos_tocados": 21
+          },
+          {
+            "corte_altura_hand_m": 6.0,
+            "area_dentro_pct": 86.27,
+            "poligonos_tocados": 22
+          }
+        ]
+      },
+      "so_deslizamento_ou_erosao": {
+        "poligonos": 52,
+        "hand_mediano_m": 17.67,
+        "por_corte": [
+          {
+            "corte_altura_hand_m": 2.0,
+            "area_dentro_pct": 3.35,
+            "poligonos_tocados": 12
+          },
+          {
+            "corte_altura_hand_m": 4.0,
+            "area_dentro_pct": 7.56,
+            "poligonos_tocados": 18
+          },
+          {
+            "corte_altura_hand_m": 6.0,
+            "area_dentro_pct": 13.11,
+            "poligonos_tocados": 28
+          }
+        ]
+      },
+      "bacia_inteira_pct": [
+        {
+          "corte_altura_hand_m": 2.0,
+          "area_dentro_pct": 15.26
+        },
+        {
+          "corte_altura_hand_m": 4.0,
+          "area_dentro_pct": 23.76
+        },
+        {
+          "corte_altura_hand_m": 6.0,
+          "area_dentro_pct": 31.36
+        }
+      ]
+    },
+    "rua_leonidas": {
+      "extensao_m": 283,
+      "hand_minimo_m": 0.03,
+      "hand_mediano_m": 3.84,
+      "extensao_dentro_pct": [
+        {
+          "corte_altura_hand_m": 2.0,
+          "pct": 37.93
+        },
+        {
+          "corte_altura_hand_m": 4.0,
+          "pct": 51.72
+        },
+        {
+          "corte_altura_hand_m": 6.0,
+          "pct": 62.07
+        }
+      ]
+    }
+  },
+  "configuracoes_hand": [
+    {
+      "codigo": "CFG-01-L1-H1",
+      "eh_referencia": false,
+      "admissivel": true,
+      "limiar_drenagem": "0,5x Referência (5 ha)",
+      "limiar_area_ha": 5.0,
+      "limiar_celulas_30m": 56,
+      "corte_altura_hand_m": 2.0,
+      "corte_rotulo": "Inferior (2,0 m)",
+      "areas_por_setor": {
+        "alto_curso": {
+          "area_suscetivel_ha": 334.82,
+          "proporcao_setor_pct": 22.12
+        },
+        "medio_curso": {
+          "area_suscetivel_ha": 832.54,
+          "proporcao_setor_pct": 26.45
+        },
+        "baixo_curso": {
+          "area_suscetivel_ha": 476.34,
+          "proporcao_setor_pct": 26.14
+        }
+      },
+      "domicilios_por_setor": {
+        "alto_curso": {
+          "domicilios": 3046,
+          "proporcao_setor_pct": 44.59
+        },
+        "medio_curso": {
+          "domicilios": 3900,
+          "proporcao_setor_pct": 57.08
+        },
+        "baixo_curso": {
+          "domicilios": 1155,
+          "proporcao_setor_pct": 67.62
+        }
+      },
+      "domicilios_total": 8101,
+      "domicilios_total_pct": 52.7
+    },
+    {
+      "codigo": "CFG-02-L1-H2",
+      "eh_referencia": false,
+      "admissivel": true,
+      "limiar_drenagem": "0,5x Referência (5 ha)",
+      "limiar_area_ha": 5.0,
+      "limiar_celulas_30m": 56,
+      "corte_altura_hand_m": 4.0,
+      "corte_rotulo": "Referência (4,0 m)",
+      "areas_por_setor": {
+        "alto_curso": {
+          "area_suscetivel_ha": 467.12,
+          "proporcao_setor_pct": 30.85
+        },
+        "medio_curso": {
+          "area_suscetivel_ha": 1159.49,
+          "proporcao_setor_pct": 36.83
+        },
+        "baixo_curso": {
+          "area_suscetivel_ha": 688.96,
+          "proporcao_setor_pct": 37.81
+        }
+      },
+      "domicilios_por_setor": {
+        "alto_curso": {
+          "domicilios": 3638,
+          "proporcao_setor_pct": 53.26
+        },
+        "medio_curso": {
+          "domicilios": 4349,
+          "proporcao_setor_pct": 63.65
+        },
+        "baixo_curso": {
+          "domicilios": 1317,
+          "proporcao_setor_pct": 77.11
+        }
+      },
+      "domicilios_total": 9304,
+      "domicilios_total_pct": 60.53
+    },
+    {
+      "codigo": "CFG-03-L1-H3",
+      "eh_referencia": false,
+      "admissivel": true,
+      "limiar_drenagem": "0,5x Referência (5 ha)",
+      "limiar_area_ha": 5.0,
+      "limiar_celulas_30m": 56,
+      "corte_altura_hand_m": 6.0,
+      "corte_rotulo": "Superior (6,0 m)",
+      "areas_por_setor": {
+        "alto_curso": {
+          "area_suscetivel_ha": 578.85,
+          "proporcao_setor_pct": 38.23
+        },
+        "medio_curso": {
+          "area_suscetivel_ha": 1454.14,
+          "proporcao_setor_pct": 46.19
+        },
+        "baixo_curso": {
+          "area_suscetivel_ha": 869.21,
+          "proporcao_setor_pct": 47.71
+        }
+      },
+      "domicilios_por_setor": {
+        "alto_curso": {
+          "domicilios": 4003,
+          "proporcao_setor_pct": 58.6
+        },
+        "medio_curso": {
+          "domicilios": 4712,
+          "proporcao_setor_pct": 68.96
+        },
+        "baixo_curso": {
+          "domicilios": 1430,
+          "proporcao_setor_pct": 83.72
+        }
+      },
+      "domicilios_total": 10145,
+      "domicilios_total_pct": 66.0
+    },
+    {
+      "codigo": "CFG-04-L2-H1",
+      "eh_referencia": false,
+      "admissivel": true,
+      "limiar_drenagem": "1,0x Referência (10 ha)",
+      "limiar_area_ha": 10.0,
+      "limiar_celulas_30m": 111,
+      "corte_altura_hand_m": 2.0,
+      "corte_rotulo": "Inferior (2,0 m)",
+      "areas_por_setor": {
+        "alto_curso": {
+          "area_suscetivel_ha": 292.15,
+          "proporcao_setor_pct": 19.3
+        },
+        "medio_curso": {
+          "area_suscetivel_ha": 733.69,
+          "proporcao_setor_pct": 23.31
+        },
+        "baixo_curso": {
+          "area_suscetivel_ha": 419.53,
+          "proporcao_setor_pct": 23.03
+        }
+      },
+      "domicilios_por_setor": {
+        "alto_curso": {
+          "domicilios": 2868,
+          "proporcao_setor_pct": 41.99
+        },
+        "medio_curso": {
+          "domicilios": 3797,
+          "proporcao_setor_pct": 55.57
+        },
+        "baixo_curso": {
+          "domicilios": 1155,
+          "proporcao_setor_pct": 67.62
+        }
+      },
+      "domicilios_total": 7820,
+      "domicilios_total_pct": 50.87
+    },
+    {
+      "codigo": "CFG-05-L2-H2",
+      "eh_referencia": true,
+      "admissivel": true,
+      "limiar_drenagem": "1,0x Referência (10 ha)",
+      "limiar_area_ha": 10.0,
+      "limiar_celulas_30m": 111,
+      "corte_altura_hand_m": 4.0,
+      "corte_rotulo": "Referência (4,0 m)",
+      "areas_por_setor": {
+        "alto_curso": {
+          "area_suscetivel_ha": 410.23,
+          "proporcao_setor_pct": 27.1
+        },
+        "medio_curso": {
+          "area_suscetivel_ha": 1027.63,
+          "proporcao_setor_pct": 32.64
+        },
+        "baixo_curso": {
+          "area_suscetivel_ha": 609.35,
+          "proporcao_setor_pct": 33.44
+        }
+      },
+      "domicilios_por_setor": {
+        "alto_curso": {
+          "domicilios": 3448,
+          "proporcao_setor_pct": 50.48
+        },
+        "medio_curso": {
+          "domicilios": 4260,
+          "proporcao_setor_pct": 62.34
+        },
+        "baixo_curso": {
+          "domicilios": 1308,
+          "proporcao_setor_pct": 76.58
+        }
+      },
+      "domicilios_total": 9016,
+      "domicilios_total_pct": 58.65
+    },
+    {
+      "codigo": "CFG-06-L2-H3",
+      "eh_referencia": false,
+      "admissivel": true,
+      "limiar_drenagem": "1,0x Referência (10 ha)",
+      "limiar_area_ha": 10.0,
+      "limiar_celulas_30m": 111,
+      "corte_altura_hand_m": 6.0,
+      "corte_rotulo": "Superior (6,0 m)",
+      "areas_por_setor": {
+        "alto_curso": {
+          "area_suscetivel_ha": 511.67,
+          "proporcao_setor_pct": 33.8
+        },
+        "medio_curso": {
+          "area_suscetivel_ha": 1296.26,
+          "proporcao_setor_pct": 41.18
+        },
+        "baixo_curso": {
+          "area_suscetivel_ha": 778.6,
+          "proporcao_setor_pct": 42.73
+        }
+      },
+      "domicilios_por_setor": {
+        "alto_curso": {
+          "domicilios": 3795,
+          "proporcao_setor_pct": 55.56
+        },
+        "medio_curso": {
+          "domicilios": 4518,
+          "proporcao_setor_pct": 66.12
+        },
+        "baixo_curso": {
+          "domicilios": 1428,
+          "proporcao_setor_pct": 83.61
+        }
+      },
+      "domicilios_total": 9741,
+      "domicilios_total_pct": 63.37
+    },
+    {
+      "codigo": "CFG-07-L3-H1",
+      "eh_referencia": false,
+      "admissivel": true,
+      "limiar_drenagem": "2,0x Referência (20 ha)",
+      "limiar_area_ha": 20.0,
+      "limiar_celulas_30m": 222,
+      "corte_altura_hand_m": 2.0,
+      "corte_rotulo": "Inferior (2,0 m)",
+      "areas_por_setor": {
+        "alto_curso": {
+          "area_suscetivel_ha": 251.09,
+          "proporcao_setor_pct": 16.58
+        },
+        "medio_curso": {
+          "area_suscetivel_ha": 632.97,
+          "proporcao_setor_pct": 20.11
+        },
+        "baixo_curso": {
+          "area_suscetivel_ha": 375.88,
+          "proporcao_setor_pct": 20.63
+        }
+      },
+      "domicilios_por_setor": {
+        "alto_curso": {
+          "domicilios": 2739,
+          "proporcao_setor_pct": 40.1
+        },
+        "medio_curso": {
+          "domicilios": 3631,
+          "proporcao_setor_pct": 53.14
+        },
+        "baixo_curso": {
+          "domicilios": 943,
+          "proporcao_setor_pct": 55.21
+        }
+      },
+      "domicilios_total": 7313,
+      "domicilios_total_pct": 47.57
+    },
+    {
+      "codigo": "CFG-08-L3-H2",
+      "eh_referencia": false,
+      "admissivel": true,
+      "limiar_drenagem": "2,0x Referência (20 ha)",
+      "limiar_area_ha": 20.0,
+      "limiar_celulas_30m": 222,
+      "corte_altura_hand_m": 4.0,
+      "corte_rotulo": "Referência (4,0 m)",
+      "areas_por_setor": {
+        "alto_curso": {
+          "area_suscetivel_ha": 362.37,
+          "proporcao_setor_pct": 23.93
+        },
+        "medio_curso": {
+          "area_suscetivel_ha": 887.19,
+          "proporcao_setor_pct": 28.18
+        },
+        "baixo_curso": {
+          "area_suscetivel_ha": 546.47,
+          "proporcao_setor_pct": 29.99
+        }
+      },
+      "domicilios_por_setor": {
+        "alto_curso": {
+          "domicilios": 3175,
+          "proporcao_setor_pct": 46.48
+        },
+        "medio_curso": {
+          "domicilios": 4074,
+          "proporcao_setor_pct": 59.62
+        },
+        "baixo_curso": {
+          "domicilios": 989,
+          "proporcao_setor_pct": 57.9
+        }
+      },
+      "domicilios_total": 8238,
+      "domicilios_total_pct": 53.59
+    },
+    {
+      "codigo": "CFG-09-L3-H3",
+      "eh_referencia": false,
+      "admissivel": true,
+      "limiar_drenagem": "2,0x Referência (20 ha)",
+      "limiar_area_ha": 20.0,
+      "limiar_celulas_30m": 222,
+      "corte_altura_hand_m": 6.0,
+      "corte_rotulo": "Superior (6,0 m)",
+      "areas_por_setor": {
+        "alto_curso": {
+          "area_suscetivel_ha": 463.28,
+          "proporcao_setor_pct": 30.6
+        },
+        "medio_curso": {
+          "area_suscetivel_ha": 1130.41,
+          "proporcao_setor_pct": 35.91
+        },
+        "baixo_curso": {
+          "area_suscetivel_ha": 705.51,
+          "proporcao_setor_pct": 38.72
+        }
+      },
+      "domicilios_por_setor": {
+        "alto_curso": {
+          "domicilios": 3461,
+          "proporcao_setor_pct": 50.67
+        },
+        "medio_curso": {
+          "domicilios": 4416,
+          "proporcao_setor_pct": 64.63
+        },
+        "baixo_curso": {
+          "domicilios": 1083,
+          "proporcao_setor_pct": 63.41
+        }
+      },
+      "domicilios_total": 8960,
+      "domicilios_total_pct": 58.29
+    }
+  ],
+  "consistencia_espacial_C": {
+    "alto_curso": {
+      "setor": "Alto Curso",
+      "area_total_ha": 1514.0,
+      "k_configuracoes_admissiveis": 9,
+      "area_concordancia_plena_c1_ha": 251.09,
+      "area_dependente_config_ha": 327.75,
+      "area_em_alguma_config_ha": 578.85,
+      "area_em_nenhuma_config_ha": 935.05,
+      "iou_extremos_min_max": 0.4338
+    },
+    "medio_curso": {
+      "setor": "Médio Curso",
+      "area_total_ha": 3148.0,
+      "k_configuracoes_admissiveis": 9,
+      "area_concordancia_plena_c1_ha": 632.97,
+      "area_dependente_config_ha": 821.18,
+      "area_em_alguma_config_ha": 1454.14,
+      "area_em_nenhuma_config_ha": 1694.32,
+      "iou_extremos_min_max": 0.4353
+    },
+    "baixo_curso": {
+      "setor": "Baixo Curso",
+      "area_total_ha": 1822.0,
+      "k_configuracoes_admissiveis": 9,
+      "area_concordancia_plena_c1_ha": 375.88,
+      "area_dependente_config_ha": 493.33,
+      "area_em_alguma_config_ha": 869.21,
+      "area_em_nenhuma_config_ha": 953.48,
+      "iou_extremos_min_max": 0.4324
+    }
+  },
+  "domicilios": {
+    "universo": "Domicílios (espécies 1 e 2 do CNEFE/IBGE 2022) já mapeados pelos pesquisadores em área sujeita a inundação; não são todos os domicílios da bacia.",
+    "total_pontos": 15372,
+    "sem_valor_hand": 0,
+    "pontos_por_setor": {
+      "alto_curso": 6831,
+      "medio_curso": 6833,
+      "baixo_curso": 1708
+    },
+    "pontos_fora_dos_setores": 0,
+    "hand_mediano_por_setor_m": {
+      "alto_curso": 3.91,
+      "medio_curso": 1.33,
+      "baixo_curso": 0.25
+    },
+    "hand_quartis_m": [
+      0.0,
+      1.87,
+      14.56
+    ]
+  },
+  "conferencias": {
+    "extensao_rede_mapeada_km": 175.3,
+    "drenagem_x_rede_mapeada": [
+      {
+        "limiar_area_ha": 5.0,
+        "extensao_calculada_km": 188.2,
+        "tolerancia_30m": {
+          "calculada_perto_da_mapeada_pct": 67.0,
+          "acaso_calculada_pct": 22.95,
+          "mapeada_perto_da_calculada_pct": 59.26,
+          "acaso_mapeada_pct": 19.78
+        },
+        "tolerancia_60m": {
+          "calculada_perto_da_mapeada_pct": 82.55,
+          "acaso_calculada_pct": 34.96,
+          "mapeada_perto_da_calculada_pct": 78.73,
+          "acaso_mapeada_pct": 31.84
+        },
+        "tolerancia_90m": {
+          "calculada_perto_da_mapeada_pct": 91.47,
+          "acaso_calculada_pct": 48.48,
+          "mapeada_perto_da_calculada_pct": 90.51,
+          "acaso_mapeada_pct": 46.62
+        }
+      },
+      {
+        "limiar_area_ha": 10.0,
+        "extensao_calculada_km": 138.4,
+        "tolerancia_30m": {
+          "calculada_perto_da_mapeada_pct": 69.77,
+          "acaso_calculada_pct": 22.95,
+          "mapeada_perto_da_calculada_pct": 47.53,
+          "acaso_mapeada_pct": 14.84
+        },
+        "tolerancia_60m": {
+          "calculada_perto_da_mapeada_pct": 86.26,
+          "acaso_calculada_pct": 34.96,
+          "mapeada_perto_da_calculada_pct": 65.92,
+          "acaso_mapeada_pct": 24.12
+        },
+        "tolerancia_90m": {
+          "calculada_perto_da_mapeada_pct": 94.3,
+          "acaso_calculada_pct": 48.48,
+          "mapeada_perto_da_calculada_pct": 79.42,
+          "acaso_mapeada_pct": 35.73
+        }
+      },
+      {
+        "limiar_area_ha": 20.0,
+        "extensao_calculada_km": 100.4,
+        "tolerancia_30m": {
+          "calculada_perto_da_mapeada_pct": 69.75,
+          "acaso_calculada_pct": 22.95,
+          "mapeada_perto_da_calculada_pct": 35.17,
+          "acaso_mapeada_pct": 10.94
+        },
+        "tolerancia_60m": {
+          "calculada_perto_da_mapeada_pct": 86.68,
+          "acaso_calculada_pct": 34.96,
+          "mapeada_perto_da_calculada_pct": 50.1,
+          "acaso_mapeada_pct": 17.87
+        },
+        "tolerancia_90m": {
+          "calculada_perto_da_mapeada_pct": 95.0,
+          "acaso_calculada_pct": 48.48,
+          "mapeada_perto_da_calculada_pct": 62.63,
+          "acaso_mapeada_pct": 26.7
+        }
+      }
+    ],
+    "areas_risco_cprm": {
+      "processo_hidrico": {
+        "poligonos": 27,
+        "hand_mediano_m": 0.21,
+        "por_corte": [
+          {
+            "corte_altura_hand_m": 2.0,
+            "area_dentro_pct": 77.94,
+            "poligonos_tocados": 19
+          },
+          {
+            "corte_altura_hand_m": 4.0,
+            "area_dentro_pct": 85.45,
+            "poligonos_tocados": 21
+          },
+          {
+            "corte_altura_hand_m": 6.0,
+            "area_dentro_pct": 88.61,
+            "poligonos_tocados": 23
+          }
+        ]
+      },
+      "so_deslizamento_ou_erosao": {
+        "poligonos": 52,
+        "hand_mediano_m": 17.69,
+        "por_corte": [
+          {
+            "corte_altura_hand_m": 2.0,
+            "area_dentro_pct": 4.99,
+            "poligonos_tocados": 16
+          },
+          {
+            "corte_altura_hand_m": 4.0,
+            "area_dentro_pct": 9.28,
+            "poligonos_tocados": 21
+          },
+          {
+            "corte_altura_hand_m": 6.0,
+            "area_dentro_pct": 14.06,
+            "poligonos_tocados": 29
+          }
+        ]
+      },
+      "bacia_inteira_pct": [
+        {
+          "corte_altura_hand_m": 2.0,
+          "area_dentro_pct": 22.29
+        },
+        {
+          "corte_altura_hand_m": 4.0,
+          "area_dentro_pct": 31.57
+        },
+        {
+          "corte_altura_hand_m": 6.0,
+          "area_dentro_pct": 39.89
+        }
+      ]
+    },
+    "hand_oficial_ana": {
+      "fonte": "https://metadados.snirh.gov.br/files/5fd2b554-8576-4f14-b387-96036c69a08b/hand.tif",
+      "celulas_comparadas_pct": 100.0,
+      "ana": [
+        {
+          "corte_altura_hand_m": 2.0,
+          "bacia_dentro_pct": 15.27,
+          "domicilios": 6621
+        },
+        {
+          "corte_altura_hand_m": 4.0,
+          "bacia_dentro_pct": 23.77,
+          "domicilios": 8367
+        },
+        {
+          "corte_altura_hand_m": 6.0,
+          "bacia_dentro_pct": 31.38,
+          "domicilios": 9316
+        }
+      ],
+      "concordancia": [
+        {
+          "limiar_area_ha": 5.0,
+          "corte_altura_hand_m": 2.0,
+          "celulas_iguais_pct": 87.33,
+          "iou_pct": 52.45
+        },
+        {
+          "limiar_area_ha": 5.0,
+          "corte_altura_hand_m": 4.0,
+          "celulas_iguais_pct": 85.83,
+          "iou_pct": 61.51
+        },
+        {
+          "limiar_area_ha": 5.0,
+          "corte_altura_hand_m": 6.0,
+          "celulas_iguais_pct": 84.5,
+          "iou_pct": 66.17
+        },
+        {
+          "limiar_area_ha": 10.0,
+          "corte_altura_hand_m": 2.0,
+          "celulas_iguais_pct": 89.97,
+          "iou_pct": 57.85
+        },
+        {
+          "limiar_area_ha": 10.0,
+          "corte_altura_hand_m": 4.0,
+          "celulas_iguais_pct": 89.34,
+          "iou_pct": 67.69
+        },
+        {
+          "limiar_area_ha": 10.0,
+          "corte_altura_hand_m": 6.0,
+          "celulas_iguais_pct": 88.62,
+          "iou_pct": 72.46
+        },
+        {
+          "limiar_area_ha": 20.0,
+          "corte_altura_hand_m": 2.0,
+          "celulas_iguais_pct": 90.93,
+          "iou_pct": 58.55
+        },
+        {
+          "limiar_area_ha": 20.0,
+          "corte_altura_hand_m": 4.0,
+          "celulas_iguais_pct": 90.89,
+          "iou_pct": 69.92
+        },
+        {
+          "limiar_area_ha": 20.0,
+          "corte_altura_hand_m": 6.0,
+          "celulas_iguais_pct": 90.51,
+          "iou_pct": 75.14
+        }
+      ]
+    },
+    "altitude_anadem_menos_cota_dos_pontos_m": {
+      "media": 16.01,
+      "mediana": 16.13,
+      "desvio_padrao": 2.82
+    },
+    "area_bacia_celulas_ha": 6485.14,
+    "area_bacia_sem_hand_ha": 0.0
+  }
+}

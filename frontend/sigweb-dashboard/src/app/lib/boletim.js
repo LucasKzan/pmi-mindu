@@ -90,7 +90,7 @@ export function emitirBoletimPDF({ resumo, situacao, setoresFiltrados, totaisFil
           <strong>${cotaAtual}</strong>
         </div>
         <div class="kpi">
-          <span>Domicílios (modelo HAND${handSimulado(situacao) ? ', dado simulado para teste' : ''})</span>
+          <span>Domicílios em terreno suscetível (${handSimulado(situacao) ? 'HAND simulado para teste' : 'HAND da ANA'})</span>
           <strong>${domAfetados} / ${numeroBR(resumo?.total_domicilios_inundacao)}</strong>
         </div>
         <div class="kpi">

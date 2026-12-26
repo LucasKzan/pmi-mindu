@@ -158,7 +158,7 @@ Conforme normatizado pela Seção 5.3, a integridade da pesquisa exige a preserv
    - `catalogo_metadados_iso19115.json`: Ficha completa de metadados padrão ISO 19115-1.
    - `tabela_linhagem.json`: Rastreabilidade de cada saída aos seus insumos originais.
    - `relatorio_auditoria_camadas.json`: Avaliação quantitativa de consistência e completude conforme ISO 19157-1.
-   - `modelagem_hand_e_prioridades.json`: Matriz de 9 configurações HAND, modelo OLS e 27 combinações de cenários.
+   - `modelagem_hand_e_prioridades.json`: HAND da ANA (principal), 9 configurações HAND calculadas, modelo OLS e 27 combinações de cenários.
 
 ### 5.4 Integração WMS e Serviços Remotos
 O sistema implementou e executou rotina de auditoria (`analysis/11_verificar_servicos_wms.py`) consultando os documentos `GetCapabilities` dos provedores institucionais selecionados:
@@ -175,7 +175,8 @@ A rotina desenvolvida em `analysis/gee/01_classificacao_rf_mindu.js` detalha o p
 
 ### 5.6 Modelagem da Bacia e Modelo HAND
 A Seção 5.6.1 determina que o HAND (*Height Above the Nearest Drainage*) deve ser interpretado como representação topográfica de suscetibilidade relativa, sem atribuição arbitrária de probabilidade de inundação:
-- **Matriz de Incerteza (9 Configurações HAND):** Cruzamento de 3 limiares de contribuição de drenagem ($100$, $200$ e $400$ células) com 3 cortes de altura relativa ($2,0\text{ m}$, $4,0\text{ m}$ e $6,0\text{ m}$).
+- **HAND principal:** produto da ANA derivado do ANADEM (30 m). Até 4 m acima da drenagem estão $1.540\text{ ha}$ ($23,8\%$ da bacia) e $8.367$ domicílios do levantamento. A escolha é dos autores e aguarda o orientador (`docs/08_HAND_ANADEM_ANTES_E_DEPOIS.md`).
+- **Matriz de Incerteza (9 Configurações HAND):** cálculo próprio sobre o ANADEM, cruzando 3 limiares de contribuição de drenagem ($5$, $10$ e $20\text{ ha}$, ou $56$, $111$ e $222$ células de $30\text{ m}$) com 3 cortes de altura relativa ($2,0\text{ m}$, $4,0\text{ m}$ e $6,0\text{ m}$).
 - **Condicionante de Jusante (Seção 5.6.4):** A cota fluviométrica do Rio Negro (Estação ANA 14990000 - Porto de Manaus) é tratada exclusivamente como condicionante de remanso para o Baixo Curso da bacia. Não se aplica uma superfície horizontal uniforme sobre toda a bacia e nem se confundem cortes HAND com cotas do Rio Negro.
 
 ### 5.7 Protocolo de Avaliação e Registro do Uso de IA
@@ -219,7 +220,7 @@ O cruzamento georreferenciado dos **15.372 domicílios suscetíveis a inundaçõ
 - **Interpretação Teórica:** Esses números comprovam que a vulnerabilidade a desastres hidrológicos em Manaus não é um evento puramente natural, mas um processo histórico de produção desigual do espaço urbano (Santos, 1977), em que a população de menor renda é empurrada para as cabeceiras e margens desprovidas de infraestrutura de drenagem.
 
 ### 6.2. Supressão Vegetal e Déficit de Saneamento Básico
-- **Perda de 81% da Floresta Densa (1990–2022):** Com base nos estudos do SEMMAS (2019), Vidal (2022) e Vilhena (2023), a cobertura de mata densa da bacia decaiu de **37% em 1990** para **26% em 2000**, **18% em 2010** e **19% em 2022**, enquanto o solo exposto atingiu pico de **38% em 2010**.
+- **Redução de cerca de metade da vegetação densa (1990–2022):** Os gráficos do estudo do Projeto Viva Mindu (2024, p. 53-55; fonte SEMMAS, 2019; elaboração de Vilhena, 2023) mostram a participação de cada ano na soma dos quatro anos analisados, e não a porcentagem da bacia. Na vegetação densa, 1990 responde por 37%, 2000 por 26%, 2010 por 18% e 2022 por 19%; de 37 para 19, a queda é de cerca de metade. O solo exposto tem a maior participação em 2010 (38%). O estudo afirma que 81% da vegetação densa foi desmatada, mas esses gráficos não sustentam o valor.
 - **Saneamento e Poluição dos Cursos d'Água:** Segundo dados auditados (IBGE, 2021; Águas de Manaus/PROAMA, 2022), apenas **20% das residências da bacia possuem coleta formal de esgoto**; a Estação de Tratamento de Esgoto (ETE Timbiras) trata apenas 50% do efluente coletado; e a rede distribuidora apresenta até **50% de perda física de água tratada**, resultando em constante aporte de carga orgânica na calha do igarapé.
 
 ---

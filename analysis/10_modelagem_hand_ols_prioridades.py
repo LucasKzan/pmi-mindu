@@ -16,16 +16,13 @@ Pipeline analítico reprodutível aderente às Seções 5.6 e 5.7.1 do documento
            preservando empates e definindo "Prioridade Persistente".
 
 IMPORTANTE (Transparência Científica — Seções 5.4, 5.6 e 5.9.1):
-  - Enquanto o MDE raster contínuo (elevação) e a série GEE validada não forem
-    depositados em data/raw/, este script executa o protocolo completo sobre
-    insumos controlados derivados das áreas oficiais dos 3 compartimentos
-    (Alto: 1.514 ha; Médio: 3.148 ha; Baixo: 1.822 ha), rotulando explicitamente
-    as saídas como "Simulada para Teste" para verificação técnica do PMI-Mindu.
+  - O HAND vem de analysis/15_hand_anadem.py e a área urbanizada, de
+    analysis/16_area_urbanizada_mapbiomas.py (MapBiomas Coleção 10). Os dois são
+    dados medidos. Os cenários de 2029 são projeções e assim são rotulados.
 """
 
 import json
 import os
-import math
 from datetime import datetime, timezone
 import numpy as np
 
@@ -72,91 +69,60 @@ def calcular_metricas_evidencia_poligonal(vp_ha: float, fp_ha: float, fn_ha: flo
     }
 
 
-def gerar_inventario_eventos_teste() -> dict:
-    """
-    Gera inventário controlado de eventos de teste (Seção 5.6.2 e 5.7.2),
-    separando processo físico (extravasamento fluvial, alagamento pluvial,
-    indeterminado) e mantendo registros de calibração separados da avaliação.
-    """
+PMSB = "https://planodesaneamento.manaus.am.gov.br/wp-content/uploads/2025/12/Diagnostico-e-Prognostico-Drenagem-Urbana.pdf"
+SINAGEO = "https://www.sinageo.org.br/2016/trabalhos/8/8-46-1418.html"
+D24AM = "https://d24am.com/amazonas/temporal-deixa-manaus-debaixo-dagua-e-ruas-se-transformam-em-rios-veja/"
+A_CRITICA = ("https://www.acritica.com/manaus/a-agua-acabou-com-tudo-alagamentos-deixam-familias-desabrigadas-"
+             "em-manaus-1.367179")
+
+# (data, local, bairro, processo, fonte, endereço, observação). Sem nomes de moradores.
+OCORRENCIAS = [
+    ("2011-02-09", "Comunidade Riacho Doce", "Cidade Nova", "indeterminado", "Sinageo 2016, citando A Crítica", SINAGEO,
+     "Citada como um dos pontos mais atingidos; não é uma rua."),
+    ("2012-04-07", "Rua Capiúba", "Jorge Teixeira", "extravasamento_fluvial", "Sinageo 2016, citando DM24AM", SINAGEO,
+     "Transbordo do igarapé do Mindu. Rua não encontrada no OpenStreetMap."),
+    ("2024-12-13", "Bairro da União", "União", "alagamento_pluvial", "Plano de Saneamento de Manaus, p. 91", PMSB,
+     "Só o bairro é informado; acumulado de 51,84 mm."),
+    ("2025-01-24", "Avenida Alphaville", "Novo Aleixo", "indeterminado", "Plano de Saneamento de Manaus, p. 92", PMSB,
+     "Via não encontrada no OpenStreetMap."),
+    ("2025-01-24", "Gustavo Nascimento", "Cidade de Deus", "indeterminado", "Plano de Saneamento de Manaus, p. 92", PMSB,
+     "Via não encontrada no OpenStreetMap."),
+    ("2025-01-24", "Rua 7", "Cidade Nova", "indeterminado", "Plano de Saneamento de Manaus, p. 92", PMSB,
+     "Há várias ruas com esse nome no bairro."),
+    ("2025-01-24", "Rua Leônidas", "Jorge Teixeira", "indeterminado", "D24AM, 24 jan. 2025", D24AM,
+     "Localizada no OpenStreetMap (via 50074597)."),
+    (None, "Rua I", "Jorge Teixeira", "extravasamento_fluvial", "A Crítica, 15 mar. 2025", A_CRITICA,
+     "Transbordo recorrente do igarapé do Mindu; data do evento não informada. Rua não encontrada nesse bairro no "
+     "OpenStreetMap."),
+]
+
+
+def montar_inventario_eventos(rua_leonidas: dict) -> dict:
+    """Ocorrências publicadas de alagamento ou inundação ligadas à bacia (Seção 5.6.2)."""
     return {
-        "natureza": "Simulada para Teste",
+        "natureza": "Ocorrências publicadas",
         "aviso_metodologico": (
-            "Registros fictícios controlados destinados exclusivamente à verificação técnica "
-            "das rotinas do PMI-Mindu (Seção 5.7.2). Conforme Seção 5.6.2, a insuficiência de "
-            "polígonos observados independentes constitui limite explícito da avaliação e não "
-            "permite calcular falsos positivos a partir de locais sem relatos."
+            "Ocorrências reais reunidas em plano oficial, artigo e jornais. Nenhuma fonte informa coordenadas, e só uma "
+            "rua pôde ser localizada sem ambiguidade. Por isso não se calcula taxa de acerto do HAND, e a lista não "
+            "representa todos os alagamentos da bacia."
         ),
-        "eventos": [
-            {
-                "id_evento": "EVT-TEST-001",
-                "data": "2024-03-18",
-                "setor": "baixo_curso",
-                "bairro": "São Raimundo / Glória",
-                "lat": -3.1065,
-                "lng": -60.0221,
-                "fonte": "Registro sintético controlado (teste técnico)",
-                "suporte_espacial": "Pontual (precisão estimada ±50m)",
-                "processo_fisico": "extravasamento_fluvial",
-                "confiabilidade": "CONTROLADA_TESTE",
-                "uso_no_protocolo": "avaliacao_independente",
-                "duplicata": False,
-                "dentro_hand_referencia": True,
-            },
-            {
-                "id_evento": "EVT-TEST-002",
-                "data": "2024-04-02",
-                "setor": "medio_curso",
-                "bairro": "Parque 10 de Novembro",
-                "lat": -3.0766,
-                "lng": -60.0055,
-                "fonte": "Registro sintético controlado (teste técnico)",
-                "suporte_espacial": "Pontual (precisão estimada ±50m)",
-                "processo_fisico": "extravasamento_fluvial",
-                "confiabilidade": "CONTROLADA_TESTE",
-                "uso_no_protocolo": "avaliacao_independente",
-                "duplicata": False,
-                "dentro_hand_referencia": True,
-            },
-            {
-                "id_evento": "EVT-TEST-003",
-                "data": "2024-04-11",
-                "setor": "alto_curso",
-                "bairro": "Cidade Nova",
-                "lat": -3.0355,
-                "lng": -59.9625,
-                "fonte": "Registro sintético controlado (teste técnico)",
-                "suporte_espacial": "Pontual (precisão estimada ±100m)",
-                "processo_fisico": "alagamento_pluvial",
-                "confiabilidade": "CONTROLADA_TESTE",
-                "uso_no_protocolo": "avaliacao_independente",
-                "duplicata": False,
-                "dentro_hand_referencia": False,
-            },
-            {
-                "id_evento": "EVT-TEST-004",
-                "data": "2023-05-10",
-                "setor": "medio_curso",
-                "bairro": "Coroado",
-                "lat": -3.0890,
-                "lng": -59.9740,
-                "fonte": "Registro sintético controlado (teste técnico)",
-                "suporte_espacial": "Pontual (precisão estimada ±50m)",
-                "processo_fisico": "indeterminado",
-                "confiabilidade": "CONTROLADA_TESTE",
-                "uso_no_protocolo": "definicao_parametros_excluido_avaliacao",
-                "duplicata": False,
-                "dentro_hand_referencia": True,
-            },
-        ],
+        "consulta_em": "2026-12-26",
+        "eventos": [{
+            "id_evento": f"OC-{i:02d}", "data": data, "local": local, "bairro": bairro, "processo_fisico": processo,
+            "fonte": fonte, "endereco_fonte": url, "observacao": obs, "localizada": local == "Rua Leônidas",
+            **({"hand_ana_no_trajeto": rua_leonidas} if local == "Rua Leônidas" else {}),
+        } for i, (data, local, bairro, processo, fonte, url, obs) in enumerate(OCORRENCIAS, 1)],
     }
 
 
 # -----------------------------------------------------------------------------
 # 2. REGRESSÃO LINEAR OLS A(t) = b0 + b1*t + erro (SEÇÃO 5.6.4, ETAPA 10)
 # -----------------------------------------------------------------------------
-def ajustar_ols_area_construida(anos: list[int], areas_ha: list[float], anos_validacao: int = 2) -> dict:
+def ajustar_ols_area_construida(anos: list[int], areas_ha: list[float], anos_validacao: int = 5) -> dict:
     """
     Ajusta A(t) = b0 + b1 * t + erro separando os anos finais para avaliação temporal.
+    Depois da avaliação, a inclinação usada na projeção é reajustada com a série inteira. O acréscimo de 5 anos é
+    5 x inclinação, somado à última área observada, para a projeção não cair abaixo do que já existe.
     Usa statsmodels.api.OLS quando instalado; caso contrário usa solução analítica equivalente.
     """
     t_all = np.array(anos, dtype=float)
@@ -194,16 +160,15 @@ def ajustar_ols_area_construida(anos: list[int], areas_ha: list[float], anos_val
     rmse_validacao = float(np.sqrt(np.mean((y_val - y_pred_val) ** 2)))
     mae_validacao = float(np.mean(np.abs(y_val - y_pred_val)))
 
+    # Referência simples: repetir a última área do treino
+    rmse_persistencia = float(np.sqrt(np.mean((y_val - y_train[-1]) ** 2)))
+
     # Projeção horizonte curto de 5 anos a partir do último ano observado
     ultimo_ano = int(t_all[-1])
     ano_proj = ultimo_ano + 5
-    proj_5a = float(b0 + b1 * ano_proj)
-    # Intervalo de previsão aproximado (95%, ±1.96 * RMSE_treino * sqrt(1 + 1/n + ...))
-    n = len(t_train)
-    t_mean = float(np.mean(t_train))
-    sxx = float(np.sum((t_train - t_mean) ** 2))
-    se_pred = rmse_treino * math.sqrt(1.0 + 1.0 / max(n, 1) + ((ano_proj - t_mean) ** 2) / max(sxx, 1e-9))
-    ic_95 = [round(proj_5a - 1.96 * se_pred, 2), round(proj_5a + 1.96 * se_pred, 2)]
+    b1_total = float(np.polyfit(t_all, y_all, 1)[0])
+    acrescimo_5a = max(0.0, 5 * b1_total)
+    proj_5a = float(y_all[-1]) + acrescimo_5a
 
     return {
         "motor_estatistico": engine,
@@ -216,12 +181,16 @@ def ajustar_ols_area_construida(anos: list[int], areas_ha: list[float], anos_val
         "rmse_treino_ha": round(rmse_treino, 2),
         "rmse_validacao_temporal_ha": round(rmse_validacao, 2),
         "mae_validacao_temporal_ha": round(mae_validacao, 2),
+        "rmse_persistencia_ha": round(rmse_persistencia, 2),
+        "reta_melhor_que_persistencia": rmse_validacao < rmse_persistencia,
         "durbin_watson_residuos": round(dw, 3),
         "ultimo_ano_observado": ultimo_ano,
         "area_construida_ultimo_ano_ha": round(float(y_all[-1]), 2),
+        "coeficiente_b1_serie_inteira_ha_ano": round(b1_total, 4),
+        "acrescimo_projetado_5a_ha": round(acrescimo_5a, 2),
         "ano_projecao_tendencia": ano_proj,
         "area_projetada_5a_ha": round(proj_5a, 2),
-        "intervalo_previsao_95_ha": ic_95,
+        "intervalo_previsao_95": "N/A: resíduos autocorrelacionados (Durbin-Watson baixo) tornariam o intervalo enganoso.",
     }
 
 
@@ -247,105 +216,36 @@ def executar_modelagem_completa():
             "domicilios_inundacao_contexto": int(c["domicilios_inundacao"]),
         }
 
-    # 3.1 Definição das 9 configurações do HAND (3 limiares de contribuição x 3 cortes de altura)
-    # Limiar de referência hipotético para protocolo: 10 ha (~111 células de 30x30m)
-    # Metade: 5 ha (~56 células); Dobro: 20 ha (~222 células)
-    limiares = [
-        {"cod": "L1", "rotulo": "0,5x Referência (5 ha)", "area_ha": 5.0, "celulas_30m": 56, "fator_area": 1.14},
-        {"cod": "L2", "rotulo": "1,0x Referência (10 ha)", "area_ha": 10.0, "celulas_30m": 111, "fator_area": 1.00},
-        {"cod": "L3", "rotulo": "2,0x Referência (20 ha)", "area_ha": 20.0, "celulas_30m": 222, "fator_area": 0.87},
-    ]
-    cortes_hand = [
-        {"cod": "H1", "rotulo": "Inferior (2,0 m)", "corte_m": 2.0, "fator_area": 0.72},
-        {"cod": "H2", "rotulo": "Referência (4,0 m)", "corte_m": 4.0, "fator_area": 1.00},
-        {"cod": "H3", "rotulo": "Superior (6,0 m)", "corte_m": 6.0, "fator_area": 1.28},
-    ]
+    # 3.1 e 3.2 HAND da ANA (principal), nove configurações calculadas e consistência C(x)
+    with open(os.path.join(PRODUCTS_DIR, "hand_anadem.json"), "r", encoding="utf-8") as f:
+        hand = json.load(f)
+    configuracoes_hand = hand["configuracoes_hand"]
+    consistencia_por_setor = hand["consistencia_espacial_C"]
 
-    # Fração base ilustrativa (controlada para teste técnico) de área suscetível no HAND de referência (L2-H2)
-    fracao_hand_ref_setor = {
-        "alto_curso": 0.145,   # ~219.5 ha
-        "medio_curso": 0.168,  # ~528.9 ha
-        "baixo_curso": 0.255,  # ~464.6 ha
-    }
-
-    configuracoes_hand = []
-    idx = 1
-    for lim in limiares:
-        for crt in cortes_hand:
-            cid = f"CFG-{idx:02d}-{lim['cod']}-{crt['cod']}"
-            idx += 1
-            areas_setor = {}
-            for cod, meta in setores_meta.items():
-                frac = min(0.85, fracao_hand_ref_setor[cod] * lim["fator_area"] * crt["fator_area"])
-                area_susc_ha = round(meta["area_total_ha"] * frac, 2)
-                areas_setor[cod] = {
-                    "area_suscetivel_ha": area_susc_ha,
-                    "proporcao_setor_pct": round((area_susc_ha / meta["area_total_ha"]) * 100.0, 2),
-                }
-            configuracoes_hand.append({
-                "codigo": cid,
-                "eh_referencia": (lim["cod"] == "L2" and crt["cod"] == "H2"),
-                "admissivel": True,
-                "limiar_drenagem": lim["rotulo"],
-                "limiar_area_ha": lim["area_ha"],
-                "limiar_celulas_30m": lim["celulas_30m"],
-                "corte_altura_hand_m": crt["corte_m"],
-                "corte_rotulo": crt["rotulo"],
-                "areas_por_setor": areas_setor,
-            })
-
-    # 3.2 Consistência Espacial C(x) resumida por setor (mínimo, máximo e concordância entre as 9 configs)
-    consistencia_por_setor = {}
-    for cod, meta in setores_meta.items():
-        vals_ha = [c["areas_por_setor"][cod]["area_suscetivel_ha"] for c in configuracoes_hand if c["admissivel"]]
-        vals_pct = [c["areas_por_setor"][cod]["proporcao_setor_pct"] for c in configuracoes_hand if c["admissivel"]]
-        area_min = min(vals_ha)
-        area_max = max(vals_ha)
-        # Área de concordância plena (C=1,0) equivale ao núcleo comum mínimo; faixa dependente (0 < C < 1) = max - min
-        consistencia_por_setor[cod] = {
-            "setor": meta["nome"],
-            "area_total_ha": meta["area_total_ha"],
-            "k_configuracoes_admissiveis": len(vals_ha),
-            "area_suscetivel_min_ha": area_min,
-            "area_suscetivel_max_ha": area_max,
-            "proporcao_min_pct": min(vals_pct),
-            "proporcao_max_pct": max(vals_pct),
-            "area_concordancia_plena_c1_ha": area_min,
-            "area_dependente_config_ha": round(area_max - area_min, 2),
-            "iou_extremos_min_max": round(area_min / area_max, 4) if area_max > 0 else "N/A",
-        }
-
-    # 3.3 Regressão OLS A(t) = b0 + b1*t + erro (série temporal controlada de teste 2000-2024)
-    anos_serie = [2000, 2004, 2008, 2012, 2016, 2020, 2022, 2024]
-    series_teste_area_construida_ha = {
-        "alto_curso": [480.0, 560.0, 645.0, 735.0, 820.0, 895.0, 930.0, 965.0],
-        "medio_curso": [1710.0, 1825.0, 1930.0, 2040.0, 2135.0, 2220.0, 2260.0, 2295.0],
-        "baixo_curso": [1120.0, 1155.0, 1190.0, 1225.0, 1260.0, 1290.0, 1305.0, 1320.0],
-    }
-
-    regressoes = {}
-    for cod, serie in series_teste_area_construida_ha.items():
-        reg = ajustar_ols_area_construida(anos_serie, serie, anos_validacao=2)
-        # Verifica compatibilidade da projeção com o limite físico do setor (Seção 5.6.4)
-        area_max_setor = setores_meta[cod]["area_total_ha"]
-        reg["compativel_limite_setor"] = reg["area_projetada_5a_ha"] <= (area_max_setor * 0.95)
-        regressoes[cod] = reg
+    # 3.3 Área urbanizada medida no MapBiomas, 2000-2024, e regressão OLS (analysis/16_area_urbanizada_mapbiomas.py)
+    with open(os.path.join(PRODUCTS_DIR, "area_urbanizada_mapbiomas.json"), "r", encoding="utf-8") as f:
+        urbana = json.load(f)
+    regressoes = urbana["regressoes"]
+    for cod, reg in regressoes.items():
+        # Compatibilidade com o limite físico: o acréscimo precisa caber na área livre do setor (Seção 5.6.4)
+        reg["compativel_limite_setor"] = (
+            reg["acrescimo_projetado_5a_ha"] <= urbana["alocacao_cenarios"][cod]["area_livre_elegivel_ha"])
 
     # 3.4 Três cenários exploratórios de ocupação (Seção 5.6.4)
     # 1) Referência (2024)
-    # 2) Tendência 5 anos (2029) — incremento alocado proporcionalmente em células elegíveis
+    # 2) Tendência 5 anos (2029) — acréscimo alocado nas células livres mais próximas da mancha urbana
     # 3) Contenção exploratória (2029) — direciona o acréscimo para FORA da máscara HAND de referência
     cenarios = [
         {
             "codigo": "CEN-REF",
             "nome": "Referência (Ocupação Recente)",
-            "descricao": "Mantém a distribuição da área construída da última data analisada.",
+            "descricao": "Área urbanizada medida pelo MapBiomas em 2024.",
             "regra_alocacao": "Distribuição observada/base sem expansão adicional.",
         },
         {
             "codigo": "CEN-TEND-5A",
             "nome": "Tendência (Horizonte 5 anos)",
-            "descricao": "Projeta o acréscimo de área construída por 5 anos via regressão OLS A(t), respeitando limites físicos.",
+            "descricao": "Soma à área de 2024 o acréscimo de 5 anos da regressão OLS A(t), respeitando limites físicos.",
             "regra_alocacao": "Expansão adjacente à mancha construída existente (semente=42), preservando corpos d'água.",
         },
         {
@@ -356,13 +256,6 @@ def executar_modelagem_completa():
         },
     ]
 
-    # Proporção base da área construída situada dentro da mancha HAND de referência por setor
-    prop_construida_no_hand_ref = {
-        "alto_curso": 0.165,
-        "medio_curso": 0.152,
-        "baixo_curso": 0.248,
-    }
-
     # 3.5 Matriz completa de até 27 combinações (9 HAND x 3 Cenários) e Estabilidade de Prioridades (5.7.1)
     matriz_27 = []
     posicoes_abs = {c: [] for c in setores_meta}
@@ -371,42 +264,10 @@ def executar_modelagem_completa():
     for cfg in configuracoes_hand:
         if not cfg["admissivel"]:
             continue
-        fator_cfg = (
-            cfg["areas_por_setor"]["medio_curso"]["area_suscetivel_ha"]
-            / next(x for x in configuracoes_hand if x["eh_referencia"])["areas_por_setor"]["medio_curso"]["area_suscetivel_ha"]
-        )
         for cen in cenarios:
             resultados_setor = {}
-            for cod, meta in setores_meta.items():
-                area_const_base = regressoes[cod]["area_construida_ultimo_ano_ha"]
-                inc_5a = max(0.0, regressoes[cod]["area_projetada_5a_ha"] - area_const_base)
-
-                if cen["codigo"] == "CEN-REF":
-                    area_const_total = area_const_base
-                    fator_exp = 1.0
-                elif cen["codigo"] == "CEN-TEND-5A":
-                    area_const_total = area_const_base + inc_5a
-                    # Expansão tendencial avança parcialmente sobre áreas suscetíveis
-                    fator_exp = 1.0 + (inc_5a / area_const_base) * 1.08
-                else:  # CEN-CONT-5A
-                    area_const_total = area_const_base + inc_5a
-                    # Contenção mantém acréscimo fora do HAND de referência (só varia em configs maiores que a ref)
-                    fator_exp = 1.0 if cfg["corte_altura_hand_m"] <= 4.0 else 1.0 + (inc_5a / area_const_base) * 0.25
-
-                area_exp_ha = round(
-                    min(
-                        cfg["areas_por_setor"][cod]["area_suscetivel_ha"],
-                        area_const_base * prop_construida_no_hand_ref[cod] * fator_cfg * fator_exp,
-                    ),
-                    2,
-                )
-                prop_rel_pct = round((area_exp_ha / area_const_total) * 100.0, 2) if area_const_total > 0 else 0.0
-
-                resultados_setor[cod] = {
-                    "area_construida_total_ha": round(area_const_total, 2),
-                    "area_construida_suscetivel_ha": area_exp_ha,
-                    "exposicao_relativa_pct": prop_rel_pct,
-                }
+            for cod in setores_meta:
+                resultados_setor[cod] = dict(urbana["exposicao_por_combinacao"][cfg["codigo"]][cen["codigo"]][cod])
 
             # Ordenação separada preservando empates (Seção 5.7.1)
             def ranquear(chave: str) -> dict:
@@ -455,46 +316,68 @@ def executar_modelagem_completa():
             },
         }
 
+    # A mesma ordenação com o HAND principal (ANA) e a área urbanizada medida em 2024
+    prioridades_ana = []
+    for item in urbana["hand_ana_x_area_urbanizada"]:
+        if item["ano"] != 2024:
+            continue
+        ordem = {chave: sorted(item["setores"], key=lambda c: -item["setores"][c][campo])
+                 for chave, campo in (("ordem_magnitude_absoluta", "area_construida_suscetivel_ha"),
+                                      ("ordem_exposicao_relativa", "exposicao_relativa_pct"))}
+        prioridades_ana.append({"corte_altura_hand_m": item["corte_altura_hand_m"], **ordem})
+
     # Inventário de eventos e resumo de avaliação (Seção 5.6.2)
-    inv_eventos = gerar_inventario_eventos_teste()
-    eventos_eval = [e for e in inv_eventos["eventos"] if e["uso_no_protocolo"] == "avaliacao_independente" and not e["duplicata"]]
-    acertos_pts = sum(1 for e in eventos_eval if e["dentro_hand_referencia"])
+    inv_eventos = montar_inventario_eventos(hand["hand_principal"]["rua_leonidas"])
     avaliacao_evidencias = {
-        "natureza": "Simulada para Teste",
-        "total_eventos_avaliacao_independente": len(eventos_eval),
-        "pontos_na_area_indicada_hand_ref": acertos_pts,
-        "proporcao_pontos_na_area_indicada_pct": round((acertos_pts / len(eventos_eval)) * 100.0, 1) if eventos_eval else "N/A",
-        "metricas_poligonais_exemplo_nulo": calcular_metricas_evidencia_poligonal(0.0, 0.0, 0.0),
+        "natureza": "Ocorrências publicadas",
+        "total_ocorrencias": len(inv_eventos["eventos"]),
+        "ocorrencias_localizadas": sum(1 for e in inv_eventos["eventos"] if e["localizada"]),
+        "proporcao_na_area_indicada_pct": "N/A",
+        "metricas_poligonais": calcular_metricas_evidencia_poligonal(0.0, 0.0, 0.0),
         "limitacao_declarada": (
-            "Apenas registros pontuais de teste controlado estão carregados. Conforme Seção 5.6.2, "
-            "pontos isolados não permitem estimar a delimitação completa da mancha nem calcular falsos "
-            "positivos a partir de locais sem relatos. Métricas CSI/Omissão/Excedente retornam 'N/A' "
-            "até a incorporação de polígonos observados independentes."
+            "Uma única rua localizada não permite medir acerto. CSI, omissão e excedente ficam 'N/A' até haver "
+            "ocorrências com coordenadas ou polígonos observados (Seção 5.6.2)."
         ),
     }
 
+    projecao = "Medida em 2024 e projetada para 2029"
     saida = {
-        "versao_protocolo": "1.0.0",
+        "versao_protocolo": "3.0.0",
         "data_geracao_utc": agora_iso,
-        "natureza_dados": "Simulada para Teste",
+        "natureza_dados": "Mista: ver natureza_por_parte",
+        "natureza_por_parte": {
+            "hand_principal": hand["hand_principal"]["natureza_dados"],
+            "configuracoes_hand": hand["natureza_dados"],
+            "consistencia_espacial_C": hand["natureza_dados"],
+            "area_urbanizada": urbana["natureza_dados"],
+            "regressoes_ols_area_construida": "Ajustada sobre área medida no MapBiomas",
+            "cenarios_exploratorios": projecao,
+            "estabilidade_prioridades": projecao,
+            "matriz_27_combinacoes": projecao,
+            "avaliacao_evidencias_independentes": "Ocorrências publicadas",
+        },
         "aviso_transparencia": (
-            "Protocolo analítico completo das Seções 5.6 e 5.7.1 executado com dados controlados "
-            "de teste ancorados nas áreas oficiais dos 3 compartimentos (Alto, Médio e Baixo Curso). "
-            "Os resultados científicos definitivos serão atualizados automaticamente assim que o MDE "
-            "raster contínuo e as séries classificadas no GEE forem depositados em data/raw/."
+            "O HAND da ANA é o principal e o calculado pelo SIGWEB mede a sensibilidade. A área urbanizada vem do MapBiomas "
+            "(2000 a 2024). Os cenários de tendência e contenção (2029) são projeções, não medições. Decisão dos autores "
+            "em 2026-12-26, aguardando o orientador."
         ),
-        "interpretacao_hand": (
-            "O HAND representa suscetibilidade topográfica relativa à drenagem local. "
-            "NÃO representa profundidade de lâmina d'água, probabilidade anual, período de retorno "
-            "ou cota do Rio Negro (Seções 5.6.1, 5.6.3 e 5.6.4)."
-        ),
+        "interpretacao_hand": hand["interpretacao_hand"],
         "setores_referencia": setores_meta,
+        "hand_principal": hand["hand_principal"],
         "configuracoes_hand": configuracoes_hand,
         "consistencia_espacial_C": consistencia_por_setor,
+        "area_urbanizada": {k: urbana[k] for k in (
+            "natureza_dados", "fonte", "limites", "anos", "area_urbanizada_ha", "hand_ana_x_area_urbanizada",
+            "alocacao_cenarios")},
         "regressoes_ols_area_construida": regressoes,
         "cenarios_exploratorios": cenarios,
         "total_combinacoes_matriz": total_comb,
         "estabilidade_prioridades": estabilidade_prioridades,
+        "prioridades_hand_ana_2024": {
+            "ordens": prioridades_ana,
+            "nota": "A estabilidade acima considera só as nove configurações calculadas. Quando a ordem do HAND da ANA for "
+                    "diferente, a prioridade não deve ser tratada como persistente.",
+        },
         "matriz_27_combinacoes": matriz_27,
         "avaliacao_evidencias_independentes": avaliacao_evidencias,
     }

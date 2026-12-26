@@ -101,7 +101,51 @@ class TestValidacaoTecnicaPMIMindu(unittest.TestCase):
         self.assertEqual(len(mod["cenarios_exploratorios"]), 3)
         self.assertEqual(mod["total_combinacoes_matriz"], 27)
         self.assertEqual(len(mod["matriz_27_combinacoes"]), 27)
-        self.assertEqual(mod["natureza_dados"], "Simulada para Teste")
+
+        # Nada simulado: HAND e área urbanizada são medidos; os cenários de 2029 são declarados como projeção
+        partes = mod["natureza_por_parte"]
+        for parte, natureza in partes.items():
+            self.assertNotIn("simulad", natureza.lower(), parte)
+        for parte in ("cenarios_exploratorios", "estabilidade_prioridades", "matriz_27_combinacoes"):
+            self.assertIn("projetada", partes[parte], parte)
+
+        # Área urbanizada: 25 anos, nunca maior que o setor; a exposição cresce com o corte e nunca passa do total
+        urbana = mod["area_urbanizada"]
+        self.assertEqual(urbana["anos"], list(range(2000, 2025)))
+        for cod, serie in urbana["area_urbanizada_ha"].items():
+            self.assertEqual(len(serie), 25)
+            self.assertLess(max(serie), mod["setores_referencia"][cod]["area_total_ha"])
+            em_2024 = [i["setores"][cod] for i in urbana["hand_ana_x_area_urbanizada"] if i["ano"] == 2024]
+            dentro = [e["area_construida_suscetivel_ha"] for e in em_2024]
+            self.assertEqual(dentro, sorted(dentro))
+            self.assertLess(dentro[-1], em_2024[-1]["area_construida_total_ha"])
+        de_1985 = _ler_json(os.path.join(PRODUCTS_DIR, "area_urbanizada_mapbiomas.json"))["area_urbanizada_1985_ha"]
+        for cod, serie in urbana["area_urbanizada_ha"].items():
+            self.assertLess(de_1985[cod], serie[0])
+        # A contenção não ocupa a área suscetível de referência
+        por_id = {m["id_combinacao"]: m["setores"] for m in mod["matriz_27_combinacoes"]}
+        for cod, setor in por_id["CFG-05-L2-H2__CEN-CONT-5A"].items():
+            self.assertEqual(setor["area_construida_suscetivel_ha"],
+                             por_id["CFG-05-L2-H2__CEN-REF"][cod]["area_construida_suscetivel_ha"])
+
+        # HAND da ANA: valores medidos, e a soma dos setores fecha com a bacia
+        cortes = {c["corte_altura_hand_m"]: c for c in mod["hand_principal"]["cortes"]}
+        self.assertEqual({k: c["domicilios_total"] for k, c in cortes.items()}, {2.0: 6621, 4.0: 8367, 6.0: 9316})
+        for c in cortes.values():
+            soma_ha = sum(s["area_suscetivel_ha"] for s in c["areas_por_setor"].values())
+            self.assertAlmostEqual(soma_ha, c["area_suscetivel_ha"], delta=0.02)
+            soma_dom = sum(s["domicilios"] for s in c["domicilios_por_setor"].values())
+            self.assertEqual(soma_dom, c["domicilios_total"])
+        for s in mod["consistencia_espacial_C"].values():
+            partes_ha = s["area_concordancia_plena_c1_ha"] + s["area_dependente_config_ha"] + s["area_em_nenhuma_config_ha"]
+            self.assertAlmostEqual(partes_ha / s["area_total_ha"], 1.0, delta=0.01)
+
+        # Nenhum evento inventado: toda ocorrência tem fonte pública e nenhuma taxa de acerto é declarada
+        eventos = _ler_json(os.path.join(PRODUCTS_DIR, "inventario_eventos_inundacao.json"))["eventos"]
+        self.assertTrue(eventos)
+        for e in eventos:
+            self.assertTrue(e["endereco_fonte"].startswith("https://"), e["id_evento"])
+        self.assertEqual(mod["avaliacao_evidencias_independentes"]["proporcao_na_area_indicada_pct"], "N/A")
 
         # Verificar separação entre Magnitude Absoluta e Exposição Relativa
         for cod in ("alto_curso", "medio_curso", "baixo_curso"):

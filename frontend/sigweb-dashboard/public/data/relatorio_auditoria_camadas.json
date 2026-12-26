@@ -1,5 +1,5 @@
 {
-  "data_auditoria_utc": "2026-11-24T03:41:53Z",
+  "data_auditoria_utc": "2026-12-26T19:24:57Z",
   "resumo": {
     "total_camadas_auditadas": 7,
     "conformes": 7,
@@ -24,7 +24,7 @@
       "geometrias_invalidas": 0,
       "geometrias_vazias": 0,
       "duplicidades_geometricas": 0,
-      "data_auditoria_utc": "2026-11-24T03:41:54Z"
+      "data_auditoria_utc": "2026-12-26T19:24:57Z"
     },
     "cursos_mindu": {
       "status": "CONFORME",
@@ -46,7 +46,7 @@
       "geometrias_invalidas": 0,
       "geometrias_vazias": 0,
       "duplicidades_geometricas": 0,
-      "data_auditoria_utc": "2026-11-24T03:41:54Z"
+      "data_auditoria_utc": "2026-12-26T19:24:57Z"
     },
     "rede_drenagem_mindu": {
       "status": "CONFORME",
@@ -65,7 +65,7 @@
       "geometrias_invalidas": 0,
       "geometrias_vazias": 0,
       "duplicidades_geometricas": 0,
-      "data_auditoria_utc": "2026-11-24T03:41:54Z"
+      "data_auditoria_utc": "2026-12-26T19:24:57Z"
     },
     "bairros_mindu": {
       "status": "CONFORME",
@@ -86,7 +86,7 @@
       "geometrias_invalidas": 0,
       "geometrias_vazias": 0,
       "duplicidades_geometricas": 0,
-      "data_auditoria_utc": "2026-11-24T03:41:54Z"
+      "data_auditoria_utc": "2026-12-26T19:24:57Z"
     },
     "bairros_ibge2022_mindu": {
       "status": "CONFORME",
@@ -107,7 +107,7 @@
       "geometrias_invalidas": 0,
       "geometrias_vazias": 0,
       "duplicidades_geometricas": 0,
-      "data_auditoria_utc": "2026-11-24T03:41:54Z"
+      "data_auditoria_utc": "2026-12-26T19:24:57Z"
     },
     "zonas_adm_mindu": {
       "status": "CONFORME",
@@ -126,7 +126,7 @@
       "geometrias_invalidas": 0,
       "geometrias_vazias": 0,
       "duplicidades_geometricas": 0,
-      "data_auditoria_utc": "2026-11-24T03:41:54Z"
+      "data_auditoria_utc": "2026-12-26T19:24:57Z"
     },
     "areas_risco_cprm": {
       "status": "CONFORME",
@@ -151,7 +151,7 @@
       "geometrias_invalidas": 0,
       "geometrias_vazias": 0,
       "duplicidades_geometricas": 0,
-      "data_auditoria_utc": "2026-11-24T03:41:54Z"
+      "data_auditoria_utc": "2026-12-26T19:24:57Z"
     }
   }
 }

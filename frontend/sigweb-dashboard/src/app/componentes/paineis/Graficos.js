@@ -7,13 +7,13 @@ const COBERTURA = [
   ['Solo exposto', '#7a4fb5', [19, 14, 38, 29]],
 ];
 
-/** Cobertura do solo de 1990 a 2022, em % da bacia, com a tabela dos mesmos valores */
+/** Participação de cada ano na soma dos quatro anos, por classe (gráficos de pizza do estudo). Não é % da bacia. */
 function SerieDeCobertura() {
   const x = (ano) => 44 + ((ano - 1990) / 32) * 540;
   const y = (v) => 190 - v * 4.2;
   return (
     <figure className="space-y-3">
-      <svg viewBox="0 0 600 220" className="w-full" role="img" aria-label="Linhas da cobertura do solo de 1990 a 2022; valores na tabela a seguir">
+      <svg viewBox="0 0 600 220" className="w-full" role="img" aria-label="Linhas da participação de cada ano, de 1990 a 2022; valores na tabela a seguir">
         {[0, 10, 20, 30, 40].map((v) => (
           <g key={v}>
             <path d={`M44,${y(v)}H584`} stroke="#d5ddd7" />
@@ -37,7 +37,7 @@ function SerieDeCobertura() {
       <table className="w-full text-right">
         <thead>
           <tr className="border-b border-slate-300">
-            <th className="text-left font-semibold py-1">% da bacia</th>
+            <th className="text-left font-semibold py-1">% da soma dos 4 anos</th>
             {ANOS.map((a) => <th key={a} className="font-semibold">{a}</th>)}
           </tr>
         </thead>
@@ -217,7 +217,7 @@ export default function Graficos({
             Supressão da Vegetação &amp; Solo Exposto na BH Mindu (1990–2022)
           </h4>
           <p className="text-sm text-slate-700 mt-1 leading-relaxed">
-            Síntese exploratória da evolução da cobertura vegetal e da <b>área construída</b> na bacia (nota Seção 5.5: a classe <i>área construída</i> é preservada conforme observação espectral, sem equiparação automática à impermeabilização integral; valores definitivos serão consolidados após validação da matriz de confusão no GEE):
+            Cada linha soma 100%: o valor é a parte daquele ano na soma dos quatro anos analisados. <b>Não é a porcentagem da bacia.</b> A vegetação densa caiu cerca de metade entre 1990 e 2022 (de 37 para 19), cálculo nosso a partir do gráfico do estudo.
           </p>
         </div>
 

@@ -1,14 +1,19 @@
-geopandas==0.14.3
+# Alerta CVE-2025-69662 do geopandas (corrigido na 1.1.2): só atinge to_postgis(), que o projeto não usa.
+# A 1.1.2 não instala com o geobr 0.2.2, e o geobr 1.0.0 quebra o 01_ingestao_ibge.py.
+geopandas==1.0.1
 pandas==2.2.0
-geobr==0.2.0
-requests==2.31.0
+geobr==0.2.2
+requests==2.33.0
 matplotlib==3.8.2
 shapely==2.0.2
 folium==0.15.1
 jupyter==1.0.0
 
 earthengine-api==0.1.386
-geemap==0.30.4
 statsmodels==0.14.2
 numpy==1.26.4
 rasterio==1.3.10
+
+# HAND do ANADEM (15_hand_anadem.py)
+scipy==1.13.1
+pyflwdir==0.6.0
