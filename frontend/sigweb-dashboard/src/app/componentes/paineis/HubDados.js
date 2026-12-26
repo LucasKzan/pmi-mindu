@@ -229,7 +229,7 @@ export default function HubDados({
         </a>
         <p className="text-sm text-slate-700">
           No QGIS 3.44 ou mais novo, abra <b>Complementos &gt; Gerenciar e Instalar Complementos &gt; Instalar a partir do ZIP</b> e
-          escolha o arquivo. Testado só no QGIS 3.44 para Windows.
+          escolha o arquivo.
         </p>
       </section>
     </div>
