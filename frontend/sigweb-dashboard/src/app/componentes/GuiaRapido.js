@@ -8,6 +8,7 @@ const TOPICOS = [
   ['Chuva por hora', 'Barra cheia é chuva medida pelo CEMADEN. Barra hachurada é previsão de modelo. Escolha o pluviômetro no título do gráfico ou no mapa, onde a posição deles é aproximada.'],
   ['Simulador', 'Mude o nível do rio e a chuva para ver quais setores entrariam em atenção. Uma faixa avisa que o cenário não é real.'],
   ['Modelos', 'Mostra a parcela de domicílios em área de inundação em cada setor do censo. É um resultado exploratório: descreve o levantamento e não indica o risco de uma casa. A aba Deslizamento compara as encostas dentro da bacia. A aba Propostas mostra o índice ambiental por microbacia e o que verificar em campo.'],
+  ['Dados', 'Baixe as bases do mapa e dos três modelos em CSV, GeoJSON, Shapefile, GeoPackage ou KML. As dos modelos trazem a fonte, a data do cálculo e o aviso de resultado exploratório.'],
   ['Relatar alagamento', 'Marque o ponto no mapa e descreva a situação. O relato só aparece depois da curadoria. Para enviar foto, use o bot do Telegram.'],
 ];
 

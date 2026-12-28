@@ -640,6 +640,29 @@ def _exigir_registros(registros: list, fonte: str) -> list:
         raise HTTPException(status_code=503, detail=f"Fonte {fonte} indisponível no momento. Nenhum dado substituto é gerado.")
     return registros
 
+# Modelos exploratórios: base -> (camada, resumo com a fonte e a data)
+MODELOS_HUB = {
+    "exposicao_setores": ("agrupamentos_setores.geojson", os.path.join(PRODUCTS_DIR, "agrupamentos_resumo.json")),
+    "suscetibilidade_deslizamento": ("suscetibilidade_deslizamento.geojson", os.path.join(PUBLIC_DATA_DIR, "deslizamento_resumo.json")),
+    "iva_microbacias": ("iva_microbacias.geojson", os.path.join(PRODUCTS_DIR, "iva_resumo.json")),
+}
+
+def _modelo_exploratorio(dataset: str, bairro: str) -> gpd.GeoDataFrame:
+    """Base de um modelo publicado; toda linha leva a natureza, a fonte e a data do cálculo."""
+    camada, caminho_resumo = MODELOS_HUB[dataset]
+    gdf = gpd.read_file(os.path.join(PRODUCTS_DIR, camada))
+    if dataset == "exposicao_setores" and bairro != "TODOS":
+        gdf = gdf[gdf["NM_BAIRRO"].str.upper() == bairro.upper()]
+    if dataset == "iva_microbacias":
+        # As sugestões são hipóteses para verificar em campo: ficam só na tela, com a explicação
+        gdf = gdf.drop(columns=["sugestoes"]).rename(columns={"id": "microbacia"})
+        gdf["classe_estavel"] = gdf["classe_estavel"].map({1: "sim", 0: "não"})  # vazio nas sem nota
+    with open(caminho_resumo, encoding="utf-8") as f:
+        resumo = json.load(f)
+    origem = {"natureza": resumo["natureza"], "fonte": "; ".join(resumo["fontes"]), "gerado_em_utc": resumo["gerado_em_utc"]}
+    gdf = gdf.assign(**origem)
+    return gdf[[c for c in gdf.columns if c != "geometry"] + ["geometry"]]
+
 def construir_geodataframe_hub(
     dataset: str,
     curso: str = "TODOS",
@@ -682,7 +705,11 @@ def construir_geodataframe_hub(
         geom = [Point(xy[1], xy[0]) for xy in filtrados]
         return gpd.GeoDataFrame(df, geometry=geom, crs="EPSG:4326")
 
-    # 3. Bairros do Censo 2022 (a malha de setores censitários não é publicada)
+    # Modelos exploratórios publicados na tela Modelos
+    if dataset in MODELOS_HUB:
+        return _modelo_exploratorio(dataset, bairro)
+
+    # 3. Bairros do Censo 2022
     if dataset == "bairros_censo_2022":
         gdf = gpd.read_file(os.path.join(PROCESSED_DIR, "bairros_ibge2022_mindu.geojson")).to_crs(epsg=4326)
         if bairro != "TODOS":
@@ -745,7 +772,8 @@ def preview_dataset_hub(
     colunas disponíveis, sistema de coordenadas e as primeiras 8 linhas) para a tela do Data Hub!
     """
     gdf = construir_geodataframe_hub(dataset, curso, bairro, grau_risco, tipologia, cota_max_m, dias_historico)
-    df_no_geom = pd.DataFrame(gdf.drop(columns=["geometry"], errors="ignore")).fillna("")
+    df_no_geom = pd.DataFrame(gdf.drop(columns=["geometry"], errors="ignore"))
+    df_no_geom = df_no_geom.astype(object).where(df_no_geom.notna(), "")
     colunas = list(df_no_geom.columns)
     amostra = df_no_geom.head(8).to_dict(orient="records")
     tipos_geom = gdf.geom_type.unique().tolist() if "geometry" in gdf.columns and len(gdf) > 0 else ["Tabular"]

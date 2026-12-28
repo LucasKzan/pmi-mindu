@@ -110,7 +110,25 @@ def gerar_catalogo_e_linhagem():
             os.path.join(PROCESSED_DIR, "areas_risco_cprm.geojson"),
             ["NUM_SETOR", "GRAU_RISCO", "TIPOLOGIA", "NUM_PESS", "NUM_EDIF"],
         ),
+        "agrupamentos_setores": auditar_camada_vetorial(
+            os.path.join(PRODUCTS_DIR, "agrupamentos_setores.geojson"), ["CD_SETOR", "domicilios", "domicilios_expostos", "exposicao_pct"]
+        ),
+        "suscetibilidade_deslizamento": auditar_camada_vetorial(
+            os.path.join(PRODUCTS_DIR, "suscetibilidade_deslizamento.geojson"), ["classe", "suscetibilidade", "area_ha"]
+        ),
+        "iva_microbacias": auditar_camada_vetorial(
+            os.path.join(PRODUCTS_DIR, "iva_microbacias.geojson"), ["id", "V", "P", "S", "iva", "classe"]
+        ),
     }
+
+    # Resumos dos modelos exploratórios: os números das fichas vêm daqui
+    def resumo(pasta, nome):
+        with open(os.path.join(pasta, nome), encoding="utf-8") as f:
+            return json.load(f)
+
+    exposicao = resumo(PRODUCTS_DIR, "agrupamentos_resumo.json")
+    deslizamento = resumo(PUBLIC_DATA_DIR, "deslizamento_resumo.json")
+    iva = resumo(PRODUCTS_DIR, "iva_resumo.json")
 
     # Fichas completas ISO 19115-1 / ISO 19157-1 organizadas nos 6 grupos da Seção 5.3
     catalogo = {
@@ -411,6 +429,87 @@ def gerar_catalogo_e_linhagem():
                     "arquivo": "data/products/inventario_eventos_inundacao.json",
                 },
             },
+            {
+                "id": "BHM-MOD-01",
+                "grupo": "5. Dados censitários e de infraestrutura",
+                "titulo": "Exposição à inundação por setor censitário",
+                "natureza": "Derivada da Pesquisa (resultado exploratório)",
+                "orgao_produtor": "Pesquisa de Mestrado (Amaral; Kzan)",
+                "distribuidor": "SIGWEB, tela Dados",
+                "endereco_acesso": "data/products/agrupamentos_setores.geojson",
+                "data_aquisicao": exposicao["gerado_em_utc"][:10],
+                "data_atualizacao": exposicao["gerado_em_utc"][:10],
+                "escala_ou_resolucao": "Setor censitário",
+                "src": "EPSG:4326 (intercâmbio) / EPSG:32720 (cálculos)",
+                "datum_vertical": "Não aplicável",
+                "cobertura_temporal": "Censo e CNEFE 2022",
+                "licenca": "Uso acadêmico",
+                "formato": "GeoJSON",
+                "versao": "1.0",
+                "unidade_contagem": f"{exposicao['setores']['total']} setores; domicílios das espécies 1 e 2 do CNEFE 2022",
+                "transformacoes": "Domicílios em área de inundação ÷ domicílios do setor; Moran global e concentração local com correção FDR. Ver analysis/18_agrupamentos.py e docs/10_MODELOS_EXPLORATORIOS.md.",
+                "qualidade_iso19157": {
+                    "completude": f"{exposicao['setores']['total'] - exposicao['setores']['analisados']} setores com menos de {exposicao['metodo']['minimo_domicilios']} domicílios ficam sem porcentagem.",
+                    "consistencia_geometrica": "Contornos simplificados em 2 m.",
+                    "compatibilidade_tematica": "Descreve o levantamento de domicílios em área de inundação; não é previsão.",
+                    "restricoes_uso": "Não indica o risco de uma casa.",
+                },
+                "auditoria_automatizada": auditorias["agrupamentos_setores"],
+            },
+            {
+                "id": "BHM-MOD-02",
+                "grupo": "2. Elevação",
+                "titulo": "Suscetibilidade relativa a deslizamento, em 5 classes",
+                "natureza": "Derivada da Pesquisa (resultado exploratório)",
+                "orgao_produtor": "Pesquisa de Mestrado (Amaral; Kzan)",
+                "distribuidor": "SIGWEB, tela Dados",
+                "endereco_acesso": "data/products/suscetibilidade_deslizamento.geojson",
+                "data_aquisicao": deslizamento["gerado_em_utc"][:10],
+                "data_atualizacao": deslizamento["gerado_em_utc"][:10],
+                "escala_ou_resolucao": "30 m",
+                "src": "EPSG:4326 (intercâmbio) / EPSG:32720 (cálculos)",
+                "datum_vertical": "Não aplicável",
+                "cobertura_temporal": "Cobertura do solo de 2025",
+                "licenca": "Uso acadêmico",
+                "formato": "GeoJSON",
+                "versao": "1.0",
+                "unidade_contagem": "5 classes, cada uma com cerca de um quinto da bacia (hectares)",
+                "transformacoes": "Média, com pesos iguais, de declividade, curvatura, amplitude do relevo e cobertura do solo; quintis da bacia; um polígono por classe. Ver analysis/17_suscetibilidade_encostas.py e docs/10_MODELOS_EXPLORATORIOS.md.",
+                "qualidade_iso19157": {
+                    "completude": f"{deslizamento['areas_ha']['Bacia']['Sem dado']} ha sem classe, por serem água.".replace(".", ",", 1),
+                    "consistencia_geometrica": "Contorno das células de 30 m, sem suavização.",
+                    "compatibilidade_tematica": "Concordância com os setores de deslizamento do SGB: AUC {auc}; IC95% {ic95[0]} a {ic95[1]}. Não mede previsão.".format(**deslizamento["conferencia"]).replace("0.", "0,"),
+                    "restricoes_uso": "Classes relativas à bacia; não indica o risco de uma casa.",
+                },
+                "auditoria_automatizada": auditorias["suscetibilidade_deslizamento"],
+            },
+            {
+                "id": "BHM-MOD-03",
+                "grupo": "3. Imagens e uso do solo",
+                "titulo": "Índice de Vulnerabilidade Ambiental (IVA) por microbacia",
+                "natureza": "Derivada da Pesquisa (resultado exploratório)",
+                "orgao_produtor": "Pesquisa de Mestrado (Amaral; Kzan)",
+                "distribuidor": "SIGWEB, tela Dados",
+                "endereco_acesso": "data/products/iva_microbacias.geojson",
+                "data_aquisicao": iva["gerado_em_utc"][:10],
+                "data_atualizacao": iva["gerado_em_utc"][:10],
+                "escala_ou_resolucao": "Microbacia; imagem de 10 m e relevo de 30 m",
+                "src": "EPSG:4326 (intercâmbio) / EPSG:32720 (cálculos)",
+                "datum_vertical": "Não aplicável",
+                "cobertura_temporal": "Imagem de 04/08/2025",
+                "licenca": "Uso acadêmico",
+                "formato": "GeoJSON",
+                "versao": "1.0",
+                "unidade_contagem": f"{iva['unidades']['total']} microbacias, {iva['unidades']['com_nota']} com nota de 0 a 1",
+                "transformacoes": "Média de pouca vegetação, proximidade da drenagem e declividade (método de Amaral e Wachholz, 2026). Ver analysis/19_iva_mindu.py e docs/10_MODELOS_EXPLORATORIOS.md.",
+                "qualidade_iso19157": {
+                    "completude": f"{iva['unidades']['total'] - iva['unidades']['com_nota']} microbacias sem nota, por área pequena ou dado insuficiente.",
+                    "consistencia_geometrica": "Contornos simplificados em 5 m e recortados pela bacia.",
+                    "compatibilidade_tematica": "Comparação entre microbacias; NDVI baixo não equivale a solo impermeável.",
+                    "restricoes_uso": "Não é projeto de obra, delimitação de APP nem previsão.",
+                },
+                "auditoria_automatizada": auditorias["iva_microbacias"],
+            },
         ],
     }
 
@@ -494,6 +593,42 @@ def gerar_catalogo_e_linhagem():
                 "rotina_script": "analysis/10_modelagem_hand_ols_prioridades.py",
                 "transformacoes": "HAND da ANA (principal), 9 configurações HAND calculadas, consistência espacial C(x), regressão OLS A(t), 3 cenários exploratórios e matriz de 27 combinações de prioridades.",
                 "natureza": "Medida (HAND e área urbanizada até 2024) e projetada (cenários de 2029)",
+            },
+            {
+                "produto_saida": "data/products/agrupamentos_setores.geojson",
+                "insumos_originais": [
+                    "data/raw/cnefe_2022/1302603_MANAUS.zip",
+                    "data/raw/Adrielle_Dados/setores_mindu.gpkg",
+                    "data/raw/Adrielle_Dados/Dcomicilios_afetados_inundacao.shp",
+                ],
+                "rotina_script": "analysis/18_agrupamentos.py",
+                "transformacoes": "Contagem de domicílios por setor, parcela exposta, Moran global e concentração local com correção FDR.",
+                "natureza": "Derivada da Pesquisa (resultado exploratório)",
+            },
+            {
+                "produto_saida": "data/products/suscetibilidade_deslizamento.geojson",
+                "insumos_originais": [
+                    "data/raw/anadem/anadem_v1_mindu.tif",
+                    "data/raw/mapbiomas_gee/coverage_coverage-30m_2025.tif",
+                    "data/raw/Adrielle_Dados/BHM_Area_risco.shp",
+                    "data/raw/Adrielle_Dados/setores_mindu.gpkg",
+                    "data/raw/cnefe_2022/1302603_MANAUS.zip",
+                ],
+                "rotina_script": "analysis/17_suscetibilidade_encostas.py",
+                "transformacoes": "Índice de quatro fatores com pesos iguais, quintis da bacia, conferência com os setores do SGB e um polígono por classe.",
+                "natureza": "Derivada da Pesquisa (resultado exploratório)",
+            },
+            {
+                "produto_saida": "data/products/iva_microbacias.geojson",
+                "insumos_originais": [
+                    "data/raw/sentinel2/recorte.npz",
+                    "data/raw/Adrielle_Dados/BHM_microbacias.tif",
+                    "data/raw/Adrielle_Dados/BHM_Hipsometria.shp",
+                    "data/raw/Adrielle_Dados/rede_drenagem.gpkg",
+                ],
+                "rotina_script": "analysis/19_iva_mindu.py",
+                "transformacoes": "Média de vegetação, proximidade da drenagem e declividade por microbacia; teste de quatro conjuntos de pesos.",
+                "natureza": "Derivada da Pesquisa (resultado exploratório)",
             },
         ],
     }

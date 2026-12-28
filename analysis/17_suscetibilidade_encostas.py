@@ -17,11 +17,12 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 import rasterio
-from rasterio.features import geometry_mask, rasterize
+from rasterio.features import geometry_mask, rasterize, shapes
 from rasterio.transform import from_origin
 from rasterio.warp import Resampling, reproject, transform_bounds
 from scipy import ndimage
 from scipy.stats import rankdata
+from shapely.geometry import shape
 
 m15 = import_module("15_hand_anadem")
 MDE, NODATA, RAIZ, UTM = m15.MDE, m15.NODATA, m15.RAIZ, m15.UTM
@@ -215,14 +216,28 @@ def desenhar(classe, d, destino):
     return [[round(s, 6), round(o, 6)], [round(n, 6), round(l, 6)]]
 
 
+def vetorizar(classe, transform, crs, areas_ha):
+    """Um polígono por classe, pelo contorno das células. Células sem dado ficam de fora."""
+    partes = [(int(v), shape(g)) for g, v in shapes(classe, mask=classe > 0, transform=transform)]
+    g = gpd.GeoDataFrame({"classe": [v for v, _ in partes]}, geometry=[p for _, p in partes], crs=crs)
+    g = g.dissolve("classe", as_index=False).to_crs(4326)
+    g.insert(1, "suscetibilidade", [CLASSES[i - 1] for i in g.classe])
+    g.insert(2, "area_ha", [areas_ha[nome] for nome in g.suscetibilidade])
+    return g
+
+
 def publicar(saida, classe, d):
-    """Leva ao site só o deslizamento, e só se passou na conferência."""
+    """Leva ao site e aos downloads só o deslizamento, e só se passou na conferência."""
     png, resumo = PUBLICO / "mapa" / "modelo_deslizamento.png", PUBLICO / "deslizamento_resumo.json"
+    base = PRODUCTS / "suscetibilidade_deslizamento.geojson"
     desl = saida["deslizamento"]
     if not desl["conferencia"]["publicar"]:
         png.unlink(missing_ok=True)
         resumo.unlink(missing_ok=True)
+        base.unlink(missing_ok=True)
         return
+    vetorizar(classe, d["transform"], d["crs"], desl["cenarios"]["atual"]["Bacia"]).to_file(
+        base, driver="GeoJSON", COORDINATE_PRECISION=5)  # cerca de 1 m, contra células de 30 m
     site = {k: saida[k] for k in ("natureza", "gerado_em_utc")}
     site["fontes"] = [f for f in saida["fontes"] if not f.startswith("Fator C")]
     site["mapa"] = {"url": f"/data/mapa/{png.name}", "limites": desenhar(classe, d, png)}

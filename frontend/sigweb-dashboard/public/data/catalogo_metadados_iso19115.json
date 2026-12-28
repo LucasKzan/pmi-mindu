@@ -4,7 +4,7 @@
     "ISO 19157-1:2023 (Qualidade de Dados Geográficos)"
   ],
   "versao_catalogo": "2.0.0",
-  "data_geracao_utc": "2026-12-26T19:24:57Z",
+  "data_geracao_utc": "2026-12-28T03:31:34Z",
   "areas_armazenamento": {
     "originais_preservados": "data/raw/ (somente leitura; nunca sobrescritos)",
     "dados_tratados": "data/processed/ (padronizados em WGS 84 / SIRGAS 2000)",
@@ -61,7 +61,7 @@
         "geometrias_invalidas": 0,
         "geometrias_vazias": 0,
         "duplicidades_geometricas": 0,
-        "data_auditoria_utc": "2026-12-26T19:24:57Z"
+        "data_auditoria_utc": "2026-12-28T03:31:34Z"
       }
     },
     {
@@ -109,7 +109,7 @@
         "geometrias_invalidas": 0,
         "geometrias_vazias": 0,
         "duplicidades_geometricas": 0,
-        "data_auditoria_utc": "2026-12-26T19:24:57Z"
+        "data_auditoria_utc": "2026-12-28T03:31:34Z"
       }
     },
     {
@@ -154,7 +154,7 @@
         "geometrias_invalidas": 0,
         "geometrias_vazias": 0,
         "duplicidades_geometricas": 0,
-        "data_auditoria_utc": "2026-12-26T19:24:57Z"
+        "data_auditoria_utc": "2026-12-28T03:31:34Z"
       }
     },
     {
@@ -257,7 +257,7 @@
       "distribuidor": "WebService ANA Telemetria e API Open-Meteo",
       "endereco_acesso": "http://telemetriaws1.ana.gov.br/ServiceANA.asmx e https://api.open-meteo.com/v1/forecast",
       "data_aquisicao": "Consulta sob demanda em tempo real",
-      "data_atualizacao": "2026-12-26",
+      "data_atualizacao": "2026-12-28",
       "escala_ou_resolucao": "Pontual (estação 14990000) / Grade meteorológica ~9–11 km",
       "src": "EPSG:4326 (coordenadas da estação / centróide bacia)",
       "datum_vertical": "Zero da régua linimétrica do Porto de Manaus (não convertido para EGM96/SIRGAS sem nivelamento geodésico)",
@@ -322,7 +322,7 @@
         "geometrias_invalidas": 0,
         "geometrias_vazias": 0,
         "duplicidades_geometricas": 0,
-        "data_auditoria_utc": "2026-12-26T19:24:57Z"
+        "data_auditoria_utc": "2026-12-28T03:31:34Z"
       }
     },
     {
@@ -373,7 +373,7 @@
         "geometrias_invalidas": 0,
         "geometrias_vazias": 0,
         "duplicidades_geometricas": 0,
-        "data_auditoria_utc": "2026-12-26T19:24:57Z"
+        "data_auditoria_utc": "2026-12-28T03:31:34Z"
       }
     },
     {
@@ -384,8 +384,8 @@
       "orgao_produtor": "Compilação PMI-Mindu: Plano de Saneamento de Manaus, Sinageo 2016, D24AM e A Crítica",
       "distribuidor": "Repositório Local (data/products/inventario_eventos_inundacao.json)",
       "endereco_acesso": "data/products/inventario_eventos_inundacao.json",
-      "data_aquisicao": "2026-12-26",
-      "data_atualizacao": "2026-12-26",
+      "data_aquisicao": "2026-12-28",
+      "data_atualizacao": "2026-12-28",
       "escala_ou_resolucao": "Rua, comunidade ou bairro; nenhuma fonte traz coordenadas",
       "src": "EPSG:4326",
       "datum_vertical": "Não aplicável",
@@ -404,6 +404,157 @@
       "auditoria_automatizada": {
         "status": "SEM_COORDENADAS_NAS_FONTES",
         "arquivo": "data/products/inventario_eventos_inundacao.json"
+      }
+    },
+    {
+      "id": "BHM-MOD-01",
+      "grupo": "5. Dados censitários e de infraestrutura",
+      "titulo": "Exposição à inundação por setor censitário",
+      "natureza": "Derivada da Pesquisa (resultado exploratório)",
+      "orgao_produtor": "Pesquisa de Mestrado (Amaral; Kzan)",
+      "distribuidor": "SIGWEB, tela Dados",
+      "endereco_acesso": "data/products/agrupamentos_setores.geojson",
+      "data_aquisicao": "2026-12-26",
+      "data_atualizacao": "2026-12-26",
+      "escala_ou_resolucao": "Setor censitário",
+      "src": "EPSG:4326 (intercâmbio) / EPSG:32720 (cálculos)",
+      "datum_vertical": "Não aplicável",
+      "cobertura_temporal": "Censo e CNEFE 2022",
+      "licenca": "Uso acadêmico",
+      "formato": "GeoJSON",
+      "versao": "1.0",
+      "unidade_contagem": "875 setores; domicílios das espécies 1 e 2 do CNEFE 2022",
+      "transformacoes": "Domicílios em área de inundação ÷ domicílios do setor; Moran global e concentração local com correção FDR. Ver analysis/18_agrupamentos.py e docs/10_MODELOS_EXPLORATORIOS.md.",
+      "qualidade_iso19157": {
+        "completude": "57 setores com menos de 20 domicílios ficam sem porcentagem.",
+        "consistencia_geometrica": "Contornos simplificados em 2 m.",
+        "compatibilidade_tematica": "Descreve o levantamento de domicílios em área de inundação; não é previsão.",
+        "restricoes_uso": "Não indica o risco de uma casa."
+      },
+      "auditoria_automatizada": {
+        "status": "CONFORME",
+        "arquivo": "data/products/agrupamentos_setores.geojson",
+        "formato": "GEOJSON",
+        "feicoes": 875,
+        "src_detectado": "EPSG:4326",
+        "bbox_wgs84": [
+          -60.028397,
+          -3.114769,
+          -59.914841,
+          -3.004548
+        ],
+        "campos_obrigatorios_verificados": [
+          "CD_SETOR",
+          "domicilios",
+          "domicilios_expostos",
+          "exposicao_pct"
+        ],
+        "campos_ausentes": [],
+        "geometrias_invalidas": 0,
+        "geometrias_vazias": 0,
+        "duplicidades_geometricas": 0,
+        "data_auditoria_utc": "2026-12-28T03:31:34Z"
+      }
+    },
+    {
+      "id": "BHM-MOD-02",
+      "grupo": "2. Elevação",
+      "titulo": "Suscetibilidade relativa a deslizamento, em 5 classes",
+      "natureza": "Derivada da Pesquisa (resultado exploratório)",
+      "orgao_produtor": "Pesquisa de Mestrado (Amaral; Kzan)",
+      "distribuidor": "SIGWEB, tela Dados",
+      "endereco_acesso": "data/products/suscetibilidade_deslizamento.geojson",
+      "data_aquisicao": "2026-12-28",
+      "data_atualizacao": "2026-12-28",
+      "escala_ou_resolucao": "30 m",
+      "src": "EPSG:4326 (intercâmbio) / EPSG:32720 (cálculos)",
+      "datum_vertical": "Não aplicável",
+      "cobertura_temporal": "Cobertura do solo de 2025",
+      "licenca": "Uso acadêmico",
+      "formato": "GeoJSON",
+      "versao": "1.0",
+      "unidade_contagem": "5 classes, cada uma com cerca de um quinto da bacia (hectares)",
+      "transformacoes": "Média, com pesos iguais, de declividade, curvatura, amplitude do relevo e cobertura do solo; quintis da bacia; um polígono por classe. Ver analysis/17_suscetibilidade_encostas.py e docs/10_MODELOS_EXPLORATORIOS.md.",
+      "qualidade_iso19157": {
+        "completude": "3,0 ha sem classe, por serem água.",
+        "consistencia_geometrica": "Contorno das células de 30 m, sem suavização.",
+        "compatibilidade_tematica": "Concordância com os setores de deslizamento do SGB: AUC 0,879; IC95% 0,859 a 0,896. Não mede previsão.",
+        "restricoes_uso": "Classes relativas à bacia; não indica o risco de uma casa."
+      },
+      "auditoria_automatizada": {
+        "status": "CONFORME",
+        "arquivo": "data/products/suscetibilidade_deslizamento.geojson",
+        "formato": "GEOJSON",
+        "feicoes": 5,
+        "src_detectado": "EPSG:4326",
+        "bbox_wgs84": [
+          -60.0283,
+          -3.11482,
+          -59.91484,
+          -3.0046
+        ],
+        "campos_obrigatorios_verificados": [
+          "classe",
+          "suscetibilidade",
+          "area_ha"
+        ],
+        "campos_ausentes": [],
+        "geometrias_invalidas": 0,
+        "geometrias_vazias": 0,
+        "duplicidades_geometricas": 0,
+        "data_auditoria_utc": "2026-12-28T03:31:35Z"
+      }
+    },
+    {
+      "id": "BHM-MOD-03",
+      "grupo": "3. Imagens e uso do solo",
+      "titulo": "Índice de Vulnerabilidade Ambiental (IVA) por microbacia",
+      "natureza": "Derivada da Pesquisa (resultado exploratório)",
+      "orgao_produtor": "Pesquisa de Mestrado (Amaral; Kzan)",
+      "distribuidor": "SIGWEB, tela Dados",
+      "endereco_acesso": "data/products/iva_microbacias.geojson",
+      "data_aquisicao": "2026-12-26",
+      "data_atualizacao": "2026-12-26",
+      "escala_ou_resolucao": "Microbacia; imagem de 10 m e relevo de 30 m",
+      "src": "EPSG:4326 (intercâmbio) / EPSG:32720 (cálculos)",
+      "datum_vertical": "Não aplicável",
+      "cobertura_temporal": "Imagem de 04/08/2025",
+      "licenca": "Uso acadêmico",
+      "formato": "GeoJSON",
+      "versao": "1.0",
+      "unidade_contagem": "161 microbacias, 93 com nota de 0 a 1",
+      "transformacoes": "Média de pouca vegetação, proximidade da drenagem e declividade (método de Amaral e Wachholz, 2026). Ver analysis/19_iva_mindu.py e docs/10_MODELOS_EXPLORATORIOS.md.",
+      "qualidade_iso19157": {
+        "completude": "68 microbacias sem nota, por área pequena ou dado insuficiente.",
+        "consistencia_geometrica": "Contornos simplificados em 5 m e recortados pela bacia.",
+        "compatibilidade_tematica": "Comparação entre microbacias; NDVI baixo não equivale a solo impermeável.",
+        "restricoes_uso": "Não é projeto de obra, delimitação de APP nem previsão."
+      },
+      "auditoria_automatizada": {
+        "status": "CONFORME",
+        "arquivo": "data/products/iva_microbacias.geojson",
+        "formato": "GEOJSON",
+        "feicoes": 161,
+        "src_detectado": "EPSG:4326",
+        "bbox_wgs84": [
+          -60.028397,
+          -3.114769,
+          -59.914736,
+          -3.004456
+        ],
+        "campos_obrigatorios_verificados": [
+          "id",
+          "V",
+          "P",
+          "S",
+          "iva",
+          "classe"
+        ],
+        "campos_ausentes": [],
+        "geometrias_invalidas": 0,
+        "geometrias_vazias": 0,
+        "duplicidades_geometricas": 0,
+        "data_auditoria_utc": "2026-12-28T03:31:35Z"
       }
     }
   ]

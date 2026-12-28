@@ -1,6 +1,6 @@
 {
   "versao": "1.0",
-  "data_geracao_utc": "2026-12-26T19:24:57Z",
+  "data_geracao_utc": "2026-12-28T03:31:34Z",
   "descricao": "Tabela de linhagem relacionando cada produto final publicado no PMI-Mindu aos seus insumos originais (data/raw) e rotinas de processamento (analysis/).",
   "registros": [
     {
@@ -91,6 +91,42 @@
       "rotina_script": "analysis/10_modelagem_hand_ols_prioridades.py",
       "transformacoes": "HAND da ANA (principal), 9 configurações HAND calculadas, consistência espacial C(x), regressão OLS A(t), 3 cenários exploratórios e matriz de 27 combinações de prioridades.",
       "natureza": "Medida (HAND e área urbanizada até 2024) e projetada (cenários de 2029)"
+    },
+    {
+      "produto_saida": "data/products/agrupamentos_setores.geojson",
+      "insumos_originais": [
+        "data/raw/cnefe_2022/1302603_MANAUS.zip",
+        "data/raw/Adrielle_Dados/setores_mindu.gpkg",
+        "data/raw/Adrielle_Dados/Dcomicilios_afetados_inundacao.shp"
+      ],
+      "rotina_script": "analysis/18_agrupamentos.py",
+      "transformacoes": "Contagem de domicílios por setor, parcela exposta, Moran global e concentração local com correção FDR.",
+      "natureza": "Derivada da Pesquisa (resultado exploratório)"
+    },
+    {
+      "produto_saida": "data/products/suscetibilidade_deslizamento.geojson",
+      "insumos_originais": [
+        "data/raw/anadem/anadem_v1_mindu.tif",
+        "data/raw/mapbiomas_gee/coverage_coverage-30m_2025.tif",
+        "data/raw/Adrielle_Dados/BHM_Area_risco.shp",
+        "data/raw/Adrielle_Dados/setores_mindu.gpkg",
+        "data/raw/cnefe_2022/1302603_MANAUS.zip"
+      ],
+      "rotina_script": "analysis/17_suscetibilidade_encostas.py",
+      "transformacoes": "Índice de quatro fatores com pesos iguais, quintis da bacia, conferência com os setores do SGB e um polígono por classe.",
+      "natureza": "Derivada da Pesquisa (resultado exploratório)"
+    },
+    {
+      "produto_saida": "data/products/iva_microbacias.geojson",
+      "insumos_originais": [
+        "data/raw/sentinel2/recorte.npz",
+        "data/raw/Adrielle_Dados/BHM_microbacias.tif",
+        "data/raw/Adrielle_Dados/BHM_Hipsometria.shp",
+        "data/raw/Adrielle_Dados/rede_drenagem.gpkg"
+      ],
+      "rotina_script": "analysis/19_iva_mindu.py",
+      "transformacoes": "Média de vegetação, proximidade da drenagem e declividade por microbacia; teste de quatro conjuntos de pesos.",
+      "natureza": "Derivada da Pesquisa (resultado exploratório)"
     }
   ]
 }

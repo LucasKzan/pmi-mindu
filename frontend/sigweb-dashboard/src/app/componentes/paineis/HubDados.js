@@ -1,6 +1,17 @@
 "use client";
 
 import { numeroBR } from '../../lib/formatar';
+
+// O que a pessoa precisa saber antes de usar cada base dos modelos
+const MODELOS = {
+  exposicao_setores:
+    'Parcela de domicílios em área de inundação em cada setor do censo. Setores com menos de 20 domicílios ficam sem porcentagem.',
+  suscetibilidade_deslizamento:
+    'Compara as encostas dentro da bacia, em 5 classes. “Muito alta” quer dizer alta em relação ao resto da bacia.',
+  iva_microbacias:
+    'Índice de 0 a 1 por microbacia: pouca vegetação, proximidade do igarapé e declividade. As que não têm dado suficiente ficam sem nota.',
+};
+
 /** Download de dados */
 export default function HubDados({
   resumo,
@@ -14,6 +25,8 @@ export default function HubDados({
   loadingHub,
   getHubDownloadUrl,
 }) {
+  const origem = hubPreview?.dataset === hubDataset ? hubPreview.amostra?.[0] : null;
+
   return (
     <div className="px-5 md:px-8 py-4 overflow-y-auto space-y-4 flex-1 text-base">
       <div className="pb-1">
@@ -64,8 +77,25 @@ export default function HubDados({
                 Setores da Bacia (Alto Curso, Médio Curso, Baixo Curso)
               </option>
             </optgroup>
+            <optgroup label="Modelos (Resultado Exploratório)">
+              <option value="exposicao_setores">Exposição à inundação por setor do censo</option>
+              <option value="suscetibilidade_deslizamento">Suscetibilidade a deslizamento, em 5 classes</option>
+              <option value="iva_microbacias">Índice de Vulnerabilidade Ambiental (IVA) por microbacia</option>
+            </optgroup>
           </select>
         </div>
+
+        {MODELOS[hubDataset] && (
+          <div className="p-2.5 rounded bg-white border border-slate-300 text-sm text-slate-700 leading-snug space-y-1">
+            <p><b>Resultado exploratório.</b> {MODELOS[hubDataset]} Não indica o risco de uma casa nem é previsão.</p>
+            {origem?.fonte && (
+              <p>
+                <b>Fonte:</b> {origem.fonte}. <b>Calculado em:</b>{' '}
+                {new Date(origem.gerado_em_utc).toLocaleDateString('pt-BR', { timeZone: 'America/Manaus' })}.
+              </p>
+            )}
+          </div>
+        )}
 
         {hubDataset === 'areas_risco_sgb' && (
           <div className="p-2.5 rounded bg-white border border-slate-300 text-sm text-slate-700 leading-snug">

@@ -1,8 +1,8 @@
 {
-  "data_auditoria_utc": "2026-12-26T19:24:57Z",
+  "data_auditoria_utc": "2026-12-28T03:31:34Z",
   "resumo": {
-    "total_camadas_auditadas": 7,
-    "conformes": 7,
+    "total_camadas_auditadas": 10,
+    "conformes": 10,
     "com_ressalvas": 0,
     "ausentes": 0
   },
@@ -24,7 +24,7 @@
       "geometrias_invalidas": 0,
       "geometrias_vazias": 0,
       "duplicidades_geometricas": 0,
-      "data_auditoria_utc": "2026-12-26T19:24:57Z"
+      "data_auditoria_utc": "2026-12-28T03:31:34Z"
     },
     "cursos_mindu": {
       "status": "CONFORME",
@@ -46,7 +46,7 @@
       "geometrias_invalidas": 0,
       "geometrias_vazias": 0,
       "duplicidades_geometricas": 0,
-      "data_auditoria_utc": "2026-12-26T19:24:57Z"
+      "data_auditoria_utc": "2026-12-28T03:31:34Z"
     },
     "rede_drenagem_mindu": {
       "status": "CONFORME",
@@ -65,7 +65,7 @@
       "geometrias_invalidas": 0,
       "geometrias_vazias": 0,
       "duplicidades_geometricas": 0,
-      "data_auditoria_utc": "2026-12-26T19:24:57Z"
+      "data_auditoria_utc": "2026-12-28T03:31:34Z"
     },
     "bairros_mindu": {
       "status": "CONFORME",
@@ -86,7 +86,7 @@
       "geometrias_invalidas": 0,
       "geometrias_vazias": 0,
       "duplicidades_geometricas": 0,
-      "data_auditoria_utc": "2026-12-26T19:24:57Z"
+      "data_auditoria_utc": "2026-12-28T03:31:34Z"
     },
     "bairros_ibge2022_mindu": {
       "status": "CONFORME",
@@ -107,7 +107,7 @@
       "geometrias_invalidas": 0,
       "geometrias_vazias": 0,
       "duplicidades_geometricas": 0,
-      "data_auditoria_utc": "2026-12-26T19:24:57Z"
+      "data_auditoria_utc": "2026-12-28T03:31:34Z"
     },
     "zonas_adm_mindu": {
       "status": "CONFORME",
@@ -126,7 +126,7 @@
       "geometrias_invalidas": 0,
       "geometrias_vazias": 0,
       "duplicidades_geometricas": 0,
-      "data_auditoria_utc": "2026-12-26T19:24:57Z"
+      "data_auditoria_utc": "2026-12-28T03:31:34Z"
     },
     "areas_risco_cprm": {
       "status": "CONFORME",
@@ -151,7 +151,80 @@
       "geometrias_invalidas": 0,
       "geometrias_vazias": 0,
       "duplicidades_geometricas": 0,
-      "data_auditoria_utc": "2026-12-26T19:24:57Z"
+      "data_auditoria_utc": "2026-12-28T03:31:34Z"
+    },
+    "agrupamentos_setores": {
+      "status": "CONFORME",
+      "arquivo": "data/products/agrupamentos_setores.geojson",
+      "formato": "GEOJSON",
+      "feicoes": 875,
+      "src_detectado": "EPSG:4326",
+      "bbox_wgs84": [
+        -60.028397,
+        -3.114769,
+        -59.914841,
+        -3.004548
+      ],
+      "campos_obrigatorios_verificados": [
+        "CD_SETOR",
+        "domicilios",
+        "domicilios_expostos",
+        "exposicao_pct"
+      ],
+      "campos_ausentes": [],
+      "geometrias_invalidas": 0,
+      "geometrias_vazias": 0,
+      "duplicidades_geometricas": 0,
+      "data_auditoria_utc": "2026-12-28T03:31:34Z"
+    },
+    "suscetibilidade_deslizamento": {
+      "status": "CONFORME",
+      "arquivo": "data/products/suscetibilidade_deslizamento.geojson",
+      "formato": "GEOJSON",
+      "feicoes": 5,
+      "src_detectado": "EPSG:4326",
+      "bbox_wgs84": [
+        -60.0283,
+        -3.11482,
+        -59.91484,
+        -3.0046
+      ],
+      "campos_obrigatorios_verificados": [
+        "classe",
+        "suscetibilidade",
+        "area_ha"
+      ],
+      "campos_ausentes": [],
+      "geometrias_invalidas": 0,
+      "geometrias_vazias": 0,
+      "duplicidades_geometricas": 0,
+      "data_auditoria_utc": "2026-12-28T03:31:35Z"
+    },
+    "iva_microbacias": {
+      "status": "CONFORME",
+      "arquivo": "data/products/iva_microbacias.geojson",
+      "formato": "GEOJSON",
+      "feicoes": 161,
+      "src_detectado": "EPSG:4326",
+      "bbox_wgs84": [
+        -60.028397,
+        -3.114769,
+        -59.914736,
+        -3.004456
+      ],
+      "campos_obrigatorios_verificados": [
+        "id",
+        "V",
+        "P",
+        "S",
+        "iva",
+        "classe"
+      ],
+      "campos_ausentes": [],
+      "geometrias_invalidas": 0,
+      "geometrias_vazias": 0,
+      "duplicidades_geometricas": 0,
+      "data_auditoria_utc": "2026-12-28T03:31:35Z"
     }
   }
 }

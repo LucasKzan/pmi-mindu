@@ -10,6 +10,17 @@ import zipfile
 from fastapi.responses import StreamingResponse
 from seguranca import neutralizar_formula
 
+CAMPOS_DE_ORIGEM = ("natureza", "fonte", "gerado_em_utc")  # nunca ficam fora da descrição no KML
+
+
+def _kml_poligono(poly) -> str:
+    """Polígono com os furos: sem eles, uma classe cobriria as áreas das outras."""
+    def anel(ring):
+        pts = " ".join([f"{x},{y},0" for x, y in ring.coords])
+        return f"<LinearRing><coordinates>{pts}</coordinates></LinearRing>"
+    furos = "".join(f"<innerBoundaryIs>{anel(r)}</innerBoundaryIs>" for r in poly.interiors)
+    return f"<Polygon><outerBoundaryIs>{anel(poly.exterior)}</outerBoundaryIs>{furos}</Polygon>"
+
 
 def kml_placemark_from_geom(name: str, desc: str, geom) -> str:
     if geom is None or geom.is_empty:
@@ -28,14 +39,9 @@ def kml_placemark_from_geom(name: str, desc: str, geom) -> str:
             parts.append(f"<LineString><coordinates>{pts}</coordinates></LineString>")
         coords_kml = f"<MultiGeometry>{''.join(parts)}</MultiGeometry>"
     elif gtype == "Polygon":
-        pts = " ".join([f"{x},{y},0" for x, y in geom.exterior.coords])
-        coords_kml = f"<Polygon><outerBoundaryIs><LinearRing><coordinates>{pts}</coordinates></LinearRing></outerBoundaryIs></Polygon>"
+        coords_kml = _kml_poligono(geom)
     elif gtype == "MultiPolygon":
-        parts = []
-        for poly in geom.geoms:
-            pts = " ".join([f"{x},{y},0" for x, y in poly.exterior.coords])
-            parts.append(f"<Polygon><outerBoundaryIs><LinearRing><coordinates>{pts}</coordinates></LinearRing></outerBoundaryIs></Polygon>")
-        coords_kml = f"<MultiGeometry>{''.join(parts)}</MultiGeometry>"
+        coords_kml = f"<MultiGeometry>{''.join(_kml_poligono(p) for p in geom.geoms)}</MultiGeometry>"
 
     safe_name = str(name).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     safe_desc = str(desc).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
@@ -77,6 +83,7 @@ def exportar_geodataframe_multiformato(gdf: gpd.GeoDataFrame, formato: str, base
                 gdf_csv["longitude"] = gdf_csv.geometry.apply(_extrair_lng)
 
         df_flat = pd.DataFrame(gdf_csv.drop(columns=["geometry"], errors="ignore"))
+        df_flat = df_flat.astype(object).where(df_flat.notna(), "")  # sem dado fica vazio, não "nan"
         linhas = df_flat.to_dict(orient="records")
         return gerar_streaming_csv(linhas, f"{base_filename}.csv")
 
@@ -94,8 +101,8 @@ def exportar_geodataframe_multiformato(gdf: gpd.GeoDataFrame, formato: str, base
         placemarks = []
         cols = [c for c in gdf_wgs.columns if c != "geometry"]
         for _, row in gdf_wgs.iterrows():
-            titulo = row.get("LOCAL") or row.get("NOME") or row.get("NM_BAIRRO") or row.get("nome_equipamento") or row.get("curso") or row.get("CD_SETOR") or base_filename
-            desc_parts = [f"{c}: {row[c]}" for c in cols[:10]]
+            titulo = row.get("LOCAL") or row.get("NOME") or row.get("NM_BAIRRO") or row.get("nome_equipamento") or row.get("curso") or row.get("CD_SETOR") or row.get("suscetibilidade") or row.get("microbacia") or base_filename
+            desc_parts = [f"{c}: {row[c]}" for c in cols[:10] + [c for c in cols[10:] if c in CAMPOS_DE_ORIGEM]]
             placemarks.append(kml_placemark_from_geom(str(titulo), " | ".join(desc_parts), row.geometry))
         kml_content = (
             '<?xml version="1.0" encoding="UTF-8"?>\n'
