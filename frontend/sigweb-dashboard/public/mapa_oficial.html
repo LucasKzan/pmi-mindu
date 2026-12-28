@@ -14,6 +14,8 @@
             font-family: Inter, "Segoe UI", system-ui, sans-serif;
         }
         .leaflet-container { font-family: inherit; }
+        /* Mostra a célula de 30 m como ela é, sem suavizar */
+        .modelo-celulas { image-rendering: pixelated; }
         .legend {
             background: #fffffff0;
             color: #14231c;
@@ -528,6 +530,8 @@
             const pintar = estado.criticos.has(p.NUM_SETOR) || estado.foco === 'RISCO' || temFiltro() || modoAdm;
             const selecionado = p.NUM_SETOR === estado.selecionado;
             // Com um modelo aberto, o SGB vira só contorno: não esconde a cor nem o clique do modelo
+            // Preto some sobre o marrom escuro do deslizamento
+            if (estado.modelo === 'deslizamento') return { color: '#c837c8', weight: 2.5, fill: false, interactive: false };
             if (estado.modelo) return { color: '#14231c', weight: 1.5, fill: false, interactive: false };
             return {
                 color: selecionado ? '#000000' : !pintar ? '#5f655a' : muitoAlto ? '#7a0d07' : '#8a4b00',
@@ -556,6 +560,8 @@
                     if (grauRisco !== 'TODOS' && (p.GRAU_RISCO || '').toLowerCase() !== grauRisco.toLowerCase()) return false;
                     if (tipologia !== 'TODOS' && (p.TIPOLO_G1 || '').toLowerCase() !== tipologia.toLowerCase()) return false;
                     if (bairro !== 'TODOS' && p.bairro !== bairro) return false;
+                    // Com o deslizamento aberto, só os setores usados na conferência do modelo
+                    if (estado.modelo === 'deslizamento' && !/Deslizamento/.test(`${p.TIPOLOGIA} ${p.TIPOLO_G1}`)) return false;
                     return true;
                 },
                 style: (f) => estiloDoSetor(f.properties),
@@ -605,6 +611,8 @@
         // 6.2 Modelo exploratório: IVA por microbacia (analysis/19_iva_mindu.py)
         const FAIXAS_IVA = [[0.3, '#f3eef7', 'IVA até 0,30'], [0.4, '#cdb9de', '0,30 a 0,40'], [0.45, '#9f7dbd', '0,40 a 0,45'], [1, '#6f4796', 'Acima de 0,45']];
         const corDoIva = (v) => (v == null ? SEM_DADO : FAIXAS_IVA.find(([ate]) => v <= ate)[1]);
+        // 6.3 Modelo exploratório: deslizamento (analysis/17_suscetibilidade_encostas.py); cores iguais às da imagem
+        const CLASSES_DESLIZAMENTO = [['#f6eee3', 'Muito baixa'], ['#dfc3a0', 'Baixa'], ['#bd8c5a', 'Média'], ['#8a5528', 'Alta'], ['#4d2a0c', 'Muito alta']];
         const decimal = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
         function popupDaExposicao(propriedades) {
@@ -645,7 +653,9 @@
         // Cada tema baixa o seu arquivo só quando a tela abre
         const TEMAS = {
             exposicao: { url: '/data/mapa/agrupamentos_setores.geojson', cor: (p) => corDaExposicao(p.exposicao_pct), popup: popupDaExposicao },
-            iva: { url: '/data/mapa/iva_microbacias.geojson', cor: (p) => corDoIva(p.iva), popup: popupDoIva }
+            iva: { url: '/data/mapa/iva_microbacias.geojson', cor: (p) => corDoIva(p.iva), popup: popupDoIva },
+            // Imagem sem clique: a célula de 30 m não descreve uma casa
+            deslizamento: { url: '/data/deslizamento_resumo.json', imagem: true }
         };
 
         function estiloModelo(tema, f) {
@@ -698,6 +708,10 @@
             t.dados ??= await fetch(t.url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
             // saiu da tela ou trocou de aba enquanto baixava
             if (estado.modelo !== tema || !t.dados || grpModelo.getLayers().length) return;
+            if (t.imagem) {
+                L.imageOverlay(t.dados.mapa.url, t.dados.mapa.limites, { opacity: 0.85, className: 'modelo-celulas', alt: '' }).addTo(grpModelo);
+                return;
+            }
             camadaModeloGeoJSON = L.geoJSON(t.dados, {
                 style: (f) => estiloModelo(tema, f),
                 onEachFeature: (f, l) => { l.bindPopup(t.popup(f.properties)); }
@@ -1095,7 +1109,10 @@
                 [grpModelo, `background:${SEM_DADO}`, 'Menos de 20 domicílios', 'exposicao'],
                 ...FAIXAS_IVA.map(([, cor, nome]) => [grpModelo, `background:${cor}`, nome, 'iva']),
                 [grpModelo, `background:${SEM_DADO}`, 'Microbacia sem nota', 'iva'],
-                [grpModelo, 'border:2px solid #14231c', 'Setor de risco (SGB)'],
+                ...CLASSES_DESLIZAMENTO.map(([cor, nome]) => [grpModelo, `background:${cor}`, `Suscetibilidade ${nome.toLowerCase()}`, 'deslizamento']),
+                [grpModelo, 'border:2px solid #c837c8', 'Setor de deslizamento (SGB)', 'deslizamento'],
+                [grpModelo, 'border:2px solid #14231c', 'Setor de risco (SGB)', 'exposicao'],
+                [grpModelo, 'border:2px solid #14231c', 'Setor de risco (SGB)', 'iva'],
                 [grpPluviometros, 'background:#3987e588; border-radius:50%; height:16px', 'Chuva medida em 24 h, em mm'],
                 [grpDrenagem, 'border:0; border-top:3px solid #2f6fb0; height:0', 'Igarapés'],
                 [grpCursos, 'background:#c9a227', 'Alto Curso'],

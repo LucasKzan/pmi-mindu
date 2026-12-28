@@ -1,6 +1,6 @@
 /** Telas que dividem um item do menu aparecem como abas do mesmo painel */
 const ABAS = {
-  MODELOS: [['MODELOS', 'Exposição'], ['PROPOSTAS', 'Propostas']],
+  MODELOS: [['MODELOS', 'Exposição'], ['DESLIZAMENTO', 'Deslizamento'], ['PROPOSTAS', 'Propostas']],
   GERAL: [['GERAL', 'Laudos'], ['GRAFICOS', 'Gráficos']],
   FONTES: [['FONTES', 'Fontes'], ['PROGNOSIS', 'Diagnóstico e previsão']],
 };
@@ -14,6 +14,7 @@ export const TITULOS = {
   GRAFICOS: 'Setores de risco',
   GERAL: 'Setores de risco',
   MODELOS: 'Modelos',
+  DESLIZAMENTO: 'Modelos',
   PROPOSTAS: 'Modelos',
   DATAHUB: 'Baixar dados',
   CIDADAO: 'Relatar alagamento',
@@ -22,4 +23,4 @@ export const TITULOS = {
 };
 
 // Ficam no lugar da coluna da direita, com o mapa visível; as demais cobrem o mapa
-export const AO_LADO_DO_MAPA = new Set(['SIMULADOR', 'GERAL', 'MODELOS', 'PROPOSTAS', 'FONTES']);
+export const AO_LADO_DO_MAPA = new Set(['SIMULADOR', 'GERAL', 'MODELOS', 'DESLIZAMENTO', 'PROPOSTAS', 'FONTES']);

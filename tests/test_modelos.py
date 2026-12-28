@@ -2,6 +2,7 @@
 import importlib.util
 import json
 import os
+import re
 import sys
 import unittest
 
@@ -108,6 +109,26 @@ class TestModelosDeEncosta(unittest.TestCase):
             self.assertEqual(r[tema]["conferencia"]["publicar"], r[tema]["conferencia"]["ic95"][0] > 0.5)
             if not r[tema]["conferencia"]["publicar"]:
                 self.assertFalse([n for n in mapa if tema in n])
+
+    def test_site_mostra_o_deslizamento_e_nada_da_erosao(self):
+        publico = os.path.join(RAIZ, "frontend", "sigweb-dashboard", "public")
+        with open(os.path.join(RAIZ, "data", "products", "modelos_exploratorios.json"), encoding="utf-8") as f:
+            r = json.load(f)
+        with open(os.path.join(publico, "data", "deslizamento_resumo.json"), encoding="utf-8") as f:
+            site = json.load(f)
+        self.assertEqual(site["natureza"], "Resultado exploratório")
+        self.assertEqual(site["gerado_em_utc"], r["gerado_em_utc"], "rode: python analysis/17_suscetibilidade_encostas.py")
+        self.assertEqual(site["areas_ha"], r["deslizamento"]["cenarios"]["atual"])
+        self.assertNotIn("erosao", site)
+        self.assertTrue(os.path.isfile(os.path.join(publico, site["mapa"]["url"].lstrip("/"))))
+
+    def test_cores_da_imagem_sao_as_da_legenda(self):
+        with open(os.path.join(RAIZ, "analysis", "17_suscetibilidade_encostas.py"), encoding="utf-8") as f:
+            cores = re.findall(r"#[0-9a-f]{6}", next(linha for linha in f if linha.startswith("CORES = ")))
+        with open(os.path.join(RAIZ, "frontend", "sigweb-dashboard", "public", "mapa_oficial.html"), encoding="utf-8") as f:
+            legenda = re.findall(r"#[0-9a-f]{6}", next(linha for linha in f if "const CLASSES_DESLIZAMENTO" in linha))
+        self.assertEqual(len(cores), 5)
+        self.assertEqual(cores, legenda)
 
 
 if __name__ == "__main__":

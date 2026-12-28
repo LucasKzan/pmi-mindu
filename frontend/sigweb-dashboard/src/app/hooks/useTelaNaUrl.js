@@ -10,6 +10,7 @@ const ENDERECOS = {
   GRAFICOS: 'graficos',
   GERAL: 'laudos',
   MODELOS: 'modelos',
+  DESLIZAMENTO: 'deslizamento',
   PROPOSTAS: 'propostas',
   DATAHUB: 'dados',
   CIDADAO: 'relatar',

@@ -17,8 +17,9 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 import rasterio
-from rasterio.features import rasterize
-from rasterio.warp import Resampling, reproject
+from rasterio.features import geometry_mask, rasterize
+from rasterio.transform import from_origin
+from rasterio.warp import Resampling, reproject, transform_bounds
 from scipy import ndimage
 from scipy.stats import rankdata
 
@@ -27,7 +28,9 @@ MDE, NODATA, RAIZ, UTM = m15.MDE, m15.NODATA, m15.RAIZ, m15.UTM
 
 RAW = RAIZ / "data" / "raw"
 PRODUCTS = RAIZ / "data" / "products"
+PUBLICO = RAIZ / "frontend" / "sigweb-dashboard" / "public" / "data"
 CLASSES = ["Muito baixa", "Baixa", "Média", "Alta", "Muito alta"]
+CORES = ["#f6eee3", "#dfc3a0", "#bd8c5a", "#8a5528", "#4d2a0c"]  # as mesmas da legenda em mapa_oficial.html
 TRECHOS = ["Alto Curso", "Médio Curso", "Baixo Curso"]
 ANO_COBERTURA = 2025
 
@@ -192,6 +195,43 @@ def mantidas(a, b):
     return round(100 * float(((a == 5) & (b == 5)).sum() / (a == 5).sum()), 1)
 
 
+def desenhar(classe, d, destino):
+    """PNG transparente em Web Mercator, recortado na bacia. Devolve os limites [[sul, oeste], [norte, leste]]."""
+    bacia = gpd.read_file(RAIZ / "data" / "processed" / "cursos_mindu.geojson").to_crs(3857)
+    oeste, sul, leste, norte = bacia.total_bounds
+    lado = 10.0  # menor que a célula de 30 m, para o contorno da célula não se deslocar
+    transform = from_origin(oeste, norte, lado, lado)
+    forma = (int(np.ceil((norte - sul) / lado)), int(np.ceil((leste - oeste) / lado)))
+    imagem = np.zeros(forma, "uint8")
+    reproject(classe, imagem, src_transform=d["transform"], src_crs=d["crs"], dst_transform=transform, dst_crs=3857,
+              resampling=Resampling.nearest)
+    imagem[geometry_mask(bacia.geometry, forma, transform)] = 0
+    paleta = {0: (0, 0, 0, 0), **{i: (*bytes.fromhex(cor[1:]), 255) for i, cor in enumerate(CORES, 1)}}
+    with rasterio.Env(GDAL_PAM_ENABLED="NO"), rasterio.open(destino, "w", driver="PNG", height=forma[0], width=forma[1],
+                                                            count=1, dtype="uint8", nodata=0) as saida:
+        saida.write(imagem, 1)
+        saida.write_colormap(1, paleta)
+    o, s, l, n = transform_bounds(3857, 4326, oeste, norte - forma[0] * lado, oeste + forma[1] * lado, norte)
+    return [[round(s, 6), round(o, 6)], [round(n, 6), round(l, 6)]]
+
+
+def publicar(saida, classe, d):
+    """Leva ao site só o deslizamento, e só se passou na conferência."""
+    png, resumo = PUBLICO / "mapa" / "modelo_deslizamento.png", PUBLICO / "deslizamento_resumo.json"
+    desl = saida["deslizamento"]
+    if not desl["conferencia"]["publicar"]:
+        png.unlink(missing_ok=True)
+        resumo.unlink(missing_ok=True)
+        return
+    site = {k: saida[k] for k in ("natureza", "gerado_em_utc")}
+    site["fontes"] = [f for f in saida["fontes"] if not f.startswith("Fator C")]
+    site["mapa"] = {"url": f"/data/mapa/{png.name}", "limites": desenhar(classe, d, png)}
+    site["areas_ha"] = desl["cenarios"]["atual"]
+    site["conferencia"] = desl["conferencia"]
+    site["sensibilidade"] = desl["sensibilidade"]
+    resumo.write_text(json.dumps(site, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def main():
     d = carregar()
     r = calcular(d)
@@ -227,6 +267,7 @@ def main():
                          "sensibilidade": testar(sens, cd, d["deslizamento"])},
     }
     (PRODUCTS / "modelos_exploratorios.json").write_text(json.dumps(saida, ensure_ascii=False, indent=2), encoding="utf-8")
+    publicar(saida, cd, d)
     np.savez_compressed(MDE.parent / "classes_modelos.npz", deslizamento=cd, **{f"erosao_{k}": v for k, v in ce.items()})
     print(json.dumps(saida, ensure_ascii=False, indent=1))
 

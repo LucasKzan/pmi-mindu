@@ -17,6 +17,7 @@ import Fontes from './componentes/paineis/Fontes';
 import Graficos from './componentes/paineis/Graficos';
 import HubDados from './componentes/paineis/HubDados';
 import Laudos from './componentes/paineis/Laudos';
+import Deslizamento from './componentes/paineis/Deslizamento';
 import Modelos from './componentes/paineis/Modelos';
 import Prognostico from './componentes/paineis/Prognostico';
 import Propostas from './componentes/paineis/Propostas';
@@ -261,7 +262,7 @@ export default function Dashboard() {
 
   // A camada do modelo só existe no mapa enquanto a tela Modelos está aberta
   useEffect(() => {
-    const tema = { MODELOS: 'exposicao', PROPOSTAS: 'iva' }[activeTab];
+    const tema = { MODELOS: 'exposicao', DESLIZAMENTO: 'deslizamento', PROPOSTAS: 'iva' }[activeTab];
     if (!tema) return undefined;
     sendToMap({ type: 'MODELO', tema });
     return () => sendToMap({ type: 'MODELO', tema: null });
@@ -447,6 +448,8 @@ export default function Dashboard() {
             )}
 
             {activeTab === 'MODELOS' && <Modelos />}
+
+            {activeTab === 'DESLIZAMENTO' && <Deslizamento />}
 
             {activeTab === 'PROPOSTAS' && <Propostas sugestaoAtiva={sugestaoIva} aoEscolherSugestao={setSugestaoIva} />}
 
