@@ -207,7 +207,7 @@ export default function HubDados({
         </div>
 
         {hubPreview?.amostra?.length > 0 ? (
-          <div className="overflow-x-auto max-h-48">
+          <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="bg-white border-b border-slate-300 text-slate-700">
@@ -222,7 +222,7 @@ export default function HubDados({
                 {hubPreview.amostra.map((row, i) => (
                   <tr key={i} className="hover:bg-white">
                     {hubPreview.colunas.slice(0, 5).map((col) => (
-                      <td key={col} className="py-2 px-3 whitespace-nowrap max-w-[140px] truncate">
+                      <td key={col} className="py-2 px-3 align-top min-w-28 max-w-72 wrap-break-word">
                         {String(row[col] ?? '')}
                       </td>
                     ))}

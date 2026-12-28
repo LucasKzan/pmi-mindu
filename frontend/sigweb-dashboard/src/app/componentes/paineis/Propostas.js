@@ -95,13 +95,13 @@ export default function Propostas({ sugestaoAtiva = null, aoEscolherSugestao = (
             <button
               type="button"
               onClick={() => aoEscolherSugestao(null)}
-              className="text-xs font-semibold text-[#3f1a63] underline cursor-pointer shrink-0"
+              className="text-sm font-semibold text-[#3f1a63] underline cursor-pointer shrink-0"
             >
               Limpar destaque
             </button>
           )}
         </div>
-        <p className="text-xs text-slate-600">Clique em uma sugestão para destacar as microbacias no mapa.</p>
+        <p className="text-sm text-slate-600">Clique em uma sugestão para destacar as microbacias no mapa.</p>
         <ul className="border-y border-slate-200 divide-y divide-slate-200">
           {sugestoes.map((s) => {
             const ativa = sugestaoAtiva === s.texto;
@@ -119,7 +119,7 @@ export default function Propostas({ sugestaoAtiva = null, aoEscolherSugestao = (
                 >
                   <span className={ativa ? 'font-semibold' : 'font-medium'}>
                     {s.texto}
-                    {ativa && <span className="block text-xs font-normal text-[#3f1a63] mt-0.5">Destacadas no mapa — clique novamente para mostrar todas</span>}
+                    {ativa && <span className="block text-sm font-normal text-[#3f1a63] mt-0.5">Destacadas no mapa — clique novamente para mostrar todas</span>}
                   </span>
                   <span className="text-right shrink-0 font-semibold">{numeroBR(s.unidades)}</span>
                 </button>

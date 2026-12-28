@@ -3,7 +3,8 @@
 import { handSimulado, numeroBR } from '../lib/formatar';
 
 /** Três números acima do mapa; cada um muda o que o mapa destaca */
-export default function Indicadores({ totais, filtrando, situacao, foco, aoFocar }) {
+export default function Indicadores({ totais, filtrando, situacao, falhou, foco, aoFocar }) {
+  const vazio = situacao || falhou ? 'sem dado' : 'carregando';
   const emAtencao = situacao?.setores_sgb_criticos_count;
   // Os filtros só valem para o primeiro número; os outros dois vêm do servidor, para a bacia toda
   const escopo = filtrando ? ', bacia inteira' : '';
@@ -11,10 +12,10 @@ export default function Indicadores({ totais, filtrando, situacao, foco, aoFocar
     ['RISCO', numeroBR(totais.pessoas), `pessoas em ${totais.setores} setores ${filtrando ? 'filtrados' : '(SGB)'}`],
     [
       'ATENCAO',
-      emAtencao ?? '–',
-      !situacao ? 'setores em atenção' : emAtencao == null ? 'setores em atenção, sem dados' : `setores em atenção por chuva, ${numeroBR(situacao.pessoas_expostas_momento)} pessoas${escopo}`,
+      emAtencao ?? vazio,
+      emAtencao == null ? 'setores em atenção' : `setores em atenção por chuva, ${numeroBR(situacao.pessoas_expostas_momento)} pessoas${escopo}`,
     ],
-    ['INUNDACAO', situacao?.domicilios_afetados_cota == null ? '–' : numeroBR(situacao.domicilios_afetados_cota), `${handSimulado(situacao) ? 'domicílios, HAND simulado' : 'domicílios em terreno suscetível (HAND da ANA)'}${escopo}`],
+    ['INUNDACAO', situacao?.domicilios_afetados_cota == null ? vazio : numeroBR(situacao.domicilios_afetados_cota), `${handSimulado(situacao) ? 'domicílios, HAND simulado' : 'domicílios em terreno suscetível (HAND da ANA)'}${escopo}`],
   ];
   return (
     <div className="grid grid-cols-3 bg-musgo border-b border-borda shrink-0">
@@ -27,7 +28,7 @@ export default function Indicadores({ totais, filtrando, situacao, foco, aoFocar
             foco === modo ? 'bg-folha shadow-[inset_0_-3px_var(--color-marca)]' : ''
           }`}
         >
-          <b className="text-2xl leading-tight font-semibold mr-1.5 max-xl:block max-md:text-xl">{valor}</b>
+          <b className={`leading-tight font-semibold mr-1.5 max-xl:block ${valor === vazio ? 'text-base text-apoio' : 'text-2xl max-md:text-xl'}`}>{valor}</b>
           <small className="text-sm text-apoio max-xl:block max-xl:leading-snug">{texto}</small>
         </button>
       ))}

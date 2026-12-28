@@ -260,6 +260,12 @@ export default function Dashboard() {
     return () => sendToMap({ type: 'VER_BACIA' });
   }, [grupo, sendToMap]);
 
+  // Trocar de tela devolve o enquadramento. Relatar fica de fora: a pessoa aproxima o mapa para marcar a rua
+  const telaDoMapa = grupo === 'CIDADAO' ? 'MAPA' : grupo;
+  useEffect(() => {
+    if (telaDoMapa) sendToMap({ type: 'REENQUADRAR' });
+  }, [telaDoMapa, sendToMap]);
+
   // A camada do modelo só existe no mapa enquanto a tela Modelos está aberta
   useEffect(() => {
     const tema = { MODELOS: 'exposicao', DESLIZAMENTO: 'deslizamento', PROPOSTAS: 'iva' }[activeTab];
@@ -329,7 +335,7 @@ export default function Dashboard() {
         <main className="relative flex-1 min-w-0 min-h-0 flex">
           <div className="flex-1 min-w-0 flex max-md:block max-md:overflow-y-auto">
             <div className="flex-1 min-w-0 flex flex-col">
-              <Indicadores totais={totaisFiltrados} filtrando={filtrando} situacao={situacao} foco={foco} aoFocar={(modo) => mudarFoco(foco === modo ? 'TODOS' : modo)} />
+              <Indicadores totais={totaisFiltrados} filtrando={filtrando} situacao={situacao} falhou={falhou} foco={foco} aoFocar={(modo) => mudarFoco(foco === modo ? 'TODOS' : modo)} />
               <div className="relative flex-1 min-h-0 max-md:flex-none max-md:h-[52dvh]">
                 {tela !== null && (
                   <iframe
@@ -349,7 +355,7 @@ export default function Dashboard() {
                   </div>
                 )}
               </div>
-              <LinhaDoTempo series={series} previsao={meteo?.previsao_horaria} estacao={estacaoDoGrafico} escolherEstacao={setEstacao} agora={agora} carregando={carregandoFontes} />
+              <LinhaDoTempo series={series} previsao={meteo?.previsao_horaria} carregandoPrevisao={!telemetria && !falhou} estacao={estacaoDoGrafico} escolherEstacao={setEstacao} agora={agora} carregando={carregandoFontes} />
             </div>
 
             {!AO_LADO_DO_MAPA.has(tela) && (

@@ -145,7 +145,9 @@ export default function Situacao({
             )}
           </>
         ) : (
-          <p className="text-apoio mt-1.5">{!situacao || situacao.cor_alerta === 'slate'
+          <p className="text-apoio mt-1.5">{!situacao && !falhou
+              ? 'Carregando.'
+              : !situacao || situacao.cor_alerta === 'slate'
               ? 'Sem dados suficientes, não há lista.'
               : situacao.gatilhos_ativos?.includes('cota_rio_m')
                 ? 'Nenhum setor em atenção por chuva. O nível do rio não indica quais setores seriam atingidos. Defesa Civil: 199.'
@@ -168,7 +170,7 @@ export default function Situacao({
           <div className="space-y-0.5 text-[0.94rem]">
             <p className="font-semibold">Condições em Manaus</p>
             <p className="text-apoio">
-              {meteo?.temperatura_c != null ? comUnidade(meteo.temperatura_c, ' °C') : 'Temperatura indisponível'}
+              {meteo?.temperatura_c != null ? comUnidade(meteo.temperatura_c, ' °C') : situacao || falhou ? 'Temperatura indisponível' : 'Carregando temperatura'}
               {situacaoAr && ` · Ar: ${situacaoAr}${ar?.pm2_5 != null ? ` (PM2.5 ${comUnidade(ar.pm2_5, ' µg/m³')})` : ''}`}
               {' '}<small>(modelo)</small>
             </p>

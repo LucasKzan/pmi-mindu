@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import { diaEHora, numeroBR } from '../lib/formatar';
 
 const HORA_MS = 3600000;
-const BASE = 20;
+const BASE = 24;
 const ESQUERDA = 64;
 
 const horaCheia = (iso) => Math.floor(new Date(iso).getTime() / HORA_MS);
 
 /** Chuva hora a hora: 24 h ou 72 h medidas (cor cheia) e 24 h previstas (hachura) */
-export default function LinhaDoTempo({ series, previsao, estacao, escolherEstacao, agora, carregando = false }) {
+export default function LinhaDoTempo({ series, previsao, estacao, escolherEstacao, agora, carregando = false, carregandoPrevisao = false }) {
   const svgRef = useRef(null);
   const [tamanho, setTamanho] = useState([900, 120]);
   const [indice, setIndice] = useState(null);
@@ -39,6 +39,7 @@ export default function LinhaDoTempo({ series, previsao, estacao, escolherEstaca
       if (i >= 0 && i < previstas.length) previstas[i] = mm;
     });
   }
+  const semPrevisao = previstas.every((v) => v === null);
   const valores = [...medidas, ...previstas];
 
   const [w, h] = tamanho;
@@ -89,7 +90,7 @@ export default function LinhaDoTempo({ series, previsao, estacao, escolherEstaca
             </>
           )}
         </h2>
-        <div role="group" aria-label="Janela de chuva medida" className="flex items-center gap-1 text-xs">
+        <div role="group" aria-label="Janela de chuva medida" className="flex items-center gap-1 text-sm">
           {[24, 72].map((hJanela) => (
             <button
               key={hJanela}
@@ -140,17 +141,17 @@ export default function LinhaDoTempo({ series, previsao, estacao, escolherEstaca
           ))}
           {janelaHoras === 24 ? (
             <>
-              <text x={x(0)} y={h - 3}>há 24 h</text>
-              {w >= 420 && <text x={x(12)} y={h - 3} textAnchor="middle">há 12 h</text>}
+              <text x={x(0)} y={h - 6}>há 24 h</text>
+              {w >= 420 && <text x={x(12)} y={h - 6} textAnchor="middle">há 12 h</text>}
             </>
           ) : (
             <>
-              <text x={x(0)} y={h - 3}>há 3 dias</text>
-              {w >= 520 && <text x={x(24)} y={h - 3} textAnchor="middle">há 2 dias</text>}
-              {w >= 420 && <text x={x(48)} y={h - 3} textAnchor="middle">há 1 dia</text>}
+              <text x={x(0)} y={h - 6}>há 3 dias</text>
+              {w >= 520 && <text x={x(24)} y={h - 6} textAnchor="middle">há 2 dias</text>}
+              {w >= 420 && <text x={x(48)} y={h - 6} textAnchor="middle">há 1 dia</text>}
             </>
           )}
-          <text x={x(totalN)} y={h - 3} textAnchor="end">em 24 h</text>
+          <text x={x(totalN)} y={h - 6} textAnchor="end">em 24 h</text>
         </g>
         {valores.map((v, i) =>
           v > 0 ? <path key={i} d={barra(v, i)} fill={i < medidasN ? '#3987e5' : 'url(#prevista)'} stroke={i < medidasN ? undefined : '#3987e5'} /> : null
@@ -160,9 +161,15 @@ export default function LinhaDoTempo({ series, previsao, estacao, escolherEstaca
             {carregando ? 'Carregando medições do CEMADEN...' : 'Sem medição do CEMADEN'}
           </text>
         )}
+        {semPrevisao && (
+          <text textAnchor="middle" className="fill-[#cfd8d3] text-sm">
+            <tspan x={x(medidasN + 12)} y={h / 2 - 8}>{carregandoPrevisao ? 'Carregando' : 'Sem'}</tspan>
+            <tspan x={x(medidasN + 12)} y={h / 2 + 10}>previsão</tspan>
+          </text>
+        )}
         <path d={`M${ESQUERDA},${base}H${w}`} stroke="#4b7562" />
         <path d={`M${x(medidasN)},0V${base}`} stroke="#fff" strokeWidth="2" />
-        <text x={x(medidasN)} y={h - 3} textAnchor="middle" className="fill-white font-semibold">agora</text>
+        <text x={x(medidasN)} y={h - 6} textAnchor="middle" className="fill-white font-semibold">agora</text>
       </svg>
       {dica && (
         <div

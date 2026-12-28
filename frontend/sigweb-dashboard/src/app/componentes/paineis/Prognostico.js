@@ -17,7 +17,7 @@ export default function Prognostico({
   return (
     <div className="px-5 md:px-8 py-4 overflow-y-auto space-y-4 flex-1 text-base">
       {/* Banner de Ação do Alerta no Mapa */}
-      {situacao && situacao.cor_alerta !== 'slate' && (
+      {situacao.setores_sgb_criticos_count > 0 && (
         <div className="p-3.5 rounded bg-white border border-slate-300 flex items-center justify-between gap-3">
           <div>
             <span className="font-semibold text-slate-700 text-sm block">
@@ -83,11 +83,11 @@ export default function Prognostico({
 
       </div>
 
-      {meteo?.previsao_3_dias?.length > 0 && (
-        <div className="p-3.5 rounded bg-white border border-slate-300">
-          <h4 className="text-sm font-semibold text-slate-700 mb-2.5">
-            2. Previsão de Chuva em Manaus — 72h (modelo Open-Meteo)
-          </h4>
+      <div className="p-3.5 rounded bg-white border border-slate-300">
+        <h4 className="text-sm font-semibold text-slate-700 mb-2.5">
+          2. Previsão de Chuva em Manaus — 72h (modelo Open-Meteo)
+        </h4>
+        {meteo?.previsao_3_dias?.length > 0 ? (
           <div className="grid grid-cols-3 gap-2.5 text-center">
             {meteo.previsao_3_dias.map((d, i) => (
               <div key={d.data} className="bg-white p-2.5 rounded border border-slate-300">
@@ -100,8 +100,10 @@ export default function Prognostico({
               </div>
             ))}
           </div>
-        </div>
-      )}
+        ) : (
+          <p className="text-sm text-slate-700">Previsão indisponível agora. A aba Fontes mostra o estado de cada fonte.</p>
+        )}
+      </div>
 
       <div className="space-y-3">
         <div className="flex justify-between items-center">

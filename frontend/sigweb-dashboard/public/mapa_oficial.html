@@ -77,6 +77,13 @@
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
         }
         .com-balao .legend { visibility: hidden; }
+        /* Com a lista de Camadas aberta, a legenda sai e a escala fica por baixo */
+        #map:has(.leaflet-control-layers-expanded) .legend { visibility: hidden; }
+        .leaflet-top { z-index: 1001; }
+        @media (max-width: 600px) { /* a busca do painel ocupa o alto do mapa: a lista começa abaixo dela */
+            .leaflet-control-layers-expanded { padding-top: 52px; }
+            .leaflet-control-layers-list { max-height: calc(100vh - 110px); overflow-y: auto; }
+        }
         .leaflet-popup-content-wrapper { color: #14231c; border-radius: 4px; padding: 0; overflow: hidden; }
         .leaflet-popup-content { margin: 0; line-height: 1.5; }
         .leaflet-container a.leaflet-popup-close-button { top: 8px; right: 8px; color: #475569; font-size: 20px; }
@@ -285,6 +292,36 @@
         let baciaBounds = null;
         let enquadrePendente = null;
         map.on('zoomend', () => enquadrePendente?.());
+
+        // Último lugar enquadrado (sem limites = a bacia). Volta a ele ao trocar de tela
+        // e, se o usuário não mexeu no mapa, quando a janela muda de tamanho
+        let alvo = { limites: null, opcoes: null };
+        let movimentoDoPainel = false;
+        let usuarioMexeu = false;
+        map.on('zoomstart dragstart', () => { if (!movimentoDoPainel) usuarioMexeu = true; });
+        map.on('moveend', () => { movimentoDoPainel = false; });
+        map.on('resize', () => { if (!usuarioMexeu) irAoAlvo({ animate: false }); });
+
+        function irAoAlvo(extra) {
+            enquadrePendente = null;
+            if (map._animatingZoom) { // o Leaflet ignora pedidos durante a animação: o último espera ela acabar
+                enquadrePendente = () => irAoAlvo(extra);
+                return;
+            }
+            const limites = alvo.limites || baciaBounds;
+            const { x, y } = map.getSize();
+            if (!limites || x < 100 || y < 100) return; // sem espaço o zoom sai errado; o próximo 'resize' enquadra
+            usuarioMexeu = false;
+            movimentoDoPainel = true;
+            map.fitBounds(limites, { ...(alvo.limites ? alvo.opcoes : { padding: [20, 20] }), ...extra });
+        }
+
+        // Sem animação quando a tela troca junto: a largura do mapa muda e a animação iria ao centro antigo
+        function enquadrar(camada, opcoes, extra) {
+            const limites = camada?.getBounds();
+            alvo = limites?.isValid() ? { limites, opcoes } : { limites: null, opcoes: null };
+            irAoAlvo(extra);
+        }
         let pickingModeActive = false;
         let tempPickedMarker = null;
         const sectorLayersByCod = {};
@@ -383,7 +420,7 @@
                     }
                 }).addTo(grpBacia);
                 baciaBounds = layer.getBounds();
-                map.fitBounds(baciaBounds, { padding: [20, 20] });
+                irAoAlvo({ animate: false });
                 map.setMaxBounds(baciaBounds.pad(1)); // não deixa arrastar até perder a bacia de vista
             });
 
@@ -957,15 +994,6 @@
 
             const badge = document.getElementById('filter-indicator');
 
-            const enquadrar = (camada, opcoes) => {
-                enquadrePendente = null;
-                if (map._animatingZoom) { // o Leaflet ignora pedidos durante a animação: o último espera ela acabar
-                    enquadrePendente = () => enquadrar(camada, opcoes);
-                    return;
-                }
-                if (camada && camada.getBounds().isValid()) map.fitBounds(camada.getBounds(), opcoes);
-                else if (baciaBounds) map.fitBounds(baciaBounds, { padding: [20, 20] });
-            };
             const mostrarAviso = (texto) => {
                 badge.innerText = texto;
                 badge.style.display = texto ? 'block' : 'none';
@@ -1022,11 +1050,14 @@
                 enquadrar(alvo || L.polyline([[msg.lat, msg.lng]]), { padding: [40, 40], maxZoom: 16 });
             }
 
+            // Troca de tela: desfaz o zoom manual, mas mantém o setor, bairro ou filtro escolhido
+            if (msg.type === 'REENQUADRAR') irAoAlvo({ animate: false });
+
             if (msg.type === 'VER_BACIA') {
                 estado.selecionado = null;
                 map.closePopup();
                 const camada = renderRiscoCPRM();
-                enquadrar(temFiltro() ? camada : null, { padding: [40, 40], maxZoom: 15 });
+                enquadrar(temFiltro() ? camada : null, { padding: [40, 40], maxZoom: 15 }, { animate: false });
             }
 
             // D.1) Bairro escolhido na busca
@@ -1035,7 +1066,7 @@
                 const feicoes = (rawBairrosIBGEGeoJSON?.features || []).filter((f) => (f.properties.NM_BAIRRO || '').toUpperCase() === msg.nome);
                 const contorno = L.geoJSON(feicoes, { interactive: false, style: { color: '#14231c', weight: 3, dashArray: '6, 5', fill: false } }).addTo(grpContorno);
                 if (contorno.getBounds().isValid()) enquadrar(contorno, { padding: [30, 30] });
-                else map.flyTo([msg.lat, msg.lng], 15, { duration: 0.6 });
+                else enquadrar(L.polyline([[msg.lat, msg.lng]]), { maxZoom: 15 });
             }
 
             if (msg.type === 'LIMPAR_BAIRRO') {
