@@ -20,9 +20,9 @@ function Controle({ id, nome, valor, real, unidade, min, max, passo, inicial, ma
         step={passo}
         value={valor ?? real ?? inicial}
         onChange={(e) => mudar(parseFloat(e.target.value))}
-        className="w-full accent-[#2f6b1f] cursor-pointer my-1"
+        className="w-full accent-acao cursor-pointer my-1"
       />
-      <p className="text-sm text-slate-600">{marcas}</p>
+      <p className="text-sm text-suave">{marcas}</p>
     </div>
   );
 }
@@ -31,7 +31,7 @@ function Filtro({ nome, valor, mudar, children }) {
   return (
     <label className="block">
       {nome}
-      <select value={valor} onChange={(e) => mudar(e.target.value)} className="mt-0.5 w-full bg-white border border-slate-400 rounded px-2.5 py-1.5">
+      <select value={valor} onChange={(e) => mudar(e.target.value)} className="mt-0.5 w-full bg-campo border border-suave rounded px-2.5 py-1.5">
         {children}
       </select>
     </label>
@@ -63,7 +63,7 @@ export default function Simulador({
   temFiltroAtivo,
 }) {
   const simulando = cotaSimulada !== null || chuvaSimulada !== null || chuva24Simulada !== null;
-  const botao = 'border border-slate-500 rounded px-3 py-1 cursor-pointer hover:bg-slate-100';
+  const botao = 'border border-suave rounded px-3 py-1 cursor-pointer hover:bg-realce';
   const conta = (filtro, v, nome = v) => `${nome} (${contarOpcao(setores, filtros, filtro, v)})`;
   return (
     <div className="px-5 py-4 overflow-y-auto space-y-6 flex-1">
@@ -91,12 +91,12 @@ export default function Simulador({
           marcas="Alerta a partir de 30 mm. Emergência a partir de 60 mm." mudar={(chuva24) => simular({ chuva24 })} />
 
         {simulando && situacao && (
-          <p className="border-l-4 border-[#2f6b1f] pl-3" role="status">
+          <p className="border-l-4 border-acao pl-3" role="status">
             <b className="font-semibold">{numeroBR(situacao.setores_sgb_criticos_count)} setores</b> entrariam em atenção por chuva, com {numeroBR(situacao.pessoas_expostas_momento)} pessoas.
             {situacao.gatilhos_ativos?.includes('cota_rio_m') && ' O rio passa da cota de inundação do SGB, mas o nível não indica quais setores seriam atingidos.'}
           </p>
         )}
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-suave">
           Os limiares de chuva são critério exploratório do projeto, não da Defesa Civil.
           {handSimulado(situacao)
             ? ' Os valores do HAND são simulados para teste.'
@@ -104,7 +104,7 @@ export default function Simulador({
         </p>
       </section>
 
-      <section className="space-y-3 border-t border-slate-300 pt-4">
+      <section className="space-y-3 border-t border-borda pt-4">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold">Filtrar setores no mapa</h3>
           {temFiltroAtivo && (

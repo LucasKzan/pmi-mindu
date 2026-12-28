@@ -464,23 +464,23 @@ export default function AdminCuradoriaPage() {
   // =====================================================================
   if (!autenticado) {
     return (
-      <div className="min-h-screen w-full bg-slate-950 text-white flex flex-col justify-center items-center p-4">
-        <div className="max-w-sm w-full bg-slate-900/90 border border-slate-800 rounded-2xl shadow-2xl p-8 text-center space-y-6">
+      <div className="min-h-screen w-full bg-painel text-texto flex flex-col justify-center items-center p-4">
+        <div className="max-w-sm w-full bg-campo border border-borda rounded p-8 text-center space-y-6">
           {/* Ícone Geoespacial Customizado + Título Enxuto */}
           <div className="flex flex-col items-center space-y-2.5">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-700 to-slate-900 border border-blue-400/30 text-white flex items-center justify-center shadow-lg shadow-blue-500/15">
+            <div className="w-12 h-12 rounded bg-topo border border-topo-ativo text-white flex items-center justify-center">
               <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="8.5" stroke="#38bdf8" strokeWidth="1.6" strokeDasharray="3 2" />
+                <circle cx="12" cy="12" r="8.5" stroke="#b9dcc1" strokeWidth="1.6" strokeDasharray="3 2" />
                 <circle cx="12" cy="12" r="4" stroke="#ffffff" strokeWidth="1.8" />
-                <circle cx="12" cy="12" r="1.5" fill="#38bdf8" />
-                <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22" stroke="#93c5fd" strokeWidth="1.8" strokeLinecap="round" />
+                <circle cx="12" cy="12" r="1.5" fill="#b9dcc1" />
+                <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22" stroke="#b9dcc1" strokeWidth="1.8" strokeLinecap="round" />
               </svg>
             </div>
             <div>
-              <h1 className="text-xl font-extrabold tracking-tight text-white">
-                SIGWEB <span className="text-blue-400">- ADMINISTRADOR</span>
+              <h1 className="text-xl font-semibold text-texto">
+                SIGWEB <span className="text-acao">- ADMINISTRADOR</span>
               </h1>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-suave mt-1">
                 Área restrita para a Curadoria do SIGWEB
               </p>
             </div>
@@ -489,7 +489,7 @@ export default function AdminCuradoriaPage() {
           {/* Formulário Direto */}
           <form onSubmit={handleLogin} className="space-y-3.5 text-left">
             <div className="relative">
-              <svg className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-suave absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
               <input
@@ -498,22 +498,22 @@ export default function AdminCuradoriaPage() {
                 value={senhaInput}
                 onChange={(e) => setSenhaInput(e.target.value)}
                 placeholder="Senha de acesso..."
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
+                className="w-full bg-white border border-suave rounded pl-10 pr-4 py-2.5 text-sm text-texto placeholder-suave focus:outline-none focus:border-acao transition-colors"
               />
             </div>
 
             {erroLogin && (
-              <p className="text-red-400 text-xs text-center font-semibold">{erroLogin}</p>
+              <p className="text-emerg text-xs text-center font-semibold">{erroLogin}</p>
             )}
 
             <button
               type="submit"
               disabled={loginCarregando}
-              className="w-full bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm shadow-md transition-colors cursor-pointer flex items-center justify-center gap-2"
+              className="w-full bg-acao hover:bg-topo disabled:opacity-60 text-white font-semibold py-2.5 rounded text-sm transition-colors cursor-pointer flex items-center justify-center gap-2"
             >
               {loginCarregando ? (
                 <>
-                  <span className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin"></span>
+                  <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                   <span>Autenticando...</span>
                 </>
               ) : (
@@ -523,10 +523,10 @@ export default function AdminCuradoriaPage() {
           </form>
 
           {/* Rodapé Discreto com Retorno ao Mapa */}
-          <div className="pt-4 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
+          <div className="pt-4 border-t border-borda flex items-center justify-between text-xs text-suave">
             <Link
               href="/"
-              className="text-slate-400 hover:text-white font-semibold flex items-center gap-1 transition-colors"
+              className="text-suave hover:text-texto font-semibold flex items-center gap-1 transition-colors"
             >
               <span>←</span>
               <span>Voltar ao Mapa</span>
@@ -542,60 +542,60 @@ export default function AdminCuradoriaPage() {
   // SALA DE COMANDO E CURADORIA ADM DESBLOQUEADA (/adm)
   // =====================================================================
   return (
-    <div className="flex flex-col h-screen w-full bg-slate-100 text-slate-800 overflow-hidden">
+    <div className="flex flex-col h-screen w-full bg-painel text-texto overflow-hidden">
       <BackendStatusBanner />
       {/* 1. HEADER EXECUTIVO DO BACKOFFICE ADM */}
-      <header className="h-14 bg-slate-950 text-white border-b border-slate-800/90 flex items-center justify-between px-4 shrink-0 shadow-md">
+      <header className="h-14 bg-topo text-white border-b border-topo-ativo flex items-center justify-between px-4 shrink-0">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 via-indigo-700 to-slate-900 border border-blue-400/30 text-white flex items-center justify-center shadow-inner shrink-0">
+          <div className="w-8 h-8 rounded bg-topo-ativo border border-topo-borda text-white flex items-center justify-center shrink-0">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="8.5" stroke="#38bdf8" strokeWidth="1.8" strokeDasharray="3 2" />
+              <circle cx="12" cy="12" r="8.5" stroke="#b9dcc1" strokeWidth="1.8" strokeDasharray="3 2" />
               <circle cx="12" cy="12" r="4" stroke="#ffffff" strokeWidth="1.8" />
-              <circle cx="12" cy="12" r="1.5" fill="#38bdf8" />
-              <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22" stroke="#93c5fd" strokeWidth="1.8" strokeLinecap="round" />
+              <circle cx="12" cy="12" r="1.5" fill="#b9dcc1" />
+              <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22" stroke="#b9dcc1" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
           </div>
-          <span className="text-sm font-extrabold tracking-tight text-white">
-            SIGWEB <span className="text-blue-400">- ADMINISTRADOR</span>
+          <span className="text-sm font-semibold text-white">
+            SIGWEB <span className="text-topo-texto">- ADMINISTRADOR</span>
           </span>
         </div>
 
         {/* Painel Central de Status Operacional ADM & Broadcast Telegram */}
-        <div className="hidden lg:flex items-center h-8 bg-slate-900/90 border border-slate-800 rounded-lg divide-x divide-slate-800 text-xs shadow-inner">
+        <div className="hidden lg:flex items-center h-8 bg-topo-ativo border border-topo-borda rounded divide-x divide-topo-borda/50 text-xs">
           <div
-            className="flex items-center gap-2 px-3 h-full cursor-help hover:bg-slate-800/60 transition-colors"
+            className="flex items-center gap-2 px-3 h-full cursor-help hover:bg-topo transition-colors"
             title="Conexão com o Telegram: status do bot oficial e canal público vinculado para disparo automático de alertas hidrológicos."
           >
-            <span className={`w-2 h-2 rounded-full ${tgBotConfigurado ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
-            <span className="font-semibold text-slate-300">
+            <span className={`w-2 h-2 rounded-full ${tgBotConfigurado ? 'bg-realce animate-pulse' : 'bg-alerta-fundo'}`} />
+            <span className="font-semibold text-topo-texto">
               Telegram:{' '}
-              <b className="text-sky-400">{tgChatId || '@alertasigweb'}</b>
+              <b className="text-white">{tgChatId || '@alertasigweb'}</b>
             </span>
           </div>
           <div
-            className="flex items-center gap-1.5 px-3 h-full text-slate-300 cursor-help hover:bg-slate-800/60 transition-colors"
+            className="flex items-center gap-1.5 px-3 h-full text-topo-texto cursor-help hover:bg-topo transition-colors"
             title="Status da Fila de Moderação: quantidade de relatos comunitários aguardando análise (pendentes) e já homologados no mapa (publicados)."
           >
-            <span className="text-amber-400 font-bold">{kpis.pendentes}</span>
+            <span className="text-aviso font-semibold">{kpis.pendentes}</span>
             <span>pendentes</span>
-            <span className="text-slate-600">•</span>
-            <span className="text-emerald-400 font-bold">{kpis.aprovados}</span>
+            <span className="text-topo-texto">•</span>
+            <span className="text-realce font-semibold">{kpis.aprovados}</span>
             <span>publicados</span>
           </div>
 
           <div
-            className="flex items-center gap-1.5 px-2.5 h-full text-slate-300 cursor-default"
+            className="flex items-center gap-1.5 px-2.5 h-full text-topo-texto cursor-default"
             title="Sessão Operacional Conectada em Tempo Real."
           >
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-realce opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-realce"></span>
             </span>
-            <span className="text-xs font-bold tracking-tight text-emerald-400">Ao Vivo</span>
+            <span className="text-xs font-semibold text-realce">Ao Vivo</span>
           </div>
         </div>
 
-        {/* Botões Padronizados à Direita (h-8, rounded-lg, SVG nítidos) */}
+        {/* Botões Padronizados à Direita (h-8, rounded, SVG nítidos) */}
         <div className="flex items-center gap-2 text-xs">
           <button
             onClick={() => {
@@ -603,10 +603,10 @@ export default function AdminCuradoriaPage() {
               carregarTelegramStatus();
               sendToMap({ type: 'RELOAD_RELATOS', incluirPendentes: true });
             }}
-            className="h-8 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="h-8 px-2.5 rounded border border-topo-borda text-white hover:bg-topo-ativo font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
             title="Sincronizar fila e mapa de auditoria"
           >
-            <svg className="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <svg className="w-3.5 h-3.5 text-topo-texto" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
             <span className="hidden sm:inline">Atualizar</span>
@@ -614,7 +614,7 @@ export default function AdminCuradoriaPage() {
 
           <Link
             href="/"
-            className="h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold flex items-center gap-1.5 shadow-sm transition-colors"
+            className="h-8 px-3 rounded bg-white text-acao hover:bg-realce font-semibold flex items-center gap-1.5 transition-colors"
           >
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -625,7 +625,7 @@ export default function AdminCuradoriaPage() {
 
           <button
             onClick={sair}
-            className="h-8 px-2.5 rounded-lg bg-red-500/15 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/40 font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="h-8 px-2.5 rounded border border-topo-borda text-white hover:bg-topo-ativo font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
             title="Encerrar sessão administrativa"
           >
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -637,7 +637,7 @@ export default function AdminCuradoriaPage() {
       </header>
 
       {/* 2. FAIXA COMPACTA DOS 4 CARDS DE AUDITORIA NO TOPO (IGUAL À VISÃO PÚBLICA) */}
-      <div className="bg-white border-b border-slate-200 px-4 py-2 shrink-0 shadow-xs">
+      <div className="bg-faixa border-b border-borda px-4 py-2 shrink-0">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
           {/* Card 1: Fila Pendente */}
           <button
@@ -645,24 +645,24 @@ export default function AdminCuradoriaPage() {
               setAbaAdm('FILA');
               setFiltroStatus('PENDENTE');
             }}
-            className={`text-left px-3.5 py-2 rounded-xl border transition-all flex items-center justify-between cursor-pointer border-l-4 border-l-amber-500 ${
+            className={`text-left px-3.5 py-2 rounded border transition-all flex items-center justify-between cursor-pointer border-l-4 border-l-alerta-fundo ${
               filtroStatus === 'PENDENTE' && abaAdm === 'FILA'
-                ? 'bg-amber-50/90 border-amber-500 ring-2 ring-amber-400/50'
-                : 'bg-slate-50/70 border-slate-200 hover:bg-white hover:border-amber-300'
+                ? 'bg-realce border-acao'
+                : 'bg-campo border-borda hover:bg-realce'
             }`}
           >
             <div>
-              <span className="text-slate-500 text-xs font-bold uppercase tracking-wider block">
+              <span className="text-suave text-xs font-semibold block">
                 1. Fila Pendente (Triagem)
               </span>
-              <div className="text-xl font-black text-amber-600 leading-tight">
+              <div className="text-xl font-semibold text-alerta leading-tight">
                 {kpis.pendentes}{' '}
-                <span className="text-xs font-semibold text-slate-500">
+                <span className="text-xs font-semibold text-suave">
                   ({kpis.altaConf} alta conf.)
                 </span>
               </div>
             </div>
-            <div className="w-9 h-9 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded bg-aviso text-alerta flex items-center justify-center shrink-0">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -675,22 +675,22 @@ export default function AdminCuradoriaPage() {
               setAbaAdm('FILA');
               setFiltroStatus('APROVADO');
             }}
-            className={`text-left px-3.5 py-2.5 rounded-xl border transition-all flex items-center justify-between cursor-pointer border-l-4 border-l-emerald-600 ${
+            className={`text-left px-3.5 py-2.5 rounded border transition-all flex items-center justify-between cursor-pointer border-l-4 border-l-acao ${
               filtroStatus === 'APROVADO' && abaAdm === 'FILA'
-                ? 'bg-emerald-50/90 border-emerald-500 ring-2 ring-emerald-400/50'
-                : 'bg-slate-50/70 border-slate-200 hover:bg-white hover:border-emerald-300'
+                ? 'bg-realce border-acao'
+                : 'bg-campo border-borda hover:bg-realce'
             }`}
           >
             <div>
-              <span className="text-slate-500 text-xs font-bold uppercase tracking-wider block">
+              <span className="text-suave text-xs font-semibold block">
                 2. Homologados no Mapa
               </span>
-              <div className="text-xl font-black text-emerald-700 leading-tight">
+              <div className="text-xl font-semibold text-acao leading-tight">
                 {kpis.aprovados}{' '}
-                <span className="text-xs font-semibold text-slate-500">pinos vermelhos</span>
+                <span className="text-xs font-semibold text-suave">pinos vermelhos</span>
               </div>
             </div>
-            <div className="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded bg-faixa text-acao flex items-center justify-center shrink-0">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -700,24 +700,24 @@ export default function AdminCuradoriaPage() {
           {/* Card 3: Broadcast Telegram */}
           <button
             onClick={() => setAbaAdm('TELEGRAM')}
-            className={`text-left px-3.5 py-2.5 rounded-xl border transition-all flex items-center justify-between cursor-pointer border-l-4 border-l-sky-500 ${
+            className={`text-left px-3.5 py-2.5 rounded border transition-all flex items-center justify-between cursor-pointer border-l-4 border-l-acao ${
               abaAdm === 'TELEGRAM'
-                ? 'bg-sky-50/90 border-sky-500 ring-2 ring-sky-400/50'
-                : 'bg-slate-50/70 border-slate-200 hover:bg-white hover:border-sky-300'
+                ? 'bg-realce border-acao'
+                : 'bg-campo border-borda hover:bg-realce'
             }`}
           >
             <div>
-              <span className="text-slate-500 text-xs font-bold uppercase tracking-wider block">
+              <span className="text-suave text-xs font-semibold block">
                 3. Broadcast Telegram
               </span>
-              <div className="text-xl font-black text-sky-700 leading-tight">
+              <div className="text-xl font-semibold text-acao leading-tight">
                 {tgHistorico.length}{' '}
-                <span className="text-xs font-semibold text-slate-500">
+                <span className="text-xs font-semibold text-suave">
                   disparos ({tgChatId || '@alertasigweb'})
                 </span>
               </div>
             </div>
-            <div className="w-9 h-9 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded bg-faixa text-acao flex items-center justify-center shrink-0">
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
               </svg>
@@ -727,21 +727,21 @@ export default function AdminCuradoriaPage() {
           {/* Card 4: Lançar Foco Oficial */}
           <button
             onClick={() => setAbaAdm('CADASTRO_OFICIAL')}
-            className={`text-left px-3.5 py-2.5 rounded-xl border transition-all flex items-center justify-between cursor-pointer border-l-4 border-l-blue-600 ${
+            className={`text-left px-3.5 py-2.5 rounded border transition-all flex items-center justify-between cursor-pointer border-l-4 border-l-acao ${
               abaAdm === 'CADASTRO_OFICIAL'
-                ? 'bg-blue-50/90 border-blue-500 ring-2 ring-blue-400/50'
-                : 'bg-slate-50/70 border-slate-200 hover:bg-white hover:border-blue-300'
+                ? 'bg-realce border-acao'
+                : 'bg-campo border-borda hover:bg-realce'
             }`}
           >
             <div>
-              <span className="text-slate-500 text-xs font-bold uppercase tracking-wider block">
+              <span className="text-suave text-xs font-semibold block">
                 4. Ação Direta Defesa Civil
               </span>
-              <div className="text-sm font-black text-blue-700 leading-tight mt-0.5">
+              <div className="text-sm font-semibold text-acao leading-tight mt-0.5">
                 Lançar Foco Oficial
               </div>
             </div>
-            <div className="w-9 h-9 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded bg-faixa text-acao flex items-center justify-center shrink-0">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
               </svg>
@@ -754,29 +754,29 @@ export default function AdminCuradoriaPage() {
       <div className="flex-1 p-3 flex flex-col overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0">
           {/* MAPA DE AUDITORIA ADM */}
-          <div className="lg:col-span-7 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col overflow-hidden">
-            <div className="px-4 py-2.5 bg-slate-950 text-white flex flex-wrap justify-between items-center gap-2 border-b border-slate-800">
+          <div className="lg:col-span-7 bg-campo rounded border border-borda flex flex-col overflow-hidden">
+            <div className="px-4 py-2.5 bg-topo text-white flex flex-wrap justify-between items-center gap-2 border-b border-topo-ativo">
               <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg bg-slate-800 text-blue-400 flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded bg-topo-ativo text-white flex items-center justify-center shrink-0">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                   </svg>
                 </div>
-                <h3 className="font-bold text-xs tracking-wide">
+                <h3 className="font-semibold text-xs">
                   Mapa de Auditoria Geoespacial
                 </h3>
               </div>
 
               {/* Legenda Visual dos Pinos Integrada ao Cabeçalho do Mapa + Botão de Captura */}
               <div className="flex items-center gap-2">
-                <div className="hidden sm:flex items-center gap-3 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[10px] font-semibold">
-                  <span className="flex items-center gap-1.5 text-amber-300">
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-amber-400/30" />
+                <div className="hidden sm:flex items-center gap-3 px-2.5 py-1 rounded bg-topo-ativo border border-topo-borda text-xs font-semibold">
+                  <span className="flex items-center gap-1.5 text-aviso">
+                    <span className="w-2.5 h-2.5 rounded-full bg-alerta-fundo ring-2 ring-alerta-fundo/30" />
                     Pino Pendente ({kpis.pendentes})
                   </span>
-                  <span className="text-slate-700">|</span>
-                  <span className="flex items-center gap-1.5 text-red-300">
-                    <span className="w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-red-500/30" />
+                  <span className="text-topo-texto">|</span>
+                  <span className="flex items-center gap-1.5 text-white">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerg ring-2 ring-white/60" />
                     Pino Homologado ({kpis.aprovados})
                   </span>
                 </div>
@@ -786,10 +786,10 @@ export default function AdminCuradoriaPage() {
                     setPickingPoint(true);
                     sendToMap({ type: 'START_PICK_POINT' });
                   }}
-                  className={`h-8 px-3 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
+                  className={`h-8 px-3 rounded text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
                     pickingPoint
-                      ? 'bg-amber-400 text-slate-950 animate-pulse'
-                      : 'bg-blue-600 hover:bg-blue-500 text-white'
+                      ? 'bg-alerta-fundo text-texto animate-pulse'
+                      : 'bg-white text-acao hover:bg-realce'
                   }`}
                 >
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
@@ -812,14 +812,14 @@ export default function AdminCuradoriaPage() {
           </div>
 
           {/* PAINEL DIREITO: 4 ABAS DE ADMINISTRAÇÃO COM ÍCONES VETORIAIS SVG */}
-          <div className="lg:col-span-5 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col overflow-hidden">
-            <div className="flex flex-wrap border-b border-slate-200 bg-slate-50 text-[11px] font-bold shrink-0">
+          <div className="lg:col-span-5 bg-painel rounded border border-borda flex flex-col overflow-hidden">
+            <div className="flex flex-wrap border-b border-borda bg-faixa text-xs font-semibold shrink-0">
               <button
                 onClick={() => setAbaAdm('FILA')}
                 className={`flex-1 py-2.5 px-1.5 border-b-2 flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   abaAdm === 'FILA'
-                    ? 'border-amber-500 text-amber-700 bg-white'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                    ? 'border-acao text-texto bg-painel'
+                    : 'border-transparent text-suave hover:text-texto'
                 }`}
               >
                 <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -831,8 +831,8 @@ export default function AdminCuradoriaPage() {
                 onClick={() => setAbaAdm('CADASTRO_OFICIAL')}
                 className={`flex-1 py-2.5 px-1.5 border-b-2 flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   abaAdm === 'CADASTRO_OFICIAL'
-                    ? 'border-blue-600 text-blue-700 bg-white'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                    ? 'border-acao text-texto bg-painel'
+                    : 'border-transparent text-suave hover:text-texto'
                 }`}
               >
                 <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
@@ -844,8 +844,8 @@ export default function AdminCuradoriaPage() {
                 onClick={() => setAbaAdm('TELEGRAM')}
                 className={`flex-1 py-2.5 px-1.5 border-b-2 flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   abaAdm === 'TELEGRAM'
-                    ? 'border-sky-500 text-sky-700 bg-white'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                    ? 'border-acao text-texto bg-painel'
+                    : 'border-transparent text-suave hover:text-texto'
                 }`}
               >
                 <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
@@ -857,8 +857,8 @@ export default function AdminCuradoriaPage() {
                 onClick={() => setAbaAdm('HISTORICO')}
                 className={`flex-1 py-2.5 px-1.5 border-b-2 flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   abaAdm === 'HISTORICO'
-                    ? 'border-violet-600 text-violet-700 bg-white'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                    ? 'border-acao text-texto bg-painel'
+                    : 'border-transparent text-suave hover:text-texto'
                 }`}
               >
                 <span>📈 Histórico</span>
@@ -867,8 +867,8 @@ export default function AdminCuradoriaPage() {
                 onClick={() => setAbaAdm('BANCO_DADOS')}
                 className={`flex-1 py-2.5 px-1.5 border-b-2 flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   abaAdm === 'BANCO_DADOS'
-                    ? 'border-emerald-600 text-emerald-700 bg-white'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                    ? 'border-acao text-texto bg-painel'
+                    : 'border-transparent text-suave hover:text-texto'
                 }`}
               >
                 <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -880,8 +880,8 @@ export default function AdminCuradoriaPage() {
                 onClick={() => setAbaAdm('AUDITORIA')}
                 className={`flex-1 py-2.5 px-1.5 border-b-2 flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   abaAdm === 'AUDITORIA'
-                    ? 'border-slate-800 text-slate-900 bg-white'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                    ? 'border-acao text-texto bg-painel'
+                    : 'border-transparent text-suave hover:text-texto'
                 }`}
               >
                 <span>Auditoria</span>

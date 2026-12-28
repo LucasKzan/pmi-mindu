@@ -3,7 +3,7 @@
 import { diaEHora } from '../lib/formatar';
 import Icone from './Icone';
 
-const FUNDO = { perigo: 'bg-alerta', 'grande perigo': 'bg-emerg' };
+const FUNDO = { perigo: 'bg-alerta-fundo', 'grande perigo': 'bg-emerg-fundo' };
 
 /** Aviso oficial do INMET para Manaus, vigente ou marcado para as próximas horas */
 export default function FaixaAvisoInmet({ avisos }) {

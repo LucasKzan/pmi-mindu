@@ -19,24 +19,24 @@ export default function Menu({ tela, irPara, guiaAberto, abrirGuia }) {
   return (
     <nav
       aria-label="Telas"
-      className="flex shrink-0 border-borda bg-floresta md:w-21.5 md:flex-col md:border-r md:pt-1.5 max-md:order-last max-md:border-t"
+      className="flex shrink-0 border-topo-ativo bg-topo md:w-21.5 md:flex-col md:border-r md:pt-1.5 max-md:order-last max-md:border-t"
     >
       {ITENS.map(([destino, icone, nome]) => (
         <button
           key={destino}
           onClick={() => irPara(destino)}
           aria-current={atual === destino ? 'page' : undefined}
-          className={`${BOTAO} ${atual === destino ? 'text-white bg-folha max-md:border-t-marca! md:border-l-marca!' : 'text-apoio'}`}
+          className={`${BOTAO} ${atual === destino ? 'text-white bg-topo-ativo max-md:border-t-realce! md:border-l-realce!' : 'text-topo-texto'}`}
         >
           <Icone nome={icone} className="w-6 h-6" />
           {nome}
         </button>
       ))}
-      <button onClick={abrirGuia} aria-expanded={guiaAberto} className={`${BOTAO} text-apoio`}>
+      <button onClick={abrirGuia} aria-expanded={guiaAberto} className={`${BOTAO} text-topo-texto`}>
         <Icone nome="duvida" className="w-6 h-6" />
         Guia
       </button>
-      <a href="/adm" className="mt-auto py-3 text-center text-sm text-apoio hover:text-white max-md:hidden" aria-label="Acesso restrito: painel ADM">
+      <a href="/adm" className="mt-auto py-3 text-center text-sm text-topo-texto hover:text-white max-md:hidden" aria-label="Acesso restrito: painel ADM">
         ADM
       </a>
     </nav>

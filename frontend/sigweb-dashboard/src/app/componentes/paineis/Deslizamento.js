@@ -44,7 +44,7 @@ export default function Deslizamento() {
       </div>
 
       <table className="w-full">
-        <caption className="text-left text-slate-700 pb-1">Parte de cada trecho na classe muito alta</caption>
+        <caption className="text-left text-suave pb-1">Parte de cada trecho na classe muito alta</caption>
         <tbody>
           {trechos.map((t) => (
             <tr key={t.nome}>
@@ -53,7 +53,7 @@ export default function Deslizamento() {
                 <span className="block h-4" style={{ width: `${(100 * t.pct) / maior}%`, background: COR_MUITO_ALTA }} />
               </td>
               <td className="text-right pl-3 whitespace-nowrap">{casas(t.pct, 0)}%</td>
-              <td className="text-right pl-3 whitespace-nowrap text-slate-700">{casas(t.ha, 0)} ha</td>
+              <td className="text-right pl-3 whitespace-nowrap text-suave">{casas(t.ha, 0)} ha</td>
             </tr>
           ))}
         </tbody>
@@ -64,11 +64,11 @@ export default function Deslizamento() {
         <p className="mt-1">
           Sim. Entre um local dentro de um setor de deslizamento do SGB e um fora, o índice é maior no de dentro em {casas(100 * conferencia.auc, 0)}% das comparações. Ao acaso, seriam 50%.
         </p>
-        <p className="mt-1 text-slate-700">{auc(conferencia)}; {conferencia.setores_sgb} setores.</p>
+        <p className="mt-1 text-suave">{auc(conferencia)}; {conferencia.setores_sgb} setores.</p>
       </div>
 
-      <details className="border-t border-slate-300 pt-3 text-slate-700">
-        <summary className="cursor-pointer font-semibold text-black">Método, dados e limites</summary>
+      <details className="border-t border-borda pt-3 text-suave">
+        <summary className="cursor-pointer font-semibold text-texto">Método, dados e limites</summary>
         <ul className="mt-2 list-disc pl-5 space-y-1">
           <li>O índice é a média, com pesos iguais, de declividade, curvatura, diferença de altura no entorno e cobertura do solo.</li>
           <li>Regra definida antes do cálculo: o tema só é mostrado se todo o intervalo de 95% da AUC ficar acima de 0,5.</li>

@@ -30,21 +30,21 @@ export default function HubDados({
   return (
     <div className="px-5 md:px-8 py-4 overflow-y-auto space-y-4 flex-1 text-base">
       <div className="pb-1">
-        <span className="text-sm font-semibold text-slate-700 block mb-1">
+        <span className="text-sm font-semibold text-texto block mb-1">
           Escolha a base e o formato
         </span>
         <p>Cada arquivo é gerado na hora, com as coordenadas em WGS 84.</p>
       </div>
 
-      <div className="space-y-3 bg-white p-3.5 rounded border border-slate-300">
+      <div className="space-y-3 bg-campo p-3.5 rounded border border-borda">
         <div>
-          <label className="block font-semibold text-slate-700 text-sm mb-1.5">
+          <label className="block font-semibold text-texto text-sm mb-1.5">
             1. Escolha a Base de Dados ou Conector Online:
           </label>
           <select
             value={hubDataset}
             onChange={(e) => setHubDataset(e.target.value)}
-            className="w-full bg-white border border-slate-300 rounded px-3 py-2 text-sm font-semibold text-slate-700 focus:outline-none focus:border-blue-600"
+            className="w-full bg-campo border border-borda rounded px-3 py-2 text-sm font-semibold text-texto focus:outline-none focus:border-acao"
           >
             <optgroup label="Conectores Externos (Consultados Online via API)">
               <option value="clima_hidrologia_online">
@@ -86,7 +86,7 @@ export default function HubDados({
         </div>
 
         {MODELOS[hubDataset] && (
-          <div className="p-2.5 rounded bg-white border border-slate-300 text-sm text-slate-700 leading-snug space-y-1">
+          <div className="p-2.5 rounded bg-campo border border-borda text-sm text-suave leading-snug space-y-1">
             <p><b>Resultado exploratório.</b> {MODELOS[hubDataset]} Não indica o risco de uma casa nem é previsão.</p>
             {origem?.fonte && (
               <p>
@@ -98,13 +98,13 @@ export default function HubDados({
         )}
 
         {hubDataset === 'areas_risco_sgb' && (
-          <div className="p-2.5 rounded bg-white border border-slate-300 text-sm text-slate-700 leading-snug">
+          <div className="p-2.5 rounded bg-campo border border-borda text-sm text-suave leading-snug">
             <b>Nota Metodológica (SGB):</b> Os setores de risco (Revisita 2019) e a carta de suscetibilidade (2024, 1:95.000) são produtos técnicos distintos. Nenhum deles equivale automaticamente à delimitação de uma inundação observada em campo.
           </div>
         )}
 
         {hubDataset === 'clima_hidrologia_online' && (
-          <div className="p-2.5 rounded bg-white border border-slate-300 text-sm text-slate-700 leading-snug">
+          <div className="p-2.5 rounded bg-campo border border-borda text-sm text-suave leading-snug">
             <b>Nota Metodológica (Chuva &amp; Nível):</b> Valores estimados pelo modelo Open-Meteo para Manaus. Não são medição de pluviômetro nem indicam área inundada.
           </div>
         )}
@@ -112,10 +112,10 @@ export default function HubDados({
         {(hubDataset === 'domicilios_inundacao' || hubDataset === 'areas_risco_sgb') && (
           <div>
             <div className="flex justify-between text-sm mb-1.5">
-              <span className="font-semibold text-slate-700">
+              <span className="font-semibold text-texto">
                 Filtrar por Cota Altimétrica Máxima (Hipsometria):
               </span>
-              <span className="font-semibold text-slate-700">Até {hubCotaMax}m de altitude</span>
+              <span className="font-semibold text-texto">Até {hubCotaMax}m de altitude</span>
             </div>
             <input
               type="range"
@@ -124,20 +124,20 @@ export default function HubDados({
               step="1"
               value={hubCotaMax}
               onChange={(e) => setHubCotaMax(parseInt(e.target.value, 10))}
-              className="w-full accent-[#2f6b1f] cursor-pointer h-2 bg-slate-200 rounded"
+              className="w-full accent-acao cursor-pointer h-2 bg-faixa rounded"
             />
           </div>
         )}
 
         {hubDataset === 'clima_hidrologia_online' && (
           <div>
-            <label className="block font-semibold text-slate-700 text-sm mb-1">
+            <label className="block font-semibold text-texto text-sm mb-1">
               Janela Histórica da Consulta Online:
             </label>
             <select
               value={hubDiasHist}
               onChange={(e) => setHubDiasHist(parseInt(e.target.value, 10))}
-              className="w-full bg-white border border-slate-300 rounded px-3 py-2 text-sm font-medium"
+              className="w-full bg-campo border border-borda rounded px-3 py-2 text-sm font-medium"
             >
               <option value={15}>Últimos 15 dias + 3 dias de previsão</option>
               <option value={30}>Últimos 30 dias + 3 dias de previsão</option>
@@ -149,7 +149,7 @@ export default function HubDados({
       </div>
 
       <div className="space-y-2.5">
-        <span className="block font-semibold text-slate-700 text-sm">
+        <span className="block font-semibold text-texto text-sm">
           2. Baixar Pacote Convertido em Tempo Real:
         </span>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -157,7 +157,7 @@ export default function HubDados({
             href={getHubDownloadUrl('csv')}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-center bg-[#24503d] hover:bg-mata text-white font-semibold py-2.5 px-3 rounded transition-colors text-sm"
+            className="flex items-center justify-center bg-acao hover:bg-topo text-white font-semibold py-2.5 px-3 rounded transition-colors text-sm"
           >
             .CSV (Excel)
           </a>
@@ -165,7 +165,7 @@ export default function HubDados({
             href={getHubDownloadUrl('shp')}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-center bg-[#24503d] hover:bg-mata text-white font-semibold py-2.5 px-3 rounded transition-colors border border-[#93c02b]/50 text-sm"
+            className="flex items-center justify-center bg-acao hover:bg-topo text-white font-semibold py-2.5 px-3 rounded transition-colors text-sm"
           >
             .SHP (QGIS .zip)
           </a>
@@ -173,7 +173,7 @@ export default function HubDados({
             href={getHubDownloadUrl('geojson')}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-center bg-[#24503d] hover:bg-mata text-white font-semibold py-2.5 px-3 rounded transition-colors text-sm"
+            className="flex items-center justify-center bg-acao hover:bg-topo text-white font-semibold py-2.5 px-3 rounded transition-colors text-sm"
           >
             .GeoJSON
           </a>
@@ -181,7 +181,7 @@ export default function HubDados({
             href={getHubDownloadUrl('gpkg')}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-center bg-[#24503d] hover:bg-mata text-white font-semibold py-2.5 px-3 rounded transition-colors text-sm"
+            className="flex items-center justify-center bg-acao hover:bg-topo text-white font-semibold py-2.5 px-3 rounded transition-colors text-sm"
           >
             .GPKG (OGC)
           </a>
@@ -189,19 +189,19 @@ export default function HubDados({
             href={getHubDownloadUrl('kml')}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-center bg-[#24503d] hover:bg-mata text-white font-semibold py-2.5 px-3 rounded transition-colors col-span-2 sm:col-span-1 text-sm"
+            className="flex items-center justify-center bg-acao hover:bg-topo text-white font-semibold py-2.5 px-3 rounded transition-colors col-span-2 sm:col-span-1 text-sm"
           >
             .KML (Earth)
           </a>
         </div>
       </div>
 
-      <div className="border border-slate-300 rounded overflow-hidden bg-white">
-        <div className="px-3.5 py-2.5 bg-slate-100 border-b border-slate-300 flex justify-between items-center">
-          <span className="font-semibold text-slate-700 text-sm">
+      <div className="border border-borda rounded overflow-hidden bg-campo">
+        <div className="px-3.5 py-2.5 bg-faixa border-b border-borda flex justify-between items-center">
+          <span className="font-semibold text-texto text-sm">
             3. Pré-visualização ({loadingHub ? 'Consultando...' : `${hubPreview?.total_registros || 0} registros`})
           </span>
-          <span className="text-sm px-2.5 py-0.5 bg-white rounded border border-slate-300 text-slate-700 font-semibold">
+          <span className="text-sm px-2.5 py-0.5 bg-campo rounded border border-borda text-texto font-semibold">
             {hubPreview?.tipo_geometria || 'Geo'} | {hubPreview?.crs || 'EPSG:4326'}
           </span>
         </div>
@@ -210,7 +210,7 @@ export default function HubDados({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="bg-white border-b border-slate-300 text-slate-700">
+                <tr className="bg-campo border-b border-borda text-suave">
                   {hubPreview.colunas.slice(0, 5).map((col) => (
                     <th key={col} className="py-2 px-3 font-semibold whitespace-nowrap">
                       {col}
@@ -218,9 +218,9 @@ export default function HubDados({
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-borda">
                 {hubPreview.amostra.map((row, i) => (
-                  <tr key={i} className="hover:bg-white">
+                  <tr key={i} className="hover:bg-faixa">
                     {hubPreview.colunas.slice(0, 5).map((col) => (
                       <td key={col} className="py-2 px-3 align-top min-w-28 max-w-72 wrap-break-word">
                         {String(row[col] ?? '')}
@@ -232,32 +232,32 @@ export default function HubDados({
             </table>
           </div>
         ) : (
-          <div className="p-4 text-center text-slate-400">
+          <div className="p-4 text-center text-suave">
             {loadingHub ? 'Buscando e processando dados...' : hubPreview?.detail ? `${hubPreview.detail}` : 'Selecione um conjunto de dados acima.'}
           </div>
         )}
       </div>
 
-      <section aria-labelledby="titulo-plugin" className="bg-white p-3.5 rounded border border-slate-300 space-y-3">
+      <section aria-labelledby="titulo-plugin" className="bg-campo p-3.5 rounded border border-borda space-y-3">
         <div>
-          <h3 id="titulo-plugin" className="font-semibold text-slate-700">Usa o QGIS?</h3>
-          <p className="text-sm text-slate-700 mt-1">
+          <h3 id="titulo-plugin" className="font-semibold text-texto">Usa o QGIS?</h3>
+          <p className="text-sm text-suave mt-1">
             O plugin SIGWEB Mindu calcula a altura acima da drenagem (HAND) de qualquer bacia, conta os domicílios
             dentro de uma mancha e abre as camadas do Mindu.
           </p>
         </div>
-        <p className="text-sm text-slate-700 p-2.5 rounded border border-slate-300">
+        <p className="text-sm text-suave p-2.5 rounded border border-borda">
           <b>Versão de teste, em avaliação.</b> O cálculo do plugin é próprio e dá uma área maior que a deste site, que
           usa o HAND da ANA. Não substitui os alertas da Defesa Civil (199).
         </p>
         <a
           href="/downloads/sigweb_mindu.zip"
           download
-          className="inline-flex items-center justify-center bg-[#24503d] hover:bg-mata text-white font-semibold py-2.5 px-4 rounded transition-colors text-sm"
+          className="inline-flex items-center justify-center bg-acao hover:bg-topo text-white font-semibold py-2.5 px-4 rounded transition-colors text-sm"
         >
           Baixar o plugin (.zip, 0,7 MB)
         </a>
-        <p className="text-sm text-slate-700">
+        <p className="text-sm text-suave">
           No QGIS 3.44 ou mais novo, abra <b>Complementos &gt; Gerenciar e Instalar Complementos &gt; Instalar a partir do ZIP</b> e
           escolha o arquivo.
         </p>

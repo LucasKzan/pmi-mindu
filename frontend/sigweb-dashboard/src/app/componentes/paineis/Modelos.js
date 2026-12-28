@@ -38,7 +38,7 @@ export default function Modelos() {
       </div>
 
       <table className="w-full">
-        <caption className="text-left text-slate-700 pb-1">Setores por parcela de domicílios expostos</caption>
+        <caption className="text-left text-suave pb-1">Setores por parcela de domicílios expostos</caption>
         <tbody>
           {faixas.map((f, i) => (
             <tr key={f.nome}>
@@ -51,7 +51,7 @@ export default function Modelos() {
           ))}
         </tbody>
       </table>
-      <p className="text-slate-700">{setores.total - setores.analisados} setores têm menos de {metodo.minimo_domicilios} domicílios e ficam sem porcentagem.</p>
+      <p className="text-suave">{setores.total - setores.analisados} setores têm menos de {metodo.minimo_domicilios} domicílios e ficam sem porcentagem.</p>
 
       <div>
         <h3 className="text-lg font-semibold">Os setores expostos ficam juntos?</h3>
@@ -65,8 +65,8 @@ export default function Modelos() {
         </p>
       </div>
 
-      <details className="border-t border-slate-300 pt-3 text-slate-700">
-        <summary className="cursor-pointer font-semibold text-black">Método, dados e limites</summary>
+      <details className="border-t border-borda pt-3 text-suave">
+        <summary className="cursor-pointer font-semibold text-texto">Método, dados e limites</summary>
         <ul className="mt-2 list-disc pl-5 space-y-1">
           <li>Exposição: {resumo.variavel}.</li>
           <li>Vizinhança por {metodo.vizinhanca}, {numeroBR(metodo.permutacoes)} permutações e correção {metodo.correcao}.</li>

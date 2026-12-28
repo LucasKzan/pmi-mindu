@@ -20,12 +20,12 @@ export default function GuiaRapido({ aoFechar }) {
         role="dialog"
         aria-modal="true"
         aria-label="Guia"
-        className="w-full max-w-xl max-h-full overflow-y-auto bg-[#fbfdfb] text-[#14231c] border-l-4 border-marca px-6 py-5"
+        className="w-full max-w-xl max-h-full overflow-y-auto bg-painel text-texto border-l-4 border-acao px-6 py-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-xl font-semibold">Guia</h2>
-          <button autoFocus onClick={aoFechar} className="flex items-center gap-1.5 border border-slate-500 rounded px-3 py-0.5 cursor-pointer hover:bg-slate-100">
+          <button autoFocus onClick={aoFechar} className="flex items-center gap-1.5 border border-suave rounded px-3 py-0.5 cursor-pointer hover:bg-realce">
             <Icone nome="fechar" className="w-4 h-4" />
             Fechar
           </button>
@@ -34,14 +34,14 @@ export default function GuiaRapido({ aoFechar }) {
           {TOPICOS.map(([titulo, texto]) => (
             <div key={titulo}>
               <dt className="font-semibold">{titulo}</dt>
-              <dd className="text-slate-700">{texto}</dd>
+              <dd className="text-suave">{texto}</dd>
             </div>
           ))}
         </dl>
-        <p className="mt-4 pt-3 border-t border-slate-300 text-slate-700">
+        <p className="mt-4 pt-3 border-t border-borda text-suave">
           O sistema apoia a decisão. O alerta oficial é o da Defesa Civil: 199.
         </p>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-suave">
           SIGWEB 2.0, por Adrielly Amaral e Lucas Kzan.
         </p>
       </div>

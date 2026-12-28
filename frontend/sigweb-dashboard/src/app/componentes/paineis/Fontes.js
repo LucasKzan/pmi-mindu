@@ -16,23 +16,23 @@ export default function Fontes({ fontes, nivelMindu, ana, rotuloStatus, carregan
   return (
     <div className="px-5 py-4 overflow-y-auto space-y-5 flex-1">
       {fontes ? (
-        <ul className="divide-y divide-slate-300">
+        <ul className="divide-y divide-borda">
           {fontes.map((f) => (
             <li key={f.id} className="py-2.5 flex gap-3">
-              <span className={f.situacao === 'no_ar' ? 'text-[#2f6b1f]' : 'text-[#8a4b00]'}>
+              <span className={f.situacao === 'no_ar' ? 'text-acao' : 'text-alerta'}>
                 <Icone nome={f.situacao === 'no_ar' ? 'ok' : 'alerta'} className="w-5 h-5 mt-0.5" />
               </span>
               <div>
                 <p className="font-semibold">{f.nome}</p>
-                <p className="text-slate-700">
+                <p className="text-suave">
                   {f.tipo}, {SITUACOES[f.situacao] ?? f.situacao}
                   {f.ultima_leitura && `, leitura de ${horaDaLeitura(f.ultima_leitura)}`}
                 </p>
                 {f.id === 'cemaden_mindu' && nivelMindu?.texto && (
-                  <p className="text-slate-700">{nivelMindu.texto} Não entra em nenhum cálculo.</p>
+                  <p className="text-suave">{nivelMindu.texto} Não entra em nenhum cálculo.</p>
                 )}
                 {f.id === 'ana_rio_negro' && ana?.variacao_24h_m != null && (
-                  <p className="text-slate-700">Variação em 24 h: {Math.round(ana.variacao_24h_m * 100)} cm.</p>
+                  <p className="text-suave">Variação em 24 h: {Math.round(ana.variacao_24h_m * 100)} cm.</p>
                 )}
               </div>
             </li>
@@ -42,14 +42,14 @@ export default function Fontes({ fontes, nivelMindu, ana, rotuloStatus, carregan
         <p>Consultando as fontes.</p>
       )}
       <p className="flex flex-wrap items-center gap-3">
-        <button onClick={atualizar} disabled={carregando} className="border border-slate-500 rounded px-3 py-1 cursor-pointer hover:bg-slate-100 disabled:opacity-60">
+        <button onClick={atualizar} disabled={carregando} className="border border-suave rounded px-3 py-1 cursor-pointer hover:bg-realce disabled:opacity-60">
           Atualizar agora
         </button>
-        <span className="text-slate-700">{rotuloStatus}</span>
+        <span className="text-suave">{rotuloStatus}</span>
       </p>
-      <div className="space-y-2 text-slate-700">
-        <p><b className="font-semibold text-black">Alerta de chuva:</b> 15 mm em 1 h ou 30 mm em 24 h. Emergência: 40 mm em 1 h ou 60 mm em 24 h. São critérios exploratórios do projeto, não da Defesa Civil.</p>
-        <p><b className="font-semibold text-black">Rio Negro:</b> 27,50 m para inundação e 29,00 m para inundação severa, cotas do SGB para Manaus.</p>
+      <div className="space-y-2 text-suave">
+        <p><b className="font-semibold text-texto">Alerta de chuva:</b> 15 mm em 1 h ou 30 mm em 24 h. Emergência: 40 mm em 1 h ou 60 mm em 24 h. São critérios exploratórios do projeto, não da Defesa Civil.</p>
+        <p><b className="font-semibold text-texto">Rio Negro:</b> 27,50 m para inundação e 29,00 m para inundação severa, cotas do SGB para Manaus.</p>
         <p>Fonte sem resposta aparece como indisponível. Nenhum valor substituto entra no lugar.</p>
       </div>
     </div>

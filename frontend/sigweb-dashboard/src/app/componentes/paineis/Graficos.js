@@ -16,18 +16,18 @@ function SerieDeCobertura() {
       <svg viewBox="0 0 600 220" className="w-full" role="img" aria-label="Linhas da participação de cada ano, de 1990 a 2022; valores na tabela a seguir">
         {[0, 10, 20, 30, 40].map((v) => (
           <g key={v}>
-            <path d={`M44,${y(v)}H584`} stroke="#d5ddd7" />
-            <text x="36" y={y(v) + 4} textAnchor="end" fontSize="13" fill="#475569">{v}%</text>
+            <path d={`M44,${y(v)}H584`} stroke="var(--color-borda)" />
+            <text x="36" y={y(v) + 4} textAnchor="end" fontSize="13" fill="var(--color-suave)">{v}%</text>
           </g>
         ))}
         {ANOS.map((a) => (
-          <text key={a} x={x(a)} y="212" textAnchor="middle" fontSize="13" fill="#475569">{a}</text>
+          <text key={a} x={x(a)} y="212" textAnchor="middle" fontSize="13" fill="var(--color-suave)">{a}</text>
         ))}
         {COBERTURA.map(([nome, cor, valores]) => (
           <g key={nome}>
             <polyline points={valores.map((v, i) => `${x(ANOS[i])},${y(v)}`).join(' ')} fill="none" stroke={cor} strokeWidth="2.5" />
             {valores.map((v, i) => (
-              <circle key={ANOS[i]} cx={x(ANOS[i])} cy={y(v)} r="5" fill={cor} stroke="#fff" strokeWidth="2">
+              <circle key={ANOS[i]} cx={x(ANOS[i])} cy={y(v)} r="5" fill={cor} stroke="var(--color-painel)" strokeWidth="2">
                 <title>{`${nome}, ${ANOS[i]}: ${v}%`}</title>
               </circle>
             ))}
@@ -36,14 +36,14 @@ function SerieDeCobertura() {
       </svg>
       <table className="w-full text-right">
         <thead>
-          <tr className="border-b border-slate-300">
+          <tr className="border-b border-borda">
             <th className="text-left font-semibold py-1">% da soma dos 4 anos</th>
             {ANOS.map((a) => <th key={a} className="font-semibold">{a}</th>)}
           </tr>
         </thead>
         <tbody>
           {COBERTURA.map(([nome, cor, valores]) => (
-            <tr key={nome} className="border-b border-slate-300">
+            <tr key={nome} className="border-b border-borda">
               <th className="text-left font-medium py-1">
                 <i className="inline-block w-3 h-3 mr-2 rounded-full" style={{ background: cor }} />
                 {nome}
@@ -73,26 +73,26 @@ export default function Graficos({
   return (
     <div id="painel-graficos-exportavel" className="px-5 md:px-8 py-4 overflow-y-auto space-y-5 flex-1 text-base">
       {/* Cabeçalho de Ações e Exportação em Imagem */}
-      <div className="flex items-center justify-between pb-3 border-b border-slate-300">
+      <div className="flex items-center justify-between pb-3 border-b border-borda">
         <div>
-          <span className="text-sm font-semibold text-slate-700 block">
+          <span className="text-sm font-semibold text-texto block">
             Painel Científico &amp; Estatístico
           </span>
-          <h4 className="text-sm font-semibold text-slate-700">
+          <h4 className="text-sm font-semibold text-texto">
             Bacia Hidrográfica do Mindu
           </h4>
         </div>
         {temFiltroAtivo && (
           <button
             onClick={() => verNoMapa()}
-            className="ml-auto mr-2 px-3 py-1.5 bg-[#24503d] hover:bg-mata text-white rounded font-semibold text-sm transition-colors cursor-pointer"
+            className="ml-auto mr-2 px-3 py-1.5 bg-acao hover:bg-topo text-white rounded font-semibold text-sm transition-colors cursor-pointer"
           >
             Ver filtro no mapa
           </button>
         )}
         <button
           onClick={exportarGraficosPNG}
-          className="px-3 py-1.5 bg-[#24503d] hover:bg-mata text-white rounded font-semibold text-sm flex items-center gap-1.5 transition-colors cursor-pointer"
+          className="px-3 py-1.5 bg-acao hover:bg-topo text-white rounded font-semibold text-sm flex items-center gap-1.5 transition-colors cursor-pointer"
           title="Exportar infográfico completo em imagem PNG para anexar diretamente no artigo ou apresentação"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -103,7 +103,7 @@ export default function Graficos({
       </div>
 
       <div>
-        <h4 className="text-sm font-semibold text-slate-700 mb-2">
+        <h4 className="text-sm font-semibold text-texto mb-2">
           Pessoas em Risco por Tipologia (SGB/CPRM)
         </h4>
         <div className="space-y-2.5">
@@ -124,16 +124,16 @@ export default function Graficos({
                   className="cursor-pointer group"
                 >
                   <div className="flex justify-between text-sm mb-1 font-medium">
-                    <span className="text-slate-700 group-hover:text-blue-600 font-semibold">
+                    <span className="text-texto group-hover:text-acao font-semibold">
                       {item.tipologia_principal} ({item.setores} setores)
                     </span>
-                    <span className="font-semibold text-slate-700">
+                    <span className="font-semibold text-texto">
                       {item.pessoas.toLocaleString('pt-BR')} hab. ({pct}%)
                     </span>
                   </div>
-                  <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                  <div className="w-full bg-realce h-2.5 rounded-full overflow-hidden">
                     <div
-                      className="bg-[#2f6b1f] h-full rounded-full transition-all"
+                      className="bg-acao h-full rounded-full transition-all"
                       style={{ width: `${Math.max(pct, 4)}%` }}
                     />
                   </div>
@@ -143,8 +143,8 @@ export default function Graficos({
         </div>
       </div>
 
-      <div className="pt-3 border-t border-slate-100">
-        <h4 className="text-sm font-semibold text-slate-700 mb-2">
+      <div className="pt-3 border-t border-borda">
+        <h4 className="text-sm font-semibold text-texto mb-2">
           Distribuição por Setor da Bacia
         </h4>
         <div className="grid grid-cols-3 gap-2 text-center">
@@ -156,15 +156,15 @@ export default function Graficos({
               }
               className={`p-2.5 rounded border cursor-pointer transition-all ${
                 filtroCurso === c.codigo_curso
-                  ? 'bg-white border-slate-300'
-                  : 'bg-white border-slate-300 hover:border-slate-300'
+                  ? 'bg-campo border-borda'
+                  : 'bg-campo border-borda hover:border-borda'
               }`}
             >
-              <div className="text-sm font-semibold text-slate-700">{c.curso}</div>
-              <div className="text-xl font-semibold text-slate-700 mt-0.5">
+              <div className="text-sm font-semibold text-texto">{c.curso}</div>
+              <div className="text-xl font-semibold text-texto mt-0.5">
                 {c.pessoas.toLocaleString('pt-BR')}
               </div>
-              <div className="text-sm text-slate-700 font-medium">
+              <div className="text-sm text-suave font-medium">
                 moradores ({c.setores} áreas)
               </div>
             </div>
@@ -172,8 +172,8 @@ export default function Graficos({
         </div>
       </div>
 
-      <div className="pt-3 border-t border-slate-100">
-        <h4 className="text-sm font-semibold text-slate-700 mb-2">
+      <div className="pt-3 border-t border-borda">
+        <h4 className="text-sm font-semibold text-texto mb-2">
           Bairros com mais domicílios em área de inundação
         </h4>
         <div className="space-y-2.5">
@@ -188,16 +188,16 @@ export default function Graficos({
                 className="cursor-pointer group"
               >
                 <div className="flex justify-between text-sm mb-1 font-medium">
-                  <span className="text-slate-700 group-hover:text-blue-600 font-semibold">
-                    {b.NOME} <span className="text-sm text-slate-400 font-normal">({b.ZONAS})</span>
+                  <span className="text-texto group-hover:text-acao font-semibold">
+                    {b.NOME} <span className="text-sm text-suave font-normal">({b.ZONAS})</span>
                   </span>
-                  <span className="font-semibold text-slate-700">
+                  <span className="font-semibold text-texto">
                     {b.domicilios_inundacao.toLocaleString('pt-BR')} dom.
                   </span>
                 </div>
-                <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                <div className="w-full bg-realce h-2.5 rounded-full overflow-hidden">
                   <div
-                    className="bg-[#2f6b1f] h-full rounded-full"
+                    className="bg-acao h-full rounded-full"
                     style={{ width: `${Math.max(pct, 3)}%` }}
                   />
                 </div>
@@ -208,82 +208,82 @@ export default function Graficos({
       </div>
 
       {/* BLOCO OFICIAL 1: SÉRIE HISTÓRICA DE SUPRESSÃO VEGETAL E SOLO EXPOSTO (1990-2022) */}
-      <div className="pt-4 border-t-2 border-slate-300 space-y-3">
+      <div className="pt-4 border-t-2 border-borda space-y-3">
         <div>
-          <span className="text-sm font-semibold text-slate-700 block">
+          <span className="text-sm font-semibold text-texto block">
             Série Multitemporal Oficial (Landsat 5/9 &amp; Copernicus DEM — SIRGAS 2000)
           </span>
-          <h4 className="text-sm font-semibold text-slate-700">
+          <h4 className="text-sm font-semibold text-texto">
             Supressão da Vegetação &amp; Solo Exposto na BH Mindu (1990–2022)
           </h4>
-          <p className="text-sm text-slate-700 mt-1 leading-relaxed">
+          <p className="text-sm text-suave mt-1 leading-relaxed">
             Cada linha soma 100%: o valor é a parte daquele ano na soma dos quatro anos analisados. <b>Não é a porcentagem da bacia.</b> A vegetação densa caiu cerca de metade entre 1990 e 2022 (de 37 para 19), cálculo nosso a partir do gráfico do estudo.
           </p>
         </div>
 
-        <div className="bg-white p-3.5 rounded border border-slate-300 space-y-3 text-sm">
+        <div className="bg-campo p-3.5 rounded border border-borda space-y-3 text-sm">
           <SerieDeCobertura />
 
-          <div className="text-sm text-slate-700 pt-1.5 border-t border-slate-300 leading-normal">
+          <div className="text-sm text-suave pt-1.5 border-t border-borda leading-normal">
             <b>Fonte Oficial Auditada:</b> SEMMAS (2019); Vidal, B. (2022 — CREA-AM 0420865525); Vilhena, F. da S. (UFAM, 2023) — <i>Estudo Técnico Projeto Viva Mindu (2024), p. 49–55</i>.
           </div>
         </div>
       </div>
 
       {/* BLOCO OFICIAL 2: DÉFICIT DE SANEAMENTO BÁSICO NA BACIA DO MINDU */}
-      <div className="pt-4 border-t-2 border-slate-300 space-y-3">
+      <div className="pt-4 border-t-2 border-borda space-y-3">
         <div>
-          <span className="text-sm font-semibold text-slate-700 block">
+          <span className="text-sm font-semibold text-texto block">
             Infraestrutura Sanitária &amp; Poluição Hídrica Oficial
           </span>
-          <h4 className="text-sm font-semibold text-slate-700">
+          <h4 className="text-sm font-semibold text-texto">
             Indicadores de Água e Esgoto na Bacia do Mindu
           </h4>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5 text-center text-sm">
-          <div className="p-3 rounded bg-white border border-slate-300">
-            <span className="text-sm font-semibold text-slate-700 block">
+          <div className="p-3 rounded bg-campo border border-borda">
+            <span className="text-sm font-semibold text-texto block">
               Coleta Formal de Esgoto
             </span>
-            <span className="text-2xl font-semibold text-slate-700">20%</span>
-            <span className="block text-sm text-slate-700 mt-1">
+            <span className="text-2xl font-semibold text-texto">20%</span>
+            <span className="block text-sm text-suave mt-1">
               80% sem rede formal (fossas / despejo no igarapé)
             </span>
           </div>
 
-          <div className="p-3 rounded bg-white border border-slate-300">
-            <span className="text-sm font-semibold text-slate-700 block">
+          <div className="p-3 rounded bg-campo border border-borda">
+            <span className="text-sm font-semibold text-texto block">
               Eficiência ETE Timbiras
             </span>
-            <span className="text-2xl font-semibold text-slate-700">50%</span>
-            <span className="block text-sm text-slate-700 mt-1">
+            <span className="text-2xl font-semibold text-texto">50%</span>
+            <span className="block text-sm text-suave mt-1">
               Trata apenas metade do volume coletado na Cidade Nova
             </span>
           </div>
 
-          <div className="p-3 rounded bg-white border border-slate-300">
-            <span className="text-sm font-semibold text-slate-700 block">
+          <div className="p-3 rounded bg-campo border border-borda">
+            <span className="text-sm font-semibold text-texto block">
               Água Potável Contínua
             </span>
-            <span className="text-2xl font-semibold text-slate-700">70%</span>
-            <span className="block text-sm text-slate-700 mt-1">
+            <span className="text-2xl font-semibold text-texto">70%</span>
+            <span className="block text-sm text-suave mt-1">
               20% a 30% com déficit em ocupações irregulares
             </span>
           </div>
 
-          <div className="p-3 rounded bg-slate-100 border border-slate-300">
-            <span className="text-sm font-semibold text-slate-700 block">
+          <div className="p-3 rounded bg-faixa border border-borda">
+            <span className="text-sm font-semibold text-texto block">
               Perdas na Rede de Água
             </span>
-            <span className="text-2xl font-semibold text-slate-700">Até 50%</span>
-            <span className="block text-sm text-slate-700 mt-1">
+            <span className="text-2xl font-semibold text-texto">Até 50%</span>
+            <span className="block text-sm text-suave mt-1">
               Vazamentos, ligações informais e submedição
             </span>
           </div>
         </div>
 
-        <div className="text-sm text-slate-700 bg-white p-2.5 rounded border border-slate-300 leading-normal">
+        <div className="text-sm text-suave bg-campo p-2.5 rounded border border-borda leading-normal">
           <b>Fonte Oficial Auditada:</b> IBGE (Estudos de Impacto Ambiental: BH Mindu, 2021); Águas de Manaus &amp; PROAMA (2022 — ETA Ponta das Lajes 7.200 m³/h + PROAMA 5.500 m³/h); Prefeitura de Manaus (Relatório Técnico ETE Timbiras, 2021); Souza et al. (2020) — <i>Projeto Viva Mindu (2024), p. 14–18</i>.
         </div>
       </div>

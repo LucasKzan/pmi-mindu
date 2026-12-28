@@ -10,7 +10,7 @@ export const metadata = {
   icons: { icon: '/icones/icone-192.png', apple: '/icones/icone-192.png' },
 };
 
-export const viewport = { themeColor: '#0b241b' };
+export const viewport = { themeColor: '#23754c' };
 
 export default function RootLayout({ children }) {
   return (

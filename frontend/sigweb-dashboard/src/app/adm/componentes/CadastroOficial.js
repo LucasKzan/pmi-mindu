@@ -23,28 +23,28 @@ export default function CadastroOficial({
 }) {
   return (
     <div className="p-4 overflow-y-auto space-y-4 flex-1 text-xs">
-      <div className="p-3.5 rounded-xl bg-blue-950 text-white border border-blue-800">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-blue-300 block mb-1">
+      <div className="p-3.5 rounded bg-faixa text-texto border border-borda">
+        <span className="text-xs font-semibold text-acao block mb-1">
           🛡️ Inserção Oficial Direta — Defesa Civil / Administração
         </span>
-        <p className="text-[11px] text-blue-100 leading-relaxed">
+        <p className="text-xs text-suave leading-relaxed">
           Use este formulário para registrar pontos confirmados por equipes de campo. Diferente do formulário público da sociedade, o ponto inserido aqui <b>entra diretamente como APROVADO (Pino Vermelho)</b> no mapa público.
         </p>
       </div>
 
       {msgSucesso && (
-        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold flex justify-between items-center">
+        <div className="p-3 rounded bg-faixa border border-borda text-acao font-semibold flex justify-between items-center">
           <span>{msgSucesso}</span>
-          <button onClick={() => setMsgSucesso('')} className="text-emerald-700">
+          <button onClick={() => setMsgSucesso('')} className="text-acao">
             ✕
           </button>
         </div>
       )}
 
-      <form onSubmit={cadastrarFocoOficialDireto} className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
-        <div className="bg-white p-3 rounded-lg border border-blue-200 space-y-2">
+      <form onSubmit={cadastrarFocoOficialDireto} className="space-y-3 bg-campo p-4 rounded border border-borda">
+        <div className="bg-campo p-3 rounded border border-borda space-y-2">
           <div className="flex items-center justify-between">
-            <span className="font-bold text-slate-800">
+            <span className="font-semibold text-texto">
               1. Coordenada Exata da Ocorrência:
             </span>
             <button
@@ -53,30 +53,30 @@ export default function CadastroOficial({
                 setPickingPoint(true);
                 sendToMap({ type: 'START_PICK_POINT' });
               }}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer"
+              className="bg-acao hover:bg-topo text-white font-semibold px-3 py-1.5 rounded text-xs cursor-pointer"
             >
               🎯 Marcar Ponto no Mapa ao Lado
             </button>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-[10px] font-bold text-slate-500">Latitude:</label>
+              <label className="block text-xs font-semibold text-suave">Latitude:</label>
               <input
                 type="number"
                 step="0.0001"
                 value={oficialLat}
                 onChange={(e) => setOficialLat(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 font-mono"
+                className="placeholder-suave w-full bg-campo border border-borda rounded px-2 py-1 font-mono"
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold text-slate-500">Longitude:</label>
+              <label className="block text-xs font-semibold text-suave">Longitude:</label>
               <input
                 type="number"
                 step="0.0001"
                 value={oficialLng}
                 onChange={(e) => setOficialLng(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 font-mono"
+                className="placeholder-suave w-full bg-campo border border-borda rounded px-2 py-1 font-mono"
               />
             </div>
           </div>
@@ -84,7 +84,7 @@ export default function CadastroOficial({
 
         <div className="grid grid-cols-2 gap-2.5">
           <div>
-            <label className="block font-bold text-slate-700 mb-1">2. Bairro:</label>
+            <label className="block font-semibold text-texto mb-1">2. Bairro:</label>
             <select
               value={oficialBairro}
               onChange={(e) => {
@@ -95,7 +95,7 @@ export default function CadastroOficial({
                   setOficialLng(coordsPorBairro[b][1]);
                 }
               }}
-              className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 font-semibold"
+              className="w-full bg-campo border border-borda rounded px-2.5 py-2 font-semibold"
             >
               {Object.keys(coordsPorBairro).map((b) => (
                 <option key={b} value={b}>
@@ -106,11 +106,11 @@ export default function CadastroOficial({
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">3. Tipo / Severidade:</label>
+            <label className="block font-semibold text-texto mb-1">3. Tipo / Severidade:</label>
             <select
               value={oficialNivel}
               onChange={(e) => setOficialNivel(e.target.value)}
-              className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 font-medium"
+              className="w-full bg-campo border border-borda rounded px-2.5 py-2 font-medium"
             >
               <option value="Água na cintura / Invadiu residência (1m)">
                 🌊 Inundação Severa (~1m)
@@ -129,7 +129,7 @@ export default function CadastroOficial({
         </div>
 
         <div>
-          <label className="block font-bold text-slate-700 mb-1">
+          <label className="block font-semibold text-texto mb-1">
             4. Laudo Sumário da Equipe / Ponto de Referência:
           </label>
           <textarea
@@ -138,14 +138,14 @@ export default function CadastroOficial({
             value={oficialDesc}
             onChange={(e) => setOficialDesc(e.target.value)}
             placeholder="Ex: Equipe em campo constatou transbordamento na margem esquerda do Mindu próximo à ponte..."
-            className="w-full bg-white border border-slate-300 rounded-lg p-2.5"
+            className="placeholder-suave w-full bg-campo border border-borda rounded p-2.5"
           />
         </div>
 
         <button
           type="submit"
           disabled={salvandoOficial}
-          className="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition-colors cursor-pointer"
+          className="w-full py-2.5 rounded bg-acao hover:bg-topo text-white font-semibold transition-colors cursor-pointer"
         >
           {salvandoOficial ? 'Publicando...' : '✅ Publicar Foco Oficial Diretamente no Mapa'}
         </button>

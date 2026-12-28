@@ -3,12 +3,23 @@
 import { useEffect, useState } from 'react';
 import { getApiUrl } from './config';
 
+const DEMORA_MS = 6000;
+const DEMORA_LONGA_MS = 60000;
+
 /**
- * Faixa de aviso exibida quando o backend (API FastAPI) não responde.
+ * Faixa de aviso exibida quando o backend (API FastAPI) não responde ou demora a entregar os dados.
  * Verifica a cada 15 s com um endpoint leve (/api/saude).
+ * esperando: a primeira leitura de chuva e nível do rio ainda não chegou.
  */
-export default function BackendStatusBanner() {
+export default function BackendStatusBanner({ esperando }) {
   const [offline, setOffline] = useState(false);
+  const [demora, setDemora] = useState(0);
+
+  useEffect(() => {
+    if (!esperando) return undefined;
+    const avisos = [DEMORA_MS, DEMORA_LONGA_MS].map((ms) => setTimeout(() => setDemora(ms), ms));
+    return () => avisos.forEach(clearTimeout);
+  }, [esperando]);
 
   useEffect(() => {
     let ativo = true;
@@ -32,14 +43,18 @@ export default function BackendStatusBanner() {
     };
   }, []);
 
-  if (!offline) return null;
+  if (!offline && !(esperando && demora)) return null;
 
   return (
     <div
-      role="alert"
-      className="shrink-0 w-full bg-white text-slate-900 text-sm font-medium px-4 py-1.5 text-center"
+      role="status"
+      className="shrink-0 w-full bg-aviso text-texto text-sm font-medium px-4 py-1.5 text-center"
     >
-      Conectando ao servidor. Na primeira visita isso pode levar até 1 minuto.
+      {demora >= DEMORA_LONGA_MS && esperando
+        ? 'O servidor está demorando mais que o normal. O mapa e os setores já podem ser usados.'
+        : esperando
+          ? 'Carregando chuva e nível do rio. Na primeira visita isso pode levar até 1 minuto.'
+          : 'Sem conexão com o servidor. Tentando de novo.'}
     </div>
   );
 }

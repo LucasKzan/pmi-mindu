@@ -70,9 +70,9 @@ export default function LinhaDoTempo({ series, previsao, estacao, escolherEstaca
   const total = medidas.reduce((a, v) => a + (v ?? 0), 0);
 
   return (
-    <div className="relative bg-musgo border-t border-borda px-4.5 pt-2 pb-1.5 shrink-0">
+    <div className="relative bg-faixa border-t border-borda px-4.5 pt-2 pb-1.5 shrink-0">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-        <h2 className="text-lg font-semibold text-apoio">
+        <h2 className="text-lg font-semibold text-suave">
           Chuva por hora
           {serie && (
             <>
@@ -81,7 +81,7 @@ export default function LinhaDoTempo({ series, previsao, estacao, escolherEstaca
                 aria-label="Pluviômetro"
                 value={serie.id}
                 onChange={(e) => escolherEstacao(Number(e.target.value))}
-                className="bg-musgo text-white border-b border-borda cursor-pointer"
+                className="bg-faixa text-texto border-b border-borda cursor-pointer"
               >
                 {series.map((s) => (
                   <option key={s.id} value={s.id}>{s.nome}</option>
@@ -102,19 +102,19 @@ export default function LinhaDoTempo({ series, previsao, estacao, escolherEstaca
               aria-pressed={janelaHoras === hJanela}
               className={`px-2 py-0.5 rounded border cursor-pointer transition-colors ${
                 janelaHoras === hJanela
-                  ? 'bg-folha text-white border-marca font-semibold'
-                  : 'border-borda text-apoio hover:text-white hover:bg-folha'
+                  ? 'bg-realce text-texto border-acao font-semibold'
+                  : 'border-borda text-suave hover:text-texto hover:bg-realce'
               }`}
             >
               {hJanela} h
             </button>
           ))}
         </div>
-        <span className="flex items-center gap-2 text-[0.94rem] text-apoio">
-          <i className="w-3.5 h-3.5 bg-agua" /> Medida (CEMADEN)
+        <span className="flex items-center gap-2 text-[0.94rem] text-suave">
+          <i className="w-3.5 h-3.5 bg-chuva" /> Medida (CEMADEN)
         </span>
-        <span className="flex items-center gap-2 text-[0.94rem] text-apoio">
-          <svg width="14" height="14" aria-hidden="true"><rect width="14" height="14" fill="url(#prevista)" stroke="#3987e5" /></svg> Prevista (modelo Open-Meteo)
+        <span className="flex items-center gap-2 text-[0.94rem] text-suave">
+          <svg width="14" height="14" aria-hidden="true"><rect width="14" height="14" fill="url(#prevista)" stroke="var(--color-chuva)" /></svg> Prevista (modelo Open-Meteo)
         </span>
       </div>
       <svg
@@ -128,14 +128,14 @@ export default function LinhaDoTempo({ series, previsao, estacao, escolherEstaca
       >
         <defs>
           <pattern id="prevista" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="6" height="6" fill="#10305a" />
-            <path d="M0,0V6" stroke="#8dbbf0" strokeWidth="2.5" />
+            <rect width="6" height="6" fill="var(--color-painel)" />
+            <path d="M0,0V6" stroke="var(--color-chuva)" strokeWidth="2.5" />
           </pattern>
         </defs>
-        <g className="fill-apoio text-sm">
+        <g className="fill-suave text-sm">
           {grade.map((v) => (
             <g key={v}>
-              <path d={`M${ESQUERDA},${y(v)}H${w}`} stroke="#265c47" />
+              <path d={`M${ESQUERDA},${y(v)}H${w}`} stroke="var(--color-borda)" />
               <text x="0" y={y(v) + 5}>{v} mm</text>
             </g>
           ))}
@@ -154,26 +154,26 @@ export default function LinhaDoTempo({ series, previsao, estacao, escolherEstaca
           <text x={x(totalN)} y={h - 6} textAnchor="end">em 24 h</text>
         </g>
         {valores.map((v, i) =>
-          v > 0 ? <path key={i} d={barra(v, i)} fill={i < medidasN ? '#3987e5' : 'url(#prevista)'} stroke={i < medidasN ? undefined : '#3987e5'} /> : null
+          v > 0 ? <path key={i} d={barra(v, i)} fill={i < medidasN ? 'var(--color-chuva)' : 'url(#prevista)'} stroke={i < medidasN ? undefined : 'var(--color-chuva)'} /> : null
         )}
         {!serie && (
-          <text x={x(medidasN / 2)} y={h / 2} textAnchor="middle" className="fill-[#cfd8d3] text-lg">
+          <text x={x(medidasN / 2)} y={h / 2} textAnchor="middle" className="fill-suave text-lg">
             {carregando ? 'Carregando medições do CEMADEN...' : 'Sem medição do CEMADEN'}
           </text>
         )}
         {semPrevisao && (
-          <text textAnchor="middle" className="fill-[#cfd8d3] text-sm">
+          <text textAnchor="middle" className="fill-suave text-sm">
             <tspan x={x(medidasN + 12)} y={h / 2 - 8}>{carregandoPrevisao ? 'Carregando' : 'Sem'}</tspan>
             <tspan x={x(medidasN + 12)} y={h / 2 + 10}>previsão</tspan>
           </text>
         )}
-        <path d={`M${ESQUERDA},${base}H${w}`} stroke="#4b7562" />
-        <path d={`M${x(medidasN)},0V${base}`} stroke="#fff" strokeWidth="2" />
-        <text x={x(medidasN)} y={h - 6} textAnchor="middle" className="fill-white font-semibold">agora</text>
+        <path d={`M${ESQUERDA},${base}H${w}`} stroke="var(--color-suave)" />
+        <path d={`M${x(medidasN)},0V${base}`} stroke="var(--color-texto)" strokeWidth="2" />
+        <text x={x(medidasN)} y={h - 6} textAnchor="middle" className="fill-texto font-semibold">agora</text>
       </svg>
       {dica && (
         <div
-          className="absolute top-9 pointer-events-none -translate-x-1/2 bg-white text-mata rounded px-2.5 py-1 whitespace-nowrap"
+          className="absolute top-9 pointer-events-none -translate-x-1/2 bg-campo text-texto border border-borda rounded px-2.5 py-1 whitespace-nowrap"
           style={{ left: `clamp(7rem, ${(x(indice + 0.5) / w) * 100}%, calc(100% - 7rem))` }}
         >
           <b className="font-semibold">{dica.valor === null ? 'sem dado' : `${numeroBR(dica.valor)} mm`}</b>

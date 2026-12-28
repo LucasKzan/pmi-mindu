@@ -10,13 +10,13 @@ export default function Painel({ tela, irPara, aoFechar, children }) {
   return (
     <section
       aria-label={TITULOS[tela]}
-      className={`bg-[#fbfdfb] text-[#14231c] flex flex-col z-30 border-marca max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:border-t-4 md:border-l-4 ${
+      className={`bg-painel text-texto flex flex-col z-30 border-acao max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:border-t-4 md:border-l-4 ${
         aoLado ? 'max-md:h-[62%] md:w-[26rem] md:shrink-0' : 'max-md:top-0 md:absolute md:inset-0'
       }`}
     >
-      <div className={`flex flex-wrap items-center gap-x-5 gap-y-1 px-5 pt-3 pb-2 border-b border-slate-300 shrink-0 ${aoLado ? '' : 'md:px-8'}`}>
+      <div className={`flex flex-wrap items-center gap-x-5 gap-y-1 px-5 pt-3 pb-2 border-b border-borda shrink-0 ${aoLado ? '' : 'md:px-8'}`}>
         <h2 className="text-xl font-semibold mr-auto">{TITULOS[tela]}</h2>
-        <button onClick={aoFechar} title="Voltar à situação (Esc)" className="flex items-center gap-1.5 border border-slate-500 rounded px-3 py-0.5 cursor-pointer hover:bg-slate-100">
+        <button onClick={aoFechar} title="Voltar à situação (Esc)" className="flex items-center gap-1.5 border border-suave rounded px-3 py-0.5 cursor-pointer hover:bg-realce">
           <Icone nome="fechar" className="w-4 h-4" />
           Fechar
         </button>
@@ -27,7 +27,7 @@ export default function Painel({ tela, irPara, aoFechar, children }) {
                 key={id}
                 onClick={() => irPara(id)}
                 aria-current={id === tela ? 'page' : undefined}
-                className={`py-1 border-b-3 cursor-pointer ${id === tela ? 'border-[#2f6b1f] font-semibold' : 'border-transparent text-slate-600 hover:text-black'}`}
+                className={`py-1 border-b-3 cursor-pointer ${id === tela ? 'border-acao font-semibold' : 'border-transparent text-suave hover:text-texto'}`}
               >
                 {nome}
               </button>

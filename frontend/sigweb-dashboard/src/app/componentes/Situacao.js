@@ -7,11 +7,11 @@ import Icone from './Icone';
 const NIVEIS = {
   red: ['Emergência', 'alerta', 'text-emerg'],
   amber: ['Alerta', 'alerta', 'text-alerta'],
-  emerald: ['Monitoramento', 'ok', 'text-[#8ce0ae]'],
-  slate: ['Dados incompletos', 'duvida', 'text-[#cfd8d3]'],
+  emerald: ['Monitoramento', 'ok', 'text-acao'],
+  slate: ['Dados incompletos', 'duvida', 'text-suave'],
 };
 const MOSTRAR = 5;
-const ELO = 'text-apoio text-[0.94rem] underline underline-offset-3 py-1.5 cursor-pointer hover:text-white';
+const ELO = 'text-suave text-[0.94rem] underline underline-offset-3 py-1.5 cursor-pointer hover:text-texto';
 
 const temAgua = (s) => /enchente|inunda|alaga/i.test(s.tipologia_principal);
 const nomeCurto = (local) => local.split(' - ')[0].split('. ')[0];
@@ -33,9 +33,9 @@ const tendencia = (v) => (v == null ? '' : v >= 0.01 ? 'subindo' : v <= -0.01 ? 
 function Leitura({ nome, antes, valor, prevista }) {
   return (
     <div className="flex items-baseline gap-2 py-1">
-      <dt className="flex-1 text-apoio">{nome}</dt>
-      <dd className={`text-[1.4rem] leading-tight ${prevista ? 'text-[#cfe0f5]' : 'font-semibold'}`}>
-        {antes && <small className="text-[0.94rem] font-medium text-apoio">{antes} </small>}
+      <dt className="flex-1 text-suave">{nome}</dt>
+      <dd className={`text-[1.4rem] leading-tight ${prevista ? 'text-chuva' : 'font-semibold'}`}>
+        {antes && <small className="text-[0.94rem] font-medium text-suave">{antes} </small>}
         {valor}
       </dd>
     </div>
@@ -48,24 +48,24 @@ function Grupo({ grau, setores, setorAberto, abrirSetor, verLaudo }) {
     <>
       <h3 className={`flex justify-between text-[0.94rem] font-semibold mt-3 mb-0.5 ${grau === 'Muito alto' ? 'text-emerg' : 'text-alerta'}`}>
         Risco {grau.toLowerCase()}
-        <span className="text-apoio font-medium">pessoas</span>
+        <span className="text-suave font-medium">pessoas</span>
       </h3>
       <ol className="-mx-4.5">
         {setores.map((s) => {
           const aberto = setorAberto === s.cod_setor;
           return (
-            <li key={s.cod_setor} className={`border-l-4 ${aberto ? 'bg-folha border-marca' : 'border-transparent'}`}>
+            <li key={s.cod_setor} className={`border-l-4 ${aberto ? 'bg-realce border-acao' : 'border-transparent'}`}>
               <button
                 onClick={() => abrirSetor(aberto ? null : s)}
                 aria-expanded={aberto}
-                className="w-full flex gap-3 pl-3.5 pr-4.5 py-1.5 text-left cursor-pointer hover:bg-folha"
+                className="w-full flex gap-3 pl-3.5 pr-4.5 py-1.5 text-left cursor-pointer hover:bg-realce"
               >
                 <strong className={`flex-1 min-w-0 font-semibold ${aberto ? '' : 'truncate'}`}>{nomeCurto(limparTextoSgb(s.local))}</strong>
                 <span>{numeroBR(s.pessoas)}</span>
               </button>
               {aberto && (
                 <div className="pl-3.5 pr-4.5 pb-2.5 space-y-1">
-                  <p className="text-apoio">
+                  <p className="text-suave">
                     <span className="capitalize">{limparTextoSgb(s.bairro).toLowerCase()}</span>, {s.tipologia_principal.toLowerCase()}, {plural(s.edificacoes, 'edificação', 'edificações')}.
                   </p>
                   <p>{temAgua(s) ? 'Verificar bueiros e travessias do igarapé.' : 'Vistoriar encosta e moradias.'}</p>
@@ -102,16 +102,16 @@ export default function Situacao({
   emitirBoletim,
 }) {
   const [todos, setTodos] = useState(false);
-  const [nome, icone, cor] = NIVEIS[situacao?.cor_alerta] ?? [falhou ? 'Sem conexão' : 'Carregando', 'duvida', 'text-[#cfd8d3]'];
+  const [nome, icone, cor] = NIVEIS[situacao?.cor_alerta] ?? [falhou ? 'Sem conexão' : 'Carregando', 'duvida', 'text-suave'];
   const visiveis = todos ? setores : setores.slice(0, MOSTRAR);
   const doGrau = (grau) => visiveis.filter((s) => (s.grau_risco.toLowerCase() === 'muito alto') === (grau === 'Muito alto'));
   const comum = { setorAberto, abrirSetor, verLaudo };
   const situacaoAr = { red: 'Crítico', amber: 'Moderado', green: 'Bom' }[ar?.online ? ar.cor : ''];
 
   return (
-    <aside className="md:w-[21.25rem] md:shrink-0 md:border-l md:overflow-y-auto bg-floresta border-borda [scrollbar-width:thin] scheme-dark">
+    <aside className="md:w-[21.25rem] md:shrink-0 md:border-l md:overflow-y-auto bg-painel border-borda [scrollbar-width:thin]">
       <section className="px-4.5 py-3.5">
-        <h2 className="text-lg font-semibold text-apoio">Agora</h2>
+        <h2 className="text-lg font-semibold text-suave">Agora</h2>
         <p className={`flex items-center gap-2.5 text-[2rem] leading-tight font-bold mb-1 ${cor}`}>
           <Icone nome={icone} />
           {nome}
@@ -133,7 +133,7 @@ export default function Situacao({
       </section>
 
       <section className="px-4.5 py-3.5 border-t border-borda">
-        <h2 className="text-lg font-semibold text-apoio">Onde olhar primeiro</h2>
+        <h2 className="text-lg font-semibold text-suave">Onde olhar primeiro</h2>
         {setores.length ? (
           <>
             <Grupo grau="Muito alto" setores={doGrau('Muito alto')} {...comum} />
@@ -145,7 +145,7 @@ export default function Situacao({
             )}
           </>
         ) : (
-          <p className="text-apoio mt-1.5">{!situacao && !falhou
+          <p className="text-suave mt-1.5">{!situacao && !falhou
               ? 'Carregando.'
               : !situacao || situacao.cor_alerta === 'slate'
               ? 'Sem dados suficientes, não há lista.'
@@ -165,11 +165,11 @@ export default function Situacao({
 
       {!setores.length && !emSimulacao && (
         <section className="px-4.5 py-3.5 border-t border-borda space-y-2.5">
-          <h2 className="text-lg font-semibold text-apoio">Panorama da bacia</h2>
+          <h2 className="text-lg font-semibold text-suave">Panorama da bacia</h2>
 
           <div className="space-y-0.5 text-[0.94rem]">
             <p className="font-semibold">Condições em Manaus</p>
-            <p className="text-apoio">
+            <p className="text-suave">
               {meteo?.temperatura_c != null ? comUnidade(meteo.temperatura_c, ' °C') : situacao || falhou ? 'Temperatura indisponível' : 'Carregando temperatura'}
               {situacaoAr && ` · Ar: ${situacaoAr}${ar?.pm2_5 != null ? ` (PM2.5 ${comUnidade(ar.pm2_5, ' µg/m³')})` : ''}`}
               {' '}<small>(modelo)</small>
@@ -178,7 +178,7 @@ export default function Situacao({
 
           <div className="space-y-0.5 text-[0.94rem]">
             <p className="font-semibold">Ciência cidadã</p>
-            <p className="text-apoio">
+            <p className="text-suave">
               {relatosCount > 0
                 ? plural(relatosCount, 'relato validado no mapa', 'relatos validados no mapa')
                 : 'Nenhum relato ativo no mapa agora.'}
@@ -190,7 +190,7 @@ export default function Situacao({
 
           <div className="space-y-0.5 text-[0.94rem]">
             <p className="font-semibold">Acervo de referência</p>
-            <p className="text-apoio">
+            <p className="text-suave">
               64,85 km² · {resumo?.total_setores_risco ?? 79} setores SGB · 175,3 km de drenagem
             </p>
             <div className="flex gap-4">

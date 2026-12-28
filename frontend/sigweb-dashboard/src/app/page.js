@@ -313,8 +313,8 @@ export default function Dashboard() {
     emitirBoletimPDF({ resumo: analytics?.resumo, situacao, setoresFiltrados, totaisFiltrados, emSimulacao, descricaoCenario });
 
   return (
-    <div className="flex flex-col h-dvh w-full bg-mata text-[#f1f7f3] font-medium tabular-nums overflow-hidden">
-      <BackendStatusBanner />
+    <div className="flex flex-col h-dvh w-full bg-painel text-texto font-medium tabular-nums overflow-hidden">
+      <BackendStatusBanner esperando={!telemetria && !falhou} />
 
       <BarraSuperior
         meteo={meteo}
@@ -347,9 +347,9 @@ export default function Dashboard() {
                 )}
                 <BuscaBairro setores={analytics?.setores_risco} aoEscolher={navegarParaBairro} aoLimpar={() => sendToMap({ type: 'LIMPAR_BAIRRO' })} />
                 {pickingPointOnMap && (
-                  <div role="status" className="absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-white text-mata px-4 py-2 rounded border-2 border-mata flex items-center gap-3">
+                  <div role="status" className="absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-campo text-texto px-4 py-2 rounded border-2 border-acao flex items-center gap-3">
                     Clique no mapa, na rua alagada.
-                    <button onClick={relato.cancelarMarcacao} className="border border-mata rounded px-3 cursor-pointer hover:bg-slate-200">
+                    <button onClick={relato.cancelarMarcacao} className="border border-acao rounded px-3 cursor-pointer hover:bg-realce">
                       Cancelar
                     </button>
                   </div>

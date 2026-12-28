@@ -54,15 +54,15 @@ export default function Auditoria({ fetchAdm }) {
   return (
     <div className="p-4 overflow-y-auto space-y-3 flex-1 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="font-extrabold text-slate-800 uppercase text-[11px]">🔎 Auditoria do painel</h4>
+        <h4 className="font-semibold text-texto text-xs">🔎 Auditoria do painel</h4>
         <div className="flex gap-1 flex-wrap">
           {FILTROS.map(([valor, rotulo]) => (
             <button
               key={rotulo}
               type="button"
               onClick={() => setFiltro(valor)}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
-                filtro === valor ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-300 hover:bg-slate-100'
+              className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer ${
+                filtro === valor ? 'bg-acao text-white' : 'bg-campo text-suave border border-borda hover:bg-realce'
               }`}
             >
               {rotulo}
@@ -71,26 +71,26 @@ export default function Auditoria({ fetchAdm }) {
         </div>
       </div>
 
-      {carregando && <p className="text-slate-500">Carregando...</p>}
+      {carregando && <p className="text-suave">Carregando...</p>}
       {!carregando && resultado.erro && (
-        <p role="alert" className="font-bold text-red-800">Não foi possível carregar a auditoria.</p>
+        <p role="alert" className="font-semibold text-emerg">Não foi possível carregar a auditoria.</p>
       )}
       {!carregando && !resultado.erro && resultado.eventos.length === 0 && (
-        <p className="text-slate-500">Nenhuma ação registrada neste filtro.</p>
+        <p className="text-suave">Nenhuma ação registrada neste filtro.</p>
       )}
 
       {!carregando && (
         <ul className="space-y-1.5">
           {resultado.eventos.map((e) => (
-            <li key={e.id} className="p-2.5 rounded-lg bg-white border border-slate-200">
+            <li key={e.id} className="p-2.5 rounded bg-campo border border-borda">
               <div className="flex justify-between gap-2">
-                <span className={`font-bold ${e.acao === 'LOGIN_RECUSADO' ? 'text-red-700' : 'text-slate-800'}`}>
+                <span className={`font-semibold ${e.acao === 'LOGIN_RECUSADO' ? 'text-emerg' : 'text-texto'}`}>
                   {NOMES[e.acao] || e.acao}
                 </span>
-                <span className="text-[10px] text-slate-500 whitespace-nowrap">{quando(e.data)}</span>
+                <span className="text-xs text-suave whitespace-nowrap">{quando(e.data)}</span>
               </div>
               {(e.detalhe || (e.ip && e.ip !== '?')) && (
-                <p className="text-[11px] text-slate-600 break-words">
+                <p className="text-xs text-suave break-words">
                   {e.detalhe}
                   {e.ip && e.ip !== '?' ? `${e.detalhe ? ' · ' : ''}rede ${e.ip}` : ''}
                 </p>

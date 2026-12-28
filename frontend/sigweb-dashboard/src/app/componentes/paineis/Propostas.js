@@ -44,7 +44,7 @@ export default function Propostas({ sugestaoAtiva = null, aoEscolherSugestao = (
 
       <div className="space-y-2">
         <table className="w-full">
-          <caption className="text-left text-slate-700 pb-1">Microbacias por classe</caption>
+          <caption className="text-left text-suave pb-1">Microbacias por classe</caption>
           <tbody>
             {Object.entries(classes).map(([nome, total]) => {
               const cor = CORES_CLASSE[nome] || COR_SEM_NOTA;
@@ -75,7 +75,7 @@ export default function Propostas({ sugestaoAtiva = null, aoEscolherSugestao = (
           </tbody>
         </table>
         {semNota > 0 && (
-          <p className="text-slate-700 flex items-start gap-2">
+          <p className="text-suave flex items-start gap-2">
             <span
               className="inline-block w-3 h-3 mt-1 shrink-0 border border-[#6b6472]"
               style={{ background: COR_SEM_NOTA }}
@@ -90,7 +90,7 @@ export default function Propostas({ sugestaoAtiva = null, aoEscolherSugestao = (
 
       <div className="space-y-2">
         <div className="flex items-baseline justify-between gap-2">
-          <p className="text-slate-700">O que verificar, e em quantas microbacias</p>
+          <p className="text-suave">O que verificar, e em quantas microbacias</p>
           {sugestaoAtiva && (
             <button
               type="button"
@@ -101,8 +101,8 @@ export default function Propostas({ sugestaoAtiva = null, aoEscolherSugestao = (
             </button>
           )}
         </div>
-        <p className="text-sm text-slate-600">Clique em uma sugestão para destacar as microbacias no mapa.</p>
-        <ul className="border-y border-slate-200 divide-y divide-slate-200">
+        <p className="text-sm text-suave">Clique em uma sugestão para destacar as microbacias no mapa.</p>
+        <ul className="border-y border-borda divide-y divide-borda">
           {sugestoes.map((s) => {
             const ativa = sugestaoAtiva === s.texto;
             return (
@@ -128,12 +128,12 @@ export default function Propostas({ sugestaoAtiva = null, aoEscolherSugestao = (
           })}
         </ul>
       </div>
-      <p className="text-slate-700">
+      <p className="text-suave">
         Uma microbacia entra quando o componente está no terço mais alto da própria bacia. É uma comparação entre elas, não um limite de gravidade.
       </p>
 
-      <details className="border-t border-slate-300 pt-3 text-slate-700">
-        <summary className="cursor-pointer font-semibold text-black">Método, dados e limites</summary>
+      <details className="border-t border-borda pt-3 text-suave">
+        <summary className="cursor-pointer font-semibold text-texto">Método, dados e limites</summary>
         <ul className="mt-2 list-disc pl-5 space-y-1">
           <li>Método: {resumo.referencia_metodo}. O cálculo usa os dados do projeto, não os valores publicados.</li>
           <li>IVA é a média de três partes de 0 a 1: área com NDVI abaixo de 0,30, área a até 100 m da drenagem e declividade dividida por 45%.</li>

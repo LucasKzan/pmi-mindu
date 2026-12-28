@@ -7,7 +7,7 @@ import Icone from './Icone';
 
 const BAIRROS = Object.keys(coordsPorBairro);
 
-/** Busca de bairro flutuante sobre o mapa (Opção 1 — Escuro Translúcido) */
+/** Busca de bairro flutuante sobre o mapa */
 export default function BuscaBairro({ setores, aoEscolher, aoLimpar }) {
   const [texto, setTexto] = useState('');
   const [escolhido, setEscolhido] = useState(null); // continua no campo enquanto o contorno está no mapa
@@ -96,8 +96,8 @@ export default function BuscaBairro({ setores, aoEscolher, aoLimpar }) {
       onKeyDown={aoTeclar}
     >
       <div className="relative">
-        <div className="bg-[#081c15]/92 backdrop-blur-md text-[#f1f7f3] border border-[#24503d] rounded-lg shadow-lg flex items-center focus-within:border-[#a5d13a] focus-within:ring-2 focus-within:ring-[#a5d13a]/35 transition-colors">
-          <Icone nome="busca" className="w-4 h-4 text-[#a5d13a] ml-3" />
+        <div className="bg-painel text-texto border border-borda rounded-lg shadow-lg flex items-center focus-within:border-acao focus-within:ring-2 focus-within:ring-acao/35 transition-colors">
+          <Icone nome="busca" className="w-4 h-4 text-acao ml-3" />
           <input
             type="text"
             role="combobox"
@@ -117,14 +117,14 @@ export default function BuscaBairro({ setores, aoEscolher, aoLimpar }) {
             }}
             placeholder="Buscar bairro na bacia"
             aria-label="Buscar bairro na Bacia do Mindu"
-            className="w-full bg-transparent px-2.5 py-2 text-sm text-[#f1f7f3] placeholder-[#b3cbbf]/80 rounded-lg outline-none"
+            className="w-full bg-transparent px-2.5 py-2 text-sm text-texto placeholder-suave rounded-lg outline-none"
           />
           {texto && (
             <button
               type="button"
               onClick={limpar}
               aria-label="Limpar busca"
-              className="px-2.5 py-2 text-[#b3cbbf] hover:text-white cursor-pointer transition-colors"
+              className="px-2.5 py-2 text-suave hover:text-texto cursor-pointer transition-colors"
             >
               <Icone nome="fechar" className="w-4 h-4" />
             </button>
@@ -138,7 +138,7 @@ export default function BuscaBairro({ setores, aoEscolher, aoLimpar }) {
               id="lista-bairros-mindu"
               role="listbox"
               aria-label="Bairros da bacia do Mindu"
-              className="absolute top-full left-0 right-0 mt-1.5 bg-[#081c15]/96 backdrop-blur-md text-[#f1f7f3] border border-[#24503d] rounded-lg shadow-2xl z-20 max-h-64 overflow-y-auto divide-y divide-[#24503d]/45 [scrollbar-width:thin] scheme-dark"
+              className="absolute top-full left-0 right-0 mt-1.5 bg-painel text-texto border border-borda rounded-lg shadow-2xl z-20 max-h-64 overflow-y-auto divide-y divide-borda/50 [scrollbar-width:thin]"
             >
               {encontrados.map((b, idx) => {
                 const qtd = contagemPorBairro.get(normalizarBusca(b)) || 0;
@@ -156,15 +156,15 @@ export default function BuscaBairro({ setores, aoEscolher, aoLimpar }) {
                     onClick={() => escolher(b)}
                     className={`w-full px-3 py-2 text-left text-sm flex items-center justify-between gap-2 cursor-pointer transition-colors border-l-2 ${
                       idx === ativo
-                        ? 'bg-[#0f2b20] border-[#a5d13a] text-white'
+                        ? 'bg-realce border-acao text-texto'
                         : b === escolhido
-                          ? 'bg-[#0f2b20]/70 border-[#a5d13a]/70 text-white'
-                          : 'border-transparent hover:bg-[#0f2b20] hover:border-[#a5d13a]'
+                          ? 'bg-realce/70 border-acao/70 text-texto'
+                          : 'border-transparent hover:bg-realce hover:border-acao'
                     }`}
                   >
                     <span className="truncate font-medium">{formatarNomeBairro(b)}</span>
                     {qtd > 0 && (
-                      <span className="text-xs text-[#b3cbbf] shrink-0">
+                      <span className="text-xs text-suave shrink-0">
                         {plural(qtd, 'setor', 'setores')}
                       </span>
                     )}
@@ -172,7 +172,7 @@ export default function BuscaBairro({ setores, aoEscolher, aoLimpar }) {
                 );
               })}
               {encontrados.length === 0 && (
-                <p className="px-3 py-2.5 text-sm text-[#b3cbbf]">
+                <p className="px-3 py-2.5 text-sm text-suave">
                   Nenhum bairro encontrado.
                 </p>
               )}

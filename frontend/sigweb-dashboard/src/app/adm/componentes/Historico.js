@@ -10,16 +10,16 @@ export default function Historico({
   return (
     <div className="p-4 overflow-y-auto space-y-3 flex-1 text-xs">
       <div className="flex items-center justify-between">
-        <h4 className="font-extrabold text-slate-800 uppercase text-[11px]">📈 Histórico de Relatos</h4>
+        <h4 className="font-semibold text-texto text-xs">📈 Histórico de Relatos</h4>
         <div className="flex gap-1">
           {[7, 30, 90].map((d) => (
             <button
               key={d}
               onClick={() => setHistDias(d)}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
+              className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer ${
                 histDias === d
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-white text-slate-600 border border-slate-300 hover:bg-slate-100'
+                  ? 'bg-acao text-white'
+                  : 'bg-campo text-suave border border-borda hover:bg-realce'
               }`}
             >
               {d} dias
@@ -31,22 +31,22 @@ export default function Historico({
       {historico && (
         <>
           <div className="grid grid-cols-3 gap-2">
-            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
-              <div className="text-lg font-extrabold text-slate-900">{historico.total}</div>
-              <div className="text-[10px] text-slate-500 uppercase font-bold">Relatos</div>
+            <div className="p-2.5 rounded bg-campo border border-borda text-center">
+              <div className="text-lg font-semibold text-texto">{historico.total}</div>
+              <div className="text-xs text-suave font-semibold">Relatos</div>
             </div>
-            <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
-              <div className="text-lg font-extrabold text-emerald-700">{historico.por_status?.APROVADO || 0}</div>
-              <div className="text-[10px] text-slate-500 uppercase font-bold">Aprovados</div>
+            <div className="p-2.5 rounded bg-faixa border border-borda text-center">
+              <div className="text-lg font-semibold text-acao">{historico.por_status?.APROVADO || 0}</div>
+              <div className="text-xs text-suave font-semibold">Aprovados</div>
             </div>
-            <div className="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-center">
-              <div className="text-lg font-extrabold text-sky-700">{historico.disparos_telegram}</div>
-              <div className="text-[10px] text-slate-500 uppercase font-bold">Disparos TG</div>
+            <div className="p-2.5 rounded bg-faixa border border-borda text-center">
+              <div className="text-lg font-semibold text-acao">{historico.disparos_telegram}</div>
+              <div className="text-xs text-suave font-semibold">Disparos TG</div>
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-white border border-slate-200">
-            <span className="text-[10px] font-bold text-slate-600 uppercase block mb-2">Relatos por dia</span>
+          <div className="p-3 rounded bg-campo border border-borda">
+            <span className="text-xs font-semibold text-suave block mb-2">Relatos por dia</span>
             <div className="flex items-end gap-px h-24">
               {historico.por_dia.map((p) => {
                 const max = Math.max(1, ...historico.por_dia.map((x) => x.total));
@@ -54,33 +54,33 @@ export default function Historico({
                   <div
                     key={p.dia}
                     title={`${p.dia}: ${p.total}`}
-                    className="flex-1 bg-blue-500 hover:bg-blue-700 rounded-t-sm min-h-[2px]"
+                    className="flex-1 bg-acao hover:bg-topo rounded-t-sm min-h-[2px]"
                     style={{ height: `${Math.max(2, (p.total / max) * 100)}%`, opacity: p.total ? 1 : 0.25 }}
                   />
                 );
               })}
             </div>
-            <div className="flex justify-between text-[9px] text-slate-400 mt-1">
+            <div className="flex justify-between text-xs text-suave mt-1">
               <span>{historico.por_dia[0]?.dia}</span>
               <span>{historico.por_dia[historico.por_dia.length - 1]?.dia}</span>
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5">
-            <span className="text-[10px] font-bold text-slate-600 uppercase block">Bairros com mais relatos</span>
+          <div className="p-3 rounded bg-campo border border-borda space-y-1.5">
+            <span className="text-xs font-semibold text-suave block">Bairros com mais relatos</span>
             {historico.por_bairro.length === 0 && (
-              <span className="text-slate-400">Sem relatos no período.</span>
+              <span className="text-suave">Sem relatos no período.</span>
             )}
             {historico.por_bairro.map((b) => (
               <div key={b.bairro} className="flex items-center gap-2">
-                <span className="w-40 truncate text-[11px] font-semibold text-slate-700">{b.bairro}</span>
-                <div className="flex-1 bg-slate-100 rounded h-2.5">
+                <span className="w-40 truncate text-xs font-semibold text-texto">{b.bairro}</span>
+                <div className="flex-1 bg-faixa rounded h-2.5">
                   <div
-                    className="bg-red-500 h-2.5 rounded"
+                    className="bg-acao h-2.5 rounded"
                     style={{ width: `${(b.total / historico.por_bairro[0].total) * 100}%` }}
                   />
                 </div>
-                <span className="text-[11px] font-bold text-slate-800 w-6 text-right">{b.total}</span>
+                <span className="text-xs font-semibold text-texto w-6 text-right">{b.total}</span>
               </div>
             ))}
           </div>
@@ -89,14 +89,14 @@ export default function Historico({
             <button
               type="button"
               onClick={() => baixarRelatos('csv', false)}
-              className="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold text-[11px] hover:bg-slate-700 cursor-pointer"
+              className="px-3 py-1.5 rounded bg-acao text-white font-semibold text-xs hover:bg-topo cursor-pointer"
             >
               ⬇ Exportar relatos (CSV)
             </button>
             <button
               type="button"
               onClick={() => baixarRelatos('geojson', false)}
-              className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-[11px] hover:bg-slate-100 cursor-pointer"
+              className="px-3 py-1.5 rounded bg-campo border border-borda text-texto font-semibold text-xs hover:bg-realce cursor-pointer"
             >
               ⬇ GeoJSON
             </button>

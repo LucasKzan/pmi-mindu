@@ -17,9 +17,9 @@
         /* Mostra a célula de 30 m como ela é, sem suavizar */
         .modelo-celulas { image-rendering: pixelated; }
         .legend {
-            background: #fffffff0;
+            background: #ddefe0f5;
             color: #14231c;
-            border: 1px solid #24503d;
+            border: 1px solid #8fbf9c;
             box-shadow: 0 1px 4px rgba(8, 28, 21, 0.16);
             padding: 8px 14px;
             border-radius: 4px;
@@ -29,7 +29,8 @@
         .legend span { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
         .legend i { width: 16px; height: 12px; border: 1px solid #0006; box-sizing: border-box; }
         .leaflet-control-layers {
-            border: 1px solid #24503d !important;
+            border: 1px solid #8fbf9c !important;
+            background: #ddefe0 !important;
             box-shadow: 0 1px 4px rgba(8, 28, 21, 0.16);
         }
         .leaflet-control-layers-toggle {
@@ -548,7 +549,7 @@
             .then(geojson => {
                 L.geoJSON(geojson, {
                     style: {
-                        color: '#2f6fb0',
+                        color: '#1d7fa8',
                         weight: 1.6,
                         opacity: 0.85
                     }
@@ -1145,7 +1146,7 @@
                 [grpModelo, 'border:2px solid #14231c', 'Setor de risco (SGB)', 'exposicao'],
                 [grpModelo, 'border:2px solid #14231c', 'Setor de risco (SGB)', 'iva'],
                 [grpPluviometros, 'background:#3987e588; border-radius:50%; height:16px', 'Chuva medida em 24 h, em mm'],
-                [grpDrenagem, 'border:0; border-top:3px solid #2f6fb0; height:0', 'Igarapés'],
+                [grpDrenagem, 'border:0; border-top:3px solid #1d7fa8; height:0', 'Igarapés'],
                 [grpCursos, 'background:#c9a227', 'Alto Curso'],
                 [grpCursos, 'background:#4f78c4', 'Médio Curso'],
                 [grpCursos, 'background:#8d4f9e', 'Baixo Curso'],

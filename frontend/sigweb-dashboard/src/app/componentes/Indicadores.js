@@ -18,18 +18,18 @@ export default function Indicadores({ totais, filtrando, situacao, falhou, foco,
     ['INUNDACAO', situacao?.domicilios_afetados_cota == null ? vazio : numeroBR(situacao.domicilios_afetados_cota), `${handSimulado(situacao) ? 'domicílios, HAND simulado' : 'domicílios em terreno suscetível (HAND da ANA)'}${escopo}`],
   ];
   return (
-    <div className="grid grid-cols-3 bg-musgo border-b border-borda shrink-0">
+    <div className="grid grid-cols-3 bg-faixa border-b border-borda shrink-0">
       {itens.map(([modo, valor, texto]) => (
         <button
           key={modo}
           onClick={() => aoFocar(modo)}
           aria-pressed={foco === modo}
-          className={`text-left px-4 py-1.5 border-l border-borda first:border-l-0 cursor-pointer hover:bg-folha max-md:px-2.5 ${
-            foco === modo ? 'bg-folha shadow-[inset_0_-3px_var(--color-marca)]' : ''
+          className={`text-left px-4 py-1.5 border-l border-borda first:border-l-0 cursor-pointer hover:bg-realce max-md:px-2.5 ${
+            foco === modo ? 'bg-realce shadow-[inset_0_-3px_var(--color-acao)]' : ''
           }`}
         >
-          <b className={`leading-tight font-semibold mr-1.5 max-xl:block ${valor === vazio ? 'text-base text-apoio' : 'text-2xl max-md:text-xl'}`}>{valor}</b>
-          <small className="text-sm text-apoio max-xl:block max-xl:leading-snug">{texto}</small>
+          <b className={`leading-tight font-semibold mr-1.5 max-xl:block ${valor === vazio ? 'text-base text-suave' : 'text-2xl max-md:text-xl'}`}>{valor}</b>
+          <small className="text-sm text-suave max-xl:block max-xl:leading-snug">{texto}</small>
         </button>
       ))}
     </div>
