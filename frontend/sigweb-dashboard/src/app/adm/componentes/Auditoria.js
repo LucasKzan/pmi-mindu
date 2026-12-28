@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
+import { horaDoBanco } from '../../lib/formatar';
 
 const FILTROS = [
   ['', 'Tudo'],
@@ -26,12 +27,6 @@ const NOMES = {
   EXPORTACAO_RELATOS: 'Exportação de relatos',
   BACKUP: 'Backup baixado',
   RETENCAO: 'Retenção de dados aplicada',
-};
-
-// O banco grava em UTC: converte para o horário de quem está olhando
-const quando = (data) => {
-  const d = new Date(`${String(data).replace(' ', 'T')}Z`);
-  return Number.isNaN(d.getTime()) ? data : d.toLocaleString('pt-BR');
 };
 
 /** Registro das ações feitas no painel (quem entrou, o que foi moderado, exportado ou baixado) */
@@ -87,7 +82,7 @@ export default function Auditoria({ fetchAdm }) {
                 <span className={`font-semibold ${e.acao === 'LOGIN_RECUSADO' ? 'text-emerg' : 'text-texto'}`}>
                   {NOMES[e.acao] || e.acao}
                 </span>
-                <span className="text-xs text-suave whitespace-nowrap">{quando(e.data)}</span>
+                <span className="text-xs text-suave whitespace-nowrap">{horaDoBanco(e.data)}</span>
               </div>
               {(e.detalhe || (e.ip && e.ip !== '?')) && (
                 <p className="text-xs text-suave break-words">

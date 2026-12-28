@@ -202,6 +202,8 @@
             border: 1px solid #14231c;
             display: none;
         }
+        /* No ADM não há busca no alto do mapa: o aviso fica lá, longe da legenda e do botão Camadas */
+        .modo-adm .filter-badge { top: 12px; bottom: auto; left: 12px; transform: none; max-width: calc(100% - 160px); box-sizing: border-box; }
         /* Projetor: tudo maior. A medida é a do quadro do mapa, não a da tela */
         @media (min-width: 1200px) and (min-height: 600px) {
             .legend, .leaflet-control-layers-expanded { font-size: 20px; }
@@ -562,6 +564,7 @@
         let camadaModeloGeoJSON = null;
         const temFiltro = () => Object.values(estado.filtros).some((v) => v && v !== 'TODOS');
         const modoAdm = new URLSearchParams(window.location.search).get('modo') === 'adm';
+        document.body.classList.toggle('modo-adm', modoAdm);
 
         function estiloDoSetor(p) {
             const muitoAlto = /muito alto/i.test(p.GRAU_RISCO || '');
@@ -1154,7 +1157,7 @@
                 [grpBairrosIBGE, 'border:2px solid #6366f1', 'Bairro do Censo 2022'],
                 [grpHeatInundacao, 'background:linear-gradient(90deg, #dcc3e3, #5b2375)', 'Densidade de domicílios'],
                 [grpQueimadas, 'background:#ef4444; border:2px solid #fbbf24; border-radius:50%; height:16px', 'Foco de calor'],
-            ];
+            ].filter(([, , nome]) => !modoAdm || !/^(Setor fora de atenção|Chuva medida)/.test(nome)); // o ADM pinta todos os setores e não recebe a chuva
             const atualizar = () => {
                 const ligados = itens.filter(([camada, , , tema]) => map.hasLayer(camada) && !(estado.modelo && camada === grpRiscoCPRM) && (!tema || tema === estado.modelo));
                 div.style.display = ligados.length ? '' : 'none';

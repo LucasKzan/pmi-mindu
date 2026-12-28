@@ -1,5 +1,7 @@
 "use client";
 
+import { horaDoBanco } from '../../lib/formatar';
+
 /** Canal de alertas no Telegram */
 export default function Telegram({
   telegramInfo,
@@ -84,7 +86,7 @@ export default function Telegram({
                   {item.tipo_alerta}
                 </span>
                 <span className="text-sm text-suave font-medium">
-                  {item.data_disparo}
+                  {horaDoBanco(item.data_disparo)}
                 </span>
               </div>
               <div className="text-sm font-semibold text-texto">

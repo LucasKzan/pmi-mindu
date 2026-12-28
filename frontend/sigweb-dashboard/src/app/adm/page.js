@@ -90,6 +90,10 @@ export default function AdminCuradoriaPage() {
   const sendToMap = (payload) => {
     if (iframeRef.current && iframeRef.current.contentWindow) {
       iframeRef.current.contentWindow.postMessage(payload, window.location.origin);
+      // No celular o mapa fica acima da lista: volta a ele quando a ação pede para olhar ou tocar no mapa
+      if (payload.type === 'ZOOM_SECTOR' || payload.type === 'START_PICK_POINT') {
+        iframeRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     }
   };
 
@@ -542,7 +546,7 @@ export default function AdminCuradoriaPage() {
   // SALA DE COMANDO E CURADORIA ADM DESBLOQUEADA (/adm)
   // =====================================================================
   return (
-    <div className="flex flex-col h-screen w-full bg-painel text-texto overflow-hidden">
+    <div className="flex flex-col min-h-screen lg:h-screen w-full bg-painel text-texto lg:overflow-hidden">
       <BackendStatusBanner />
       {/* 1. HEADER EXECUTIVO DO BACKOFFICE ADM */}
       <header className="h-14 bg-topo text-white border-b border-topo-ativo flex items-center justify-between px-4 shrink-0">
@@ -751,8 +755,8 @@ export default function AdminCuradoriaPage() {
       </div>
 
       {/* 3. ÁREA PRINCIPAL DIVIDIDA: MAPA DE AUDITORIA (7 COL) + MESA DE DECISÃO ADM (5 COL) */}
-      <div className="flex-1 p-3 flex flex-col overflow-hidden">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0">
+      <div className="flex-1 p-3 flex flex-col lg:overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 lg:min-h-0">
           {/* MAPA DE AUDITORIA ADM */}
           <div className="lg:col-span-7 bg-campo rounded border border-borda flex flex-col overflow-hidden">
             <div className="px-4 py-2.5 bg-topo text-white flex flex-wrap justify-between items-center gap-2 border-b border-topo-ativo">
@@ -800,7 +804,7 @@ export default function AdminCuradoriaPage() {
                 </button>
               </div>
             </div>
-            <div className="flex-1 relative">
+            <div className="h-[45vh] lg:h-auto lg:flex-1 relative">
               <iframe
                 ref={iframeRef}
                 src={`/mapa_oficial.html?modo=adm&apiUrl=${encodeURIComponent(getApiUrl())}`}

@@ -1,6 +1,7 @@
 "use client";
 
 import { getApiUrl } from '../../config';
+import { horaDoBanco } from '../../lib/formatar';
 
 /** Fila de moderação dos relatos */
 export default function Fila({
@@ -96,7 +97,7 @@ export default function Fila({
                   #{r.id} • {r.bairro}
                 </span>
                 <span className="text-xs text-suave ml-1.5">
-                  ({r.data})
+                  ({horaDoBanco(r.data)})
                 </span>
               </div>
 

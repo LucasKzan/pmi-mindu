@@ -58,6 +58,13 @@ export const horaDaLeitura = (iso) =>
 
 const emManaus = (data, partes) => new Date(data).toLocaleString('pt-BR', { timeZone: 'America/Manaus', ...partes });
 
+/** O banco grava em UTC, sem dizer o fuso: "2026-12-28 15:48:59" -> "28/12/2026, 11:48" */
+export const horaDoBanco = (data) => {
+  const iso = String(data ?? '').replace(' ', 'T');
+  const d = new Date(/(Z|[+-]\d{2}(:?\d{2})?)$/.test(iso.slice(19)) ? iso.replace(/([+-]\d{2})$/, '$1:00') : `${iso}Z`);
+  return Number.isNaN(d.getTime()) ? String(data ?? '') : emManaus(d, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+};
+
 /** "22h10" */
 export const horaCurta = (data) => emManaus(data, { hour: '2-digit', minute: '2-digit' }).replace(':', 'h');
 

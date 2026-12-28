@@ -1,5 +1,7 @@
 "use client";
 
+import { horaDoBanco } from '../../lib/formatar';
+
 /** Canal, modelo de mensagem e disparo de boletins */
 export default function PainelTelegram({
   tgChatId,
@@ -155,7 +157,7 @@ export default function PainelTelegram({
                     #{item.id} • {item.tipo_alerta} — {item.bairro}
                   </span>
                   <span className="text-xs font-mono bg-faixa px-1.5 py-0.5 rounded text-suave">
-                    {item.data_disparo}
+                    {horaDoBanco(item.data_disparo)}
                   </span>
                 </div>
                 <p className="text-xs text-suave whitespace-pre-line line-clamp-3">
