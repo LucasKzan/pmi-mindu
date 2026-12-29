@@ -23,8 +23,8 @@ A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (2
 - Ver o mapa da bacia com camadas de risco, drenagem, setores (Alto, Médio e Baixo Curso), bairros e relatos aprovados.
 - **Simular cenários:** informar uma cota do Rio Negro e uma chuva e ver quais setores seriam ativados e a estimativa baseada no modelo HAND.
 - Ver o prognóstico para as próximas horas e os laudos de cada setor de risco.
-- Explorar a tela **Modelos** (exposição à inundação por setor censitário com teste de Moran global/local e correção FDR) e a aba **Propostas** (Índice de Vulnerabilidade Ambiental — IVA — por microbacia, com destaque interativo das sugestões no mapa).
-- Baixar os dados em CSV (com colunas `latitude` e `longitude` em WGS 84), GeoJSON, Shapefile, GeoPackage ou KML, e baixar o **plugin do QGIS (`sigweb_mindu`)** na tela Dados.
+- Explorar a tela **Modelos** com três abas: **Exposição** (domicílios em área de inundação por setor censitário, com teste de Moran global/local e correção FDR), **Deslizamento** (suscetibilidade relativa das encostas em 5 classes, 30 m, conferida com os 61 setores do SGB) e **Propostas** (Índice de Vulnerabilidade Ambiental — IVA — por microbacia, com destaque interativo das sugestões no mapa).
+- Baixar os dados — incluindo os 3 modelos exploratórios (`exposicao_setores`, `suscetibilidade_deslizamento` e `iva_microbacias`) — em CSV (com colunas `latitude` e `longitude` em WGS 84), GeoJSON, Shapefile, GeoPackage ou KML, além do **plugin do QGIS (`sigweb_mindu`)** na tela Dados.
 - Gerar um boletim situacional em PDF.
 - Relatar um alagamento marcando o ponto no mapa.
 - Receber alertas pelo canal do Telegram.
@@ -68,7 +68,8 @@ A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (2
 | CEMADEN | séries pluviométricas de apoio a gráficos e indicadores (timestamps convertidos de UTC para `America/Manaus`) |
 | SGB/CPRM | setores de risco (Revisita 2019) e referência à carta de suscetibilidade (2024, 1:95.000) |
 | IBGE (Censo 2022) | bairros, setores censitários e malhas territoriais |
-| MapBiomas | área urbanizada de 2000 a 2024, Coleção 10 (via Google Earth Engine) |
+| ANA (ANADEM v1, 30 m) | relevo utilizado na análise de sensibilidade do HAND e no modelo exploratório de deslizamento |
+| MapBiomas | área urbanizada de 2000 a 2024 (Coleção 10) e cobertura do solo de 2025 (30 m, modelo de deslizamento) |
 | Copernicus Sentinel-2 L2A | NDVI para o cálculo exploratório do IVA por microbacia (10 m) |
 | MDE ALOS PALSAR | relevo e declividade para o cálculo exploratório do IVA por microbacia |
 | INPE TerraBrasilis (PRODES) | camada WMS de visualização e conferência no mapa |
@@ -109,7 +110,7 @@ npm --prefix frontend/sigweb-dashboard run dev
 
 Abra http://localhost:3000. A área restrita fica em http://localhost:3000/adm.
 
-Testes da API e dos dados (em `tests/`, 122 testes): `python -m unittest discover -s tests`. Testes do site: `npm --prefix frontend/sigweb-dashboard test` (ou `node --test frontend/sigweb-dashboard/src/app/lib/filtros.test.mjs frontend/sigweb-dashboard/src/app/lib/telas.test.mjs`).
+Testes da API e dos dados (em `tests/`, 131 testes): `python -m unittest discover -s tests`. Testes do site (9 testes): `npm --prefix frontend/sigweb-dashboard test`.
 
 ## Estrutura
 
@@ -137,6 +138,7 @@ O [índice da documentação](docs/README.md) indica qual documento serve a cada
 - Cronograma de atualização de fontes e metadados: [`05_CRONOGRAMA_ATUALIZACAO_FONTES_E_METADADOS.md`](docs/05_CRONOGRAMA_ATUALIZACAO_FONTES_E_METADADOS.md)
 - Operação e DevSecOps: [`06_OPERACAO_E_DEVSECOPS.md`](docs/06_OPERACAO_E_DEVSECOPS.md)
 - Roteiro da banca e relatório técnico: [`07_ROTEIRO_DA_BANCA.md`](docs/07_ROTEIRO_DA_BANCA.md) e [`RELATORIO_TECNICO_PROJETO_SIGWEB.md`](docs/RELATORIO_TECNICO_PROJETO_SIGWEB.md)
+- Modelos exploratórios (exposição, deslizamento e IVA): [`10_MODELOS_EXPLORATORIOS.md`](docs/10_MODELOS_EXPLORATORIOS.md)
 - Segurança e privacidade (ISO/IEC 27001, 27002, 27005 e LGPD): [`docs/seguranca/`](docs/seguranca/README.md)
 
 ## Autoria

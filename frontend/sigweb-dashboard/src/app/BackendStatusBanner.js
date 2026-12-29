@@ -18,7 +18,10 @@ export default function BackendStatusBanner({ esperando }) {
   useEffect(() => {
     if (!esperando) return undefined;
     const avisos = [DEMORA_MS, DEMORA_LONGA_MS].map((ms) => setTimeout(() => setDemora(ms), ms));
-    return () => avisos.forEach(clearTimeout);
+    return () => {
+      avisos.forEach(clearTimeout);
+      setDemora(0);
+    };
   }, [esperando]);
 
   useEffect(() => {
