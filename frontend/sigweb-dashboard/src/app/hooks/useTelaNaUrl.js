@@ -13,6 +13,7 @@ const ENDERECOS = {
   DESLIZAMENTO: 'deslizamento',
   PROPOSTAS: 'propostas',
   RELEVO3D: 'relevo3d',
+  VAZOES: 'vazoes',
   DATAHUB: 'dados',
   CIDADAO: 'relatar',
   TELEGRAM: 'telegram',

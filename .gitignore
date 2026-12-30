@@ -62,3 +62,6 @@ docs/seguranca/privado/
 
 # Recorte da imagem Sentinel-2: baixado por analysis/19_iva_mindu.py
 data/raw/sentinel2/
+
+# Dados para o estudo HEC-HMS e HEC-RAS (ver docs/13)
+data/raw/hec/

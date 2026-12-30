@@ -24,6 +24,7 @@ import Propostas from './componentes/paineis/Propostas';
 import Relevo3D from './componentes/paineis/Relevo3D';
 import Simulador from './componentes/paineis/Simulador';
 import Telegram from './componentes/paineis/Telegram';
+import Vazoes from './componentes/paineis/Vazoes';
 import { getApiUrl } from './config';
 import { useFontes } from './hooks/useFontes';
 import { useHubDados } from './hooks/useHubDados';
@@ -461,6 +462,8 @@ export default function Dashboard() {
             {activeTab === 'PROPOSTAS' && <Propostas sugestaoAtiva={sugestaoIva} aoEscolherSugestao={setSugestaoIva} />}
 
             {activeTab === 'RELEVO3D' && <Relevo3D aoFechar={fecharPaineis} />}
+
+            {activeTab === 'VAZOES' && <Vazoes />}
 
             {activeTab === 'DATAHUB' && <HubDados resumo={analytics?.resumo} {...hub} />}
 

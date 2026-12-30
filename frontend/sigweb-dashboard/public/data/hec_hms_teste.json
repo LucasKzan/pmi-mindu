@@ -1,0 +1,901 @@
+{
+ "situacao": "TESTE, sem calibração. Os parâmetros ainda podem mudar. Não usar para decisão.",
+ "programa": "HEC-HMS 4.14 (USACE)",
+ "natureza": "Modelado",
+ "hipoteses": {
+  "chuva": "IDF de Manaus (SGB/CPRM, 2015), blocos alternados de 10 min, igual em toda a bacia, sem redução por área",
+  "perdas": "SCS, umidade antecedente II, Ia = 0,2 S; CN do TR-55 por classe do MapBiomas 2024",
+  "cn_por_classe": {
+   "24": {
+    "uso": "área urbanizada: residencial, lotes de até 500 m², 65% impermeável",
+    "A": 77,
+    "B": 85
+   },
+   "3": {
+    "uso": "floresta: mata em boa condição",
+    "A": 30,
+    "B": 55
+   },
+   "6": {
+    "uso": "floresta alagável: mata em boa condição",
+    "A": 30,
+    "B": 55
+   },
+   "1": {
+    "uso": "floresta: mata em boa condição",
+    "A": 30,
+    "B": 55
+   },
+   "12": {
+    "uso": "campo: pasto em boa condição",
+    "A": 39,
+    "B": 61
+   },
+   "15": {
+    "uso": "pastagem: pasto em boa condição",
+    "A": 39,
+    "B": 61
+   },
+   "25": {
+    "uso": "solo exposto",
+    "A": 77,
+    "B": 86
+   },
+   "33": {
+    "uso": "água",
+    "A": 100,
+    "B": 100
+   }
+  },
+  "hidrograma": "unitário do SCS, retardo de 0,6 do tempo de concentração",
+  "canal": "só translação (Lag), sem amortecimento por planície, reservatório ou represamento do Rio Negro",
+  "escoamento_de_base": "não incluído"
+ },
+ "sub_bacias": {
+  "S1_ate_km12": {
+   "area_km2": 13.85,
+   "urbanizada_pct": 97.2,
+   "cn_A": 76.3,
+   "cn_B": 84.6
+  },
+  "S2_trecho_km12_a_10": {
+   "area_km2": 7.36,
+   "urbanizada_pct": 99.9,
+   "cn_A": 77.0,
+   "cn_B": 85.0
+  },
+  "S3_km10_ao_afluente": {
+   "area_km2": 15.51,
+   "urbanizada_pct": 73.6,
+   "cn_A": 66.4,
+   "cn_B": 78.3
+  },
+  "S4_afluente": {
+   "area_km2": 12.77,
+   "urbanizada_pct": 83.3,
+   "cn_A": 71.8,
+   "cn_B": 81.7
+  },
+  "S5_baixo_curso": {
+   "area_km2": 13.7,
+   "urbanizada_pct": 93.1,
+   "cn_A": 74.8,
+   "cn_B": 83.6
+  }
+ },
+ "locais": {
+  "J_km12": "Entrada do trecho (km 12)",
+  "J_km10": "Fim do trecho (km 10)",
+  "J_afluente": "Abaixo do maior afluente",
+  "J_saida": "Saída da bacia"
+ },
+ "conferencia_python_diferenca_max_pct": 0.32,
+ "faixas": [
+  {
+   "tempo_de_retorno_anos": 10,
+   "pico_m3s": {
+    "J_km12": {
+     "A": [
+      100.3,
+      136.0
+     ],
+     "B": [
+      131.3,
+      174.6
+     ]
+    },
+    "J_km10": {
+     "A": [
+      137.1,
+      186.9
+     ],
+     "B": [
+      178.3,
+      238.8
+     ]
+    },
+    "J_afluente": {
+     "A": [
+      207.6,
+      290.2
+     ],
+     "B": [
+      278.9,
+      383.5
+     ]
+    },
+    "J_saida": {
+     "A": [
+      217.8,
+      317.4
+     ],
+     "B": [
+      292.7,
+      418.0
+     ]
+    }
+   }
+  },
+  {
+   "tempo_de_retorno_anos": 25,
+   "pico_m3s": {
+    "J_km12": {
+     "A": [
+      125.0,
+      168.7
+     ],
+     "B": [
+      158.2,
+      209.5
+     ]
+    },
+    "J_km10": {
+     "A": [
+      170.5,
+      231.5
+     ],
+     "B": [
+      214.7,
+      286.4
+     ]
+    },
+    "J_afluente": {
+     "A": [
+      260.1,
+      362.1
+     ],
+     "B": [
+      337.2,
+      461.9
+     ]
+    },
+    "J_saida": {
+     "A": [
+      272.8,
+      395.4
+     ],
+     "B": [
+      354.0,
+      505.0
+     ]
+    }
+   }
+  },
+  {
+   "tempo_de_retorno_anos": 50,
+   "pico_m3s": {
+    "J_km12": {
+     "A": [
+      144.2,
+      194.0
+     ],
+     "B": [
+      178.8,
+      236.0
+     ]
+    },
+    "J_km10": {
+     "A": [
+      196.5,
+      265.9
+     ],
+     "B": [
+      242.5,
+      322.5
+     ]
+    },
+    "J_afluente": {
+     "A": [
+      301.1,
+      417.9
+     ],
+     "B": [
+      381.9,
+      521.7
+     ]
+    },
+    "J_saida": {
+     "A": [
+      315.8,
+      456.0
+     ],
+     "B": [
+      401.0,
+      571.8
+     ]
+    }
+   }
+  },
+  {
+   "tempo_de_retorno_anos": 100,
+   "pico_m3s": {
+    "J_km12": {
+     "A": [
+      163.7,
+      219.5
+     ],
+     "B": [
+      199.5,
+      262.6
+     ]
+    },
+    "J_km10": {
+     "A": [
+      222.8,
+      300.7
+     ],
+     "B": [
+      270.5,
+      358.8
+     ]
+    },
+    "J_afluente": {
+     "A": [
+      342.8,
+      474.6
+     ],
+     "B": [
+      426.9,
+      581.8
+     ]
+    },
+    "J_saida": {
+     "A": [
+      359.6,
+      517.5
+     ],
+     "B": [
+      448.6,
+      639.1
+     ]
+    }
+   }
+  }
+ ],
+ "rodadas": [
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 10,
+   "duracao_h": 5,
+   "chuva_mm": 125.3,
+   "pico_m3s": {
+    "J_km12": 128.5,
+    "J_km10": 176.7,
+    "J_afluente": 273.7,
+    "J_saida": 293.3
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 10,
+   "duracao_h": 6,
+   "chuva_mm": 130.6,
+   "pico_m3s": {
+    "J_km12": 132.7,
+    "J_km10": 182.3,
+    "J_afluente": 282.7,
+    "J_saida": 307.3
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 10,
+   "duracao_h": 7,
+   "chuva_mm": 135.1,
+   "pico_m3s": {
+    "J_km12": 136.0,
+    "J_km10": 186.9,
+    "J_afluente": 290.2,
+    "J_saida": 317.4
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 25,
+   "duracao_h": 5,
+   "chuva_mm": 143.7,
+   "pico_m3s": {
+    "J_km12": 160.2,
+    "J_km10": 219.8,
+    "J_afluente": 343.1,
+    "J_saida": 367.6
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 25,
+   "duracao_h": 6,
+   "chuva_mm": 149.8,
+   "pico_m3s": {
+    "J_km12": 164.9,
+    "J_km10": 226.2,
+    "J_afluente": 353.5,
+    "J_saida": 383.9
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 25,
+   "duracao_h": 7,
+   "chuva_mm": 154.9,
+   "pico_m3s": {
+    "J_km12": 168.7,
+    "J_km10": 231.5,
+    "J_afluente": 362.1,
+    "J_saida": 395.4
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 50,
+   "duracao_h": 5,
+   "chuva_mm": 157.7,
+   "pico_m3s": {
+    "J_km12": 184.8,
+    "J_km10": 253.3,
+    "J_afluente": 397.2,
+    "J_saida": 425.5
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 50,
+   "duracao_h": 6,
+   "chuva_mm": 164.3,
+   "pico_m3s": {
+    "J_km12": 189.8,
+    "J_km10": 260.3,
+    "J_afluente": 408.6,
+    "J_saida": 443.5
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 50,
+   "duracao_h": 7,
+   "chuva_mm": 169.9,
+   "pico_m3s": {
+    "J_km12": 194.0,
+    "J_km10": 265.9,
+    "J_afluente": 417.9,
+    "J_saida": 456.0
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 100,
+   "duracao_h": 5,
+   "chuva_mm": 171.6,
+   "pico_m3s": {
+    "J_km12": 209.7,
+    "J_km10": 287.3,
+    "J_afluente": 452.3,
+    "J_saida": 484.5
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 100,
+   "duracao_h": 6,
+   "chuva_mm": 178.8,
+   "pico_m3s": {
+    "J_km12": 215.2,
+    "J_km10": 294.7,
+    "J_afluente": 464.6,
+    "J_saida": 504.1
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 100,
+   "duracao_h": 7,
+   "chuva_mm": 185.0,
+   "pico_m3s": {
+    "J_km12": 219.5,
+    "J_km10": 300.7,
+    "J_afluente": 474.6,
+    "J_saida": 517.5
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 10,
+   "duracao_h": 5,
+   "chuva_mm": 125.3,
+   "pico_m3s": {
+    "J_km12": 100.3,
+    "J_km10": 137.1,
+    "J_afluente": 207.6,
+    "J_saida": 217.8
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 10,
+   "duracao_h": 6,
+   "chuva_mm": 130.6,
+   "pico_m3s": {
+    "J_km12": 103.6,
+    "J_km10": 141.5,
+    "J_afluente": 216.6,
+    "J_saida": 228.9
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 10,
+   "duracao_h": 7,
+   "chuva_mm": 135.1,
+   "pico_m3s": {
+    "J_km12": 106.4,
+    "J_km10": 145.2,
+    "J_afluente": 222.5,
+    "J_saida": 237.6
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 25,
+   "duracao_h": 5,
+   "chuva_mm": 143.7,
+   "pico_m3s": {
+    "J_km12": 125.0,
+    "J_km10": 170.5,
+    "J_afluente": 260.1,
+    "J_saida": 272.8
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 25,
+   "duracao_h": 6,
+   "chuva_mm": 149.8,
+   "pico_m3s": {
+    "J_km12": 128.9,
+    "J_km10": 175.7,
+    "J_afluente": 270.5,
+    "J_saida": 285.9
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 25,
+   "duracao_h": 7,
+   "chuva_mm": 154.9,
+   "pico_m3s": {
+    "J_km12": 132.0,
+    "J_km10": 179.9,
+    "J_afluente": 277.3,
+    "J_saida": 296.1
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 50,
+   "duracao_h": 5,
+   "chuva_mm": 157.7,
+   "pico_m3s": {
+    "J_km12": 144.2,
+    "J_km10": 196.5,
+    "J_afluente": 301.1,
+    "J_saida": 315.8
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 50,
+   "duracao_h": 6,
+   "chuva_mm": 164.3,
+   "pico_m3s": {
+    "J_km12": 148.4,
+    "J_km10": 202.1,
+    "J_afluente": 312.5,
+    "J_saida": 330.3
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 50,
+   "duracao_h": 7,
+   "chuva_mm": 169.9,
+   "pico_m3s": {
+    "J_km12": 151.8,
+    "J_km10": 206.7,
+    "J_afluente": 319.9,
+    "J_saida": 341.5
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 100,
+   "duracao_h": 5,
+   "chuva_mm": 171.6,
+   "pico_m3s": {
+    "J_km12": 163.7,
+    "J_km10": 222.8,
+    "J_afluente": 342.8,
+    "J_saida": 359.6
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 100,
+   "duracao_h": 6,
+   "chuva_mm": 178.8,
+   "pico_m3s": {
+    "J_km12": 168.2,
+    "J_km10": 228.9,
+    "J_afluente": 355.2,
+    "J_saida": 375.4
+   }
+  },
+  {
+   "grupo_de_solo": "A",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 100,
+   "duracao_h": 7,
+   "chuva_mm": 185.0,
+   "pico_m3s": {
+    "J_km12": 171.9,
+    "J_km10": 233.9,
+    "J_afluente": 363.3,
+    "J_saida": 387.7
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 10,
+   "duracao_h": 5,
+   "chuva_mm": 125.3,
+   "pico_m3s": {
+    "J_km12": 168.0,
+    "J_km10": 229.7,
+    "J_afluente": 367.9,
+    "J_saida": 394.4
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 10,
+   "duracao_h": 6,
+   "chuva_mm": 130.6,
+   "pico_m3s": {
+    "J_km12": 171.7,
+    "J_km10": 234.8,
+    "J_afluente": 376.6,
+    "J_saida": 408.7
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 10,
+   "duracao_h": 7,
+   "chuva_mm": 135.1,
+   "pico_m3s": {
+    "J_km12": 174.6,
+    "J_km10": 238.8,
+    "J_afluente": 383.5,
+    "J_saida": 418.0
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 25,
+   "duracao_h": 5,
+   "chuva_mm": 143.7,
+   "pico_m3s": {
+    "J_km12": 202.3,
+    "J_km10": 276.4,
+    "J_afluente": 444.7,
+    "J_saida": 478.4
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 25,
+   "duracao_h": 6,
+   "chuva_mm": 149.8,
+   "pico_m3s": {
+    "J_km12": 206.3,
+    "J_km10": 282.0,
+    "J_afluente": 454.3,
+    "J_saida": 494.6
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 25,
+   "duracao_h": 7,
+   "chuva_mm": 154.9,
+   "pico_m3s": {
+    "J_km12": 209.5,
+    "J_km10": 286.4,
+    "J_afluente": 461.9,
+    "J_saida": 505.0
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 50,
+   "duracao_h": 5,
+   "chuva_mm": 157.7,
+   "pico_m3s": {
+    "J_km12": 228.5,
+    "J_km10": 312.1,
+    "J_afluente": 503.4,
+    "J_saida": 543.2
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 50,
+   "duracao_h": 6,
+   "chuva_mm": 164.3,
+   "pico_m3s": {
+    "J_km12": 232.7,
+    "J_km10": 318.0,
+    "J_afluente": 513.6,
+    "J_saida": 560.6
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 50,
+   "duracao_h": 7,
+   "chuva_mm": 169.9,
+   "pico_m3s": {
+    "J_km12": 236.0,
+    "J_km10": 322.5,
+    "J_afluente": 521.7,
+    "J_saida": 571.8
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 100,
+   "duracao_h": 5,
+   "chuva_mm": 171.6,
+   "pico_m3s": {
+    "J_km12": 254.8,
+    "J_km10": 347.9,
+    "J_afluente": 562.5,
+    "J_saida": 608.7
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 100,
+   "duracao_h": 6,
+   "chuva_mm": 178.8,
+   "pico_m3s": {
+    "J_km12": 259.2,
+    "J_km10": 354.0,
+    "J_afluente": 573.3,
+    "J_saida": 627.3
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 5.0,
+   "tempo_de_retorno_anos": 100,
+   "duracao_h": 7,
+   "chuva_mm": 185.0,
+   "pico_m3s": {
+    "J_km12": 262.6,
+    "J_km10": 358.8,
+    "J_afluente": 581.8,
+    "J_saida": 639.1
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 10,
+   "duracao_h": 5,
+   "chuva_mm": 125.3,
+   "pico_m3s": {
+    "J_km12": 131.3,
+    "J_km10": 178.3,
+    "J_afluente": 278.9,
+    "J_saida": 292.7
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 10,
+   "duracao_h": 6,
+   "chuva_mm": 130.6,
+   "pico_m3s": {
+    "J_km12": 134.4,
+    "J_km10": 182.6,
+    "J_afluente": 287.7,
+    "J_saida": 304.1
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 10,
+   "duracao_h": 7,
+   "chuva_mm": 135.1,
+   "pico_m3s": {
+    "J_km12": 136.9,
+    "J_km10": 186.0,
+    "J_afluente": 293.4,
+    "J_saida": 313.1
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 25,
+   "duracao_h": 5,
+   "chuva_mm": 143.7,
+   "pico_m3s": {
+    "J_km12": 158.2,
+    "J_km10": 214.7,
+    "J_afluente": 337.2,
+    "J_saida": 354.0
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 25,
+   "duracao_h": 6,
+   "chuva_mm": 149.8,
+   "pico_m3s": {
+    "J_km12": 161.7,
+    "J_km10": 219.4,
+    "J_afluente": 347.0,
+    "J_saida": 367.0
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 25,
+   "duracao_h": 7,
+   "chuva_mm": 154.9,
+   "pico_m3s": {
+    "J_km12": 164.4,
+    "J_km10": 223.2,
+    "J_afluente": 353.4,
+    "J_saida": 377.5
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 50,
+   "duracao_h": 5,
+   "chuva_mm": 157.7,
+   "pico_m3s": {
+    "J_km12": 178.8,
+    "J_km10": 242.5,
+    "J_afluente": 381.9,
+    "J_saida": 401.0
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 50,
+   "duracao_h": 6,
+   "chuva_mm": 164.3,
+   "pico_m3s": {
+    "J_km12": 182.5,
+    "J_km10": 247.6,
+    "J_afluente": 392.4,
+    "J_saida": 415.2
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 50,
+   "duracao_h": 7,
+   "chuva_mm": 169.9,
+   "pico_m3s": {
+    "J_km12": 185.4,
+    "J_km10": 251.6,
+    "J_afluente": 399.2,
+    "J_saida": 427.7
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 100,
+   "duracao_h": 5,
+   "chuva_mm": 171.6,
+   "pico_m3s": {
+    "J_km12": 199.5,
+    "J_km10": 270.5,
+    "J_afluente": 426.9,
+    "J_saida": 448.6
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 100,
+   "duracao_h": 6,
+   "chuva_mm": 178.8,
+   "pico_m3s": {
+    "J_km12": 203.3,
+    "J_km10": 275.9,
+    "J_afluente": 438.1,
+    "J_saida": 464.8
+   }
+  },
+  {
+   "grupo_de_solo": "B",
+   "tempo_de_concentracao_h": 7.1,
+   "tempo_de_retorno_anos": 100,
+   "duracao_h": 7,
+   "chuva_mm": 185.0,
+   "pico_m3s": {
+    "J_km12": 206.4,
+    "J_km10": 280.1,
+    "J_afluente": 445.2,
+    "J_saida": 478.4
+   }
+  }
+ ]
+}
