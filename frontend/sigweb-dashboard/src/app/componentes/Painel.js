@@ -1,6 +1,6 @@
 "use client";
 
-import { AO_LADO_DO_MAPA, TITULOS, abasDaTela } from '../lib/telas';
+import { AO_LADO_DO_MAPA, LARGURA_TOTAL, TITULOS, abasDaTela } from '../lib/telas';
 import Icone from './Icone';
 
 /** Moldura dos painéis: coluna ao lado do mapa ou página por cima dele */
@@ -21,7 +21,7 @@ export default function Painel({ tela, irPara, aoFechar, children }) {
           Fechar
         </button>
         {abas && (
-          <div className="flex gap-5 basis-full">
+          <div className="flex flex-wrap gap-x-5 basis-full">
             {abas.map(([id, nome]) => (
               <button
                 key={id}
@@ -35,7 +35,7 @@ export default function Painel({ tela, irPara, aoFechar, children }) {
           </div>
         )}
       </div>
-      <div className={`flex-1 min-h-0 flex flex-col ${aoLado ? '' : 'w-full max-w-5xl mx-auto'}`}>{children}</div>
+      <div className={`flex-1 min-h-0 flex flex-col ${aoLado || LARGURA_TOTAL.has(tela) ? '' : 'w-full max-w-5xl mx-auto'}`}>{children}</div>
     </section>
   );
 }

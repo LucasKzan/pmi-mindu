@@ -1,6 +1,6 @@
 /** Telas que dividem um item do menu aparecem como abas do mesmo painel */
 const ABAS = {
-  MODELOS: [['MODELOS', 'Exposição'], ['DESLIZAMENTO', 'Deslizamento'], ['PROPOSTAS', 'Propostas']],
+  MODELOS: [['MODELOS', 'Exposição'], ['DESLIZAMENTO', 'Deslizamento'], ['PROPOSTAS', 'Propostas'], ['RELEVO3D', 'Relevo 3D']],
   GERAL: [['GERAL', 'Laudos'], ['GRAFICOS', 'Gráficos']],
   FONTES: [['FONTES', 'Fontes'], ['PROGNOSIS', 'Diagnóstico e previsão']],
 };
@@ -16,6 +16,7 @@ export const TITULOS = {
   MODELOS: 'Modelos',
   DESLIZAMENTO: 'Modelos',
   PROPOSTAS: 'Modelos',
+  RELEVO3D: 'Modelos',
   DATAHUB: 'Baixar dados',
   CIDADAO: 'Relatar alagamento',
   TELEGRAM: 'Canal no Telegram',
@@ -24,3 +25,6 @@ export const TITULOS = {
 
 // Ficam no lugar da coluna da direita, com o mapa visível; as demais cobrem o mapa
 export const AO_LADO_DO_MAPA = new Set(['SIMULADOR', 'GERAL', 'MODELOS', 'DESLIZAMENTO', 'PROPOSTAS', 'FONTES']);
+
+// Cobrem o mapa e usam a largura toda, sem a coluna de leitura
+export const LARGURA_TOTAL = new Set(['RELEVO3D']);

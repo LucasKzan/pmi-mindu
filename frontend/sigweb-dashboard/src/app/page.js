@@ -21,6 +21,7 @@ import Deslizamento from './componentes/paineis/Deslizamento';
 import Modelos from './componentes/paineis/Modelos';
 import Prognostico from './componentes/paineis/Prognostico';
 import Propostas from './componentes/paineis/Propostas';
+import Relevo3D from './componentes/paineis/Relevo3D';
 import Simulador from './componentes/paineis/Simulador';
 import Telegram from './componentes/paineis/Telegram';
 import { getApiUrl } from './config';
@@ -458,6 +459,8 @@ export default function Dashboard() {
             {activeTab === 'DESLIZAMENTO' && <Deslizamento />}
 
             {activeTab === 'PROPOSTAS' && <Propostas sugestaoAtiva={sugestaoIva} aoEscolherSugestao={setSugestaoIva} />}
+
+            {activeTab === 'RELEVO3D' && <Relevo3D aoFechar={fecharPaineis} />}
 
             {activeTab === 'DATAHUB' && <HubDados resumo={analytics?.resumo} {...hub} />}
 

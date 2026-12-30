@@ -14,6 +14,8 @@ Cada documento atende um leitor diferente. Por isso não foram fundidos.
 | Quem quer entender o HAND e a troca dos valores simulados | [08_HAND_ANADEM_ANTES_E_DEPOIS.md](08_HAND_ANADEM_ANTES_E_DEPOIS.md) e [Relatorio_Implementacao_HAND.pdf](Relatorio_Implementacao_HAND.pdf) |
 | Quem quer entender as cotas e a régua do Rio Negro | [09_COTAS_E_REGUA_DO_RIO_NEGRO.md](09_COTAS_E_REGUA_DO_RIO_NEGRO.md) |
 | Quem quer entender os modelos exploratórios (exposição, deslizamento e IVA) | [10_MODELOS_EXPLORATORIOS.md](10_MODELOS_EXPLORATORIOS.md) |
+| Quem quer entender o relevo 3D e o caminho da água | [12_RELEVO_3D.md](12_RELEVO_3D.md) |
+| Quem vai decidir sobre a modelagem de inundação (HEC-HMS e HEC-RAS) | [13_VIABILIDADE_HEC_HMS_RAS.md](13_VIABILIDADE_HEC_HMS_RAS.md) |
 | Quem quer uma visão consolidada do projeto em PDF | [Relatorio_Completo_SIGWEB_Mindu.pdf](Relatorio_Completo_SIGWEB_Mindu.pdf) |
 | Quem usa ou testa o plugin do QGIS (`sigweb_mindu`) | [`../qgis/README.md`](../qgis/README.md) |
 | Quem vai apresentar | [07_ROTEIRO_DA_BANCA.md](07_ROTEIRO_DA_BANCA.md) |

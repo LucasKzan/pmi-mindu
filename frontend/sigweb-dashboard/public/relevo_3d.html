@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relevo 3D da sub-bacia do Mindu</title>
+<style>
+    :root { --painel: #ddefe0; --faixa: #cde6d2; --realce: #b9dcc1; --campo: #edf7ee; --borda: #8fbf9c; --texto: #123524; --suave: #2b533d; --acao: #17593a; }
+    * { box-sizing: border-box; min-width: 0; }
+    [hidden] { display: none !important; }
+    html, body { height: 100%; margin: 0; }
+    body { display: flex; flex-direction: column; background: var(--painel); color: var(--texto); font: 500 16px/1.4 Inter, "Segoe UI", system-ui, sans-serif; }
+    p { margin: 0; }
+    button { font: inherit; font-size: 15px; min-height: 36px; padding: 0 10px; border: 1px solid var(--suave); border-radius: 4px; background: var(--campo); color: var(--texto); cursor: pointer; }
+    button:hover { background: var(--realce); }
+    button[aria-pressed=true] { background: var(--acao); border-color: var(--acao); color: #fff; font-weight: 600; }
+    :focus-visible { outline: 3px solid var(--acao); outline-offset: 2px; }
+    fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+    legend, label { padding: 0; margin-bottom: 4px; font-weight: 600; font-size: 14px; }
+    input[type=range] { display: block; width: 130px; height: 30px; accent-color: var(--acao); }
+    #aviso { padding: 6px 20px; font-size: 15px; background: #fbe7a8; }
+    #barra { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 20px; padding: 6px 20px 10px; }
+    #palco { position: relative; flex: 1 1 0; min-height: 260px; display: flex; flex-direction: column; }
+    #cena { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; background: var(--faixa); touch-action: none; }
+    /* Fora do fluxo: senão o tamanho antigo do desenho impede a cena de encolher */
+    #cena canvas { position: absolute; inset: 0; display: block; }
+    #msg { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; }
+    #rodape { padding: 6px 20px 8px; font-size: 15px; }
+    #legenda { position: absolute; left: 12px; bottom: 12px; display: grid; gap: 2px; padding: 8px 12px; background: var(--campo); border: 1px solid var(--borda); border-radius: 4px; font-size: 14px; pointer-events: none; }
+    .cor { display: inline-block; width: 14px; height: 14px; margin-right: 6px; border: 1px solid #0003; vertical-align: -2px; }
+    #area { font-weight: 600; }
+    #fonte, details { color: var(--suave); font-size: 13.5px; }
+    summary { cursor: pointer; font-weight: 600; }
+    @media (max-width: 700px) {
+        body { height: auto; min-height: 100%; }
+        #aviso, #barra, #rodape { padding-left: 14px; padding-right: 14px; }
+        #palco { flex: none; }
+        #cena { flex: none; height: 56vh; }
+        #legenda { position: static; display: flex; flex-wrap: wrap; gap: 2px 14px; border-width: 1px 0; border-radius: 0; }
+    }
+    @media (min-width: 1600px) and (min-height: 850px) {
+        body { font-size: 20px; }
+        legend, label, #legenda, #fonte, details { font-size: 18px; }
+        #aviso { font-size: 20px; }
+        #rodape { font-size: 19px; }
+        button { min-height: 46px; font-size: 19px; }
+    }
+</style>
+</head>
+<body>
+<p id="aviso"><b>Mostra por onde a água tende a escoar pelo relevo.</b> Não é inundação simulada nem profundidade. A velocidade da animação é só visual.</p>
+<div id="barra">
+    <fieldset id="camadas"><legend>Camada</legend></fieldset>
+    <fieldset id="cotas" hidden><legend>Altura acima da drenagem</legend>
+        <button data-cota="2">2 m</button><button data-cota="4">4 m</button><button data-cota="6">6 m</button>
+    </fieldset>
+    <fieldset><legend>Vista</legend><button id="inclinada">Inclinada</button><button id="decima">De cima</button></fieldset>
+    <div><label for="exagero">Exagero vertical: <span id="exageroValor">5</span>x</label><input type="range" id="exagero" min="1" max="10" value="5"></div>
+    <button id="agua" aria-pressed="true">Pausar a água</button>
+</div>
+<div id="palco"><div id="cena" role="group" aria-label="Relevo da sub-bacia do Mindu em 3D, colorido pela camada escolhida"><div id="msg" role="status">Carregando o relevo.</div></div><div id="legenda" hidden></div></div>
+<div id="rodape">
+    <p><span id="area" aria-live="polite"></span> <span id="nota"></span></p>
+    <p id="fonte">Relevo: ANADEM v1, 30 m, ANA e UFRGS, CC BY 4.0. Linhas azuis: canais calculados, a partir de 10 ha. Direção e acumulação: cálculo próprio em oito direções. Terreno até a cota: HAND da ANA.</p>
+    <details>
+        <summary>Sobre os dados</summary>
+        <p>Cada célula tem 30 m, e o erro vertical do relevo medido no Amazonas é de 4,50 m, da mesma ordem das cotas de 2, 4 e 6 m. O modelo não considera galerias, bueiros nem o represamento pelo Rio Negro. Serve para comparar áreas, não casas.</p>
+    </details>
+</div>
+<script src="/vendor/three/three.min.js"></script>
+<script src="/vendor/three/OrbitControls.js"></script>
+<script>
+"use strict";
+// Adaptado do modelo "Mindu em 3D" dos autores. Dados: analysis/20_relevo_3d.py; método: docs/12_RELEVO_3D.md
+const $ = (id) => document.getElementById(id);
+
+function montar(D) {
+    const W = D.w, H = D.h, N = W * H;
+    const bytes = (texto) => Uint8Array.from(atob(texto), (c) => c.charCodeAt(0));
+    const z = new Uint16Array(bytes(D.z).buffer), hand = bytes(D.hand), bits = bytes(D.dren);
+    const acum = bytes(D.acum), decl = bytes(D.decl), dir = bytes(D.dir);
+    const naBacia = (i) => hand[i] < 255;
+    const canal = (i) => (bits[i >> 3] >> (7 - (i % 8))) & 1;
+    const celulas = [];
+    for (let i = 0; i < N; i++) if (naBacia(i)) celulas.push(i);
+
+    const cena = $('cena');
+    const render = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    render.setPixelRatio(Math.min(devicePixelRatio, 2));
+    cena.appendChild(render.domElement);
+    const mundo = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+    const controle = new THREE.OrbitControls(camera, render.domElement);
+    controle.maxPolarAngle = 1.5;
+    controle.minDistance = 2;
+    controle.maxDistance = 40;
+
+    // Relevo: x para leste, z para o sul e y para cima, em km
+    const X = (i) => ((i % W) - W / 2) * D.dx / 1000;
+    const Y = (i) => (z[i] / 10 - 60) / 1000;
+    const Z = (i) => (Math.floor(i / W) - H / 2) * D.dy / 1000;
+    const pos = new Float32Array(N * 3), uv = new Float32Array(N * 2), faces = [];
+    for (let i = 0; i < N; i++) {
+        const c = i % W, l = Math.floor(i / W);
+        pos.set([X(i), naBacia(i) ? Y(i) : 0, Z(i)], i * 3);
+        uv.set([(c + 0.5) / W, 1 - (l + 0.5) / H], i * 2);
+        if (l < H - 1 && c < W - 1 && naBacia(i) && naBacia(i + 1) && naBacia(i + W) && naBacia(i + W + 1)) {
+            faces.push(i, i + W, i + 1, i + 1, i + W, i + W + 1);
+        }
+    }
+    const forma = new THREE.BufferGeometry();
+    forma.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    forma.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    forma.setIndex(faces);
+    forma.computeVertexNormals();
+    const tela = document.createElement('canvas');
+    tela.width = W;
+    tela.height = H;
+    const pincel = tela.getContext('2d'), imagem = pincel.createImageData(W, H);
+    const textura = new THREE.CanvasTexture(tela);
+    textura.magFilter = THREE.NearestFilter;
+    textura.minFilter = THREE.LinearFilter;
+    textura.generateMipmaps = false;
+    const terreno = new THREE.Group();
+    terreno.add(new THREE.Mesh(forma, new THREE.MeshLambertMaterial({ map: textura, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 })));
+    mundo.add(terreno, new THREE.AmbientLight(0xffffff, 0.5));
+    const sol = new THREE.DirectionalLight(0xffffff, 0.75);
+    sol.position.set(-6, 7, -6);
+    mundo.add(sol);
+    const desenhar = () => render.render(mundo, camera);
+
+    // Camadas: nome, cor de cada célula, legenda e nota
+    const AZUL = [24, 100, 171], NEUTRO = [185, 196, 189], LARANJA = [232, 89, 12];
+    const ALTITUDE = [[30, 'até 30 m', [69, 117, 142]], [40, '30 a 40 m', [128, 170, 160]], [50, '40 a 50 m', [186, 208, 160]], [60, '50 a 60 m', [236, 226, 160]], [70, '60 a 70 m', [232, 190, 115]], [80, '70 a 80 m', [208, 146, 84]], [90, '80 a 90 m', [168, 102, 62]], [Infinity, '90 m ou mais', [120, 66, 44]]];
+    const DECLIVE = [[3, 'plano, até 3%', [247, 239, 210]], [8, 'suave ondulado, 3 a 8%', [242, 205, 140]], [20, 'ondulado, 8 a 20%', [226, 140, 80]], [45, 'forte ondulado, 20 a 45%', [176, 62, 62]], [Infinity, 'montanhoso, 45% ou mais', [92, 24, 60]]];
+    const ACUMULO = [[1, 'menos de 1 ha', [205, 226, 210]], [10, '1 a 10 ha', [160, 200, 222]], [100, '10 a 100 ha', [84, 150, 200]], [1000, '100 a 1.000 ha', [24, 92, 160]], [Infinity, '1.000 ha ou mais', [6, 34, 92]]];
+    const ROSA = [[1, 'N', [214, 69, 65]], [2, 'NE', [240, 140, 60]], [3, 'L', [245, 205, 80]], [4, 'SE', [150, 190, 80]], [5, 'S', [50, 150, 110]], [6, 'SO', [60, 150, 200]], [7, 'O', [80, 95, 190]], [8, 'NO', [165, 90, 170]]];
+    const classe = (tabela, v) => tabela.find((x) => v < x[0])[2];
+    const emHa = (a) => 0.09 * Math.pow(6600 / 0.09, a / 255);
+    let cota = 4, camada = 'acumulacao';
+    const CAMADAS = {
+        acumulacao: ['Acumulação de fluxo', (i) => classe(ACUMULO, emHa(acum[i])), ACUMULO, 'Área que escoa por cada célula. Indica caminhos da água no relevo, não vazão nem cheia.'],
+        direcao: ['Direção de fluxo', (i) => (dir[i] ? ROSA[dir[i] - 1][2] : NEUTRO), ROSA, 'Para qual das oito vizinhas cada célula escoa.'],
+        altitude: ['Altitude', (i) => classe(ALTITUDE, z[i] / 10), ALTITUDE, 'Altitude do ANADEM, na referência vertical EGM2008.'],
+        declividade: ['Declividade', (i) => classe(DECLIVE, decl[i] / 2), DECLIVE, 'Classes de relevo da Embrapa. Construções que ficaram no relevo podem criar declives falsos.'],
+        cota: ['Terreno até a cota', (i) => (canal(i) ? AZUL : hand[i] <= cota * 10 ? LARANJA : NEUTRO), [[0, 'até a cota escolhida', LARANJA], [0, 'drenagem calculada, a partir de 10 ha', AZUL], [0, 'restante da bacia', NEUTRO]], 'Altura do terreno em relação à drenagem usada pela ANA. Não é área inundada.'],
+    };
+
+    const pintar = () => {
+        const [, cor, legenda, nota] = CAMADAS[camada];
+        for (let i = 0; i < N; i++) imagem.data.set([...(naBacia(i) ? cor(i) : NEUTRO), 255], i * 4);
+        pincel.putImageData(imagem, 0, 0);
+        textura.needsUpdate = true;
+        document.querySelectorAll('[data-camada]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.camada === camada));
+        document.querySelectorAll('[data-cota]').forEach((b) => b.setAttribute('aria-pressed', Number(b.dataset.cota) === cota));
+        $('cotas').hidden = camada !== 'cota';
+        $('legenda').innerHTML = legenda.map((x) => `<span><i class="cor" style="background:rgb(${x[2]})"></i>${x[1]}</span>`).join('');
+        $('nota').textContent = nota;
+        const ha = D.ate_a_cota_ha[cota], pct = (100 * ha) / (celulas.length * D.haCel);
+        $('area').textContent = camada === 'cota'
+            ? `${ha.toLocaleString('pt-BR')} ha (${pct.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}% da bacia) até ${cota} m.` : '';
+        desenhar();
+    };
+
+    // Canais em linha, da célula até a seguinte: de longe, uma célula de 30 m some na textura
+    const PASSO = [0, -W, -W + 1, 1, W + 1, W, W - 1, -1, -W - 1];
+    const trechos = [], tons = [];
+    for (const i of celulas) {
+        const j = i + PASSO[dir[i]];
+        if (!canal(i) || !dir[i] || !naBacia(j)) continue;
+        trechos.push(pos[i * 3], pos[i * 3 + 1] + 0.003, pos[i * 3 + 2], pos[j * 3], pos[j * 3 + 1] + 0.003, pos[j * 3 + 2]);
+        const tom = classe(ACUMULO, emHa(acum[i])).map((v) => v / 255);
+        tons.push(...tom, ...tom);
+    }
+    const formaCanais = new THREE.BufferGeometry();
+    formaCanais.setAttribute('position', new THREE.Float32BufferAttribute(trechos, 3));
+    formaCanais.setAttribute('color', new THREE.Float32BufferAttribute(tons, 3));
+    terreno.add(new THREE.LineSegments(formaCanais, new THREE.LineBasicMaterial({ vertexColors: true })));
+
+    // Água: cada gota nasce em uma célula qualquer da bacia e segue as direções calculadas.
+    // Some depois de algumas dezenas de células, senão o canal principal vira uma linha contínua
+    const GOTAS = innerWidth < 700 ? 800 : 1600, CELULAS_POR_S = 14;
+    const atual = new Int32Array(GOTAS), proxima = new Int32Array(GOTAS), fracao = new Float32Array(GOTAS), vida = new Int32Array(GOTAS);
+    const lugar = new Float32Array(GOTAS * 3), corGota = new Float32Array(GOTAS * 3);
+    const nascer = (g) => {
+        do atual[g] = celulas[Math.floor(Math.random() * celulas.length)];
+        while (!dir[atual[g]] || !naBacia(atual[g] + PASSO[dir[atual[g]]]));
+        proxima[g] = atual[g] + PASSO[dir[atual[g]]];
+        fracao[g] = Math.random();
+        vida[g] = 40 + Math.random() * 80;
+    };
+    const mover = (segundos) => {
+        for (let g = 0; g < GOTAS; g++) {
+            fracao[g] += segundos * CELULAS_POR_S;
+            while (fracao[g] >= 1) {
+                fracao[g] -= 1;
+                const i = proxima[g], j = i + PASSO[dir[i]];
+                if (!dir[i] || !naBacia(j) || --vida[g] < 0) { nascer(g); break; }
+                atual[g] = i;
+                proxima[g] = j;
+            }
+            const a = atual[g] * 3, b = proxima[g] * 3, f = fracao[g];
+            for (let k = 0; k < 3; k++) lugar[g * 3 + k] = pos[a + k] + (pos[b + k] - pos[a + k]) * f;
+            lugar[g * 3 + 1] += 0.004;
+            // Branca sobre os canais, azul nas encostas claras
+            corGota.set(canal(atual[g]) ? [1, 1, 1] : [0.05, 0.4, 0.85], g * 3);
+        }
+        gotas.geometry.attributes.position.needsUpdate = true;
+        gotas.geometry.attributes.color.needsUpdate = true;
+    };
+    const formaGotas = new THREE.BufferGeometry();
+    formaGotas.setAttribute('position', new THREE.BufferAttribute(lugar, 3));
+    formaGotas.setAttribute('color', new THREE.BufferAttribute(corGota, 3));
+    const gotas = new THREE.Points(formaGotas, new THREE.PointsMaterial({ vertexColors: true, size: 2.2 * render.getPixelRatio(), sizeAttenuation: false }));
+    gotas.frustumCulled = false;
+    terreno.add(gotas);
+    for (let g = 0; g < GOTAS; g++) nascer(g);
+    // Já começa com a água a caminho dos canais, e não espalhada por igual
+    for (let k = 0; k < 60; k++) mover(0.05);
+
+    let correndo = !matchMedia('(prefers-reduced-motion: reduce)').matches, antes = 0, quadro = 0;
+    const animar = (t) => {
+        mover(Math.min((t - antes) / 1000, 0.05));
+        antes = t;
+        desenhar();
+        quadro = requestAnimationFrame(animar);
+    };
+    const ajustarAnimacao = () => {
+        cancelAnimationFrame(quadro);
+        $('agua').textContent = correndo ? 'Pausar a água' : 'Mover a água';
+        $('agua').setAttribute('aria-pressed', correndo);
+        if (correndo && !document.hidden) {
+            antes = performance.now();
+            quadro = requestAnimationFrame(animar);
+        }
+    };
+
+    const ver = (deCima) => {
+        controle.target.set(0, 0, deCima ? 0 : 1.6);
+        const f = 0.95 * Math.max(1, 1.4 / camera.aspect);
+        if (deCima) camera.position.set(0, 19 * f, 0.01);
+        else camera.position.set(-2.5 * f, 9.6 * f, 1.6 + 12 * f);
+        controle.update();
+        desenhar();
+    };
+    const exagerar = () => {
+        $('exageroValor').textContent = $('exagero').value;
+        terreno.scale.y = Number($('exagero').value);
+        desenhar();
+    };
+    const medir = () => {
+        camera.aspect = cena.clientWidth / Math.max(cena.clientHeight, 1);
+        camera.updateProjectionMatrix();
+        render.setSize(cena.clientWidth, cena.clientHeight);
+        desenhar();
+    };
+
+    $('camadas').insertAdjacentHTML('beforeend', Object.entries(CAMADAS).map(([id, c]) => `<button data-camada="${id}">${c[0]}</button>`).join(''));
+    document.querySelectorAll('[data-camada]').forEach((b) => { b.onclick = () => { camada = b.dataset.camada; pintar(); }; });
+    document.querySelectorAll('[data-cota]').forEach((b) => { b.onclick = () => { cota = Number(b.dataset.cota); pintar(); }; });
+    $('inclinada').onclick = () => ver(false);
+    $('decima').onclick = () => ver(true);
+    $('exagero').oninput = exagerar;
+    $('agua').onclick = () => { correndo = !correndo; ajustarAnimacao(); };
+    document.addEventListener('visibilitychange', ajustarAnimacao);
+    controle.addEventListener('change', desenhar);
+    new ResizeObserver(medir).observe(cena);
+    pintar();
+    medir();
+    ver(false);
+    exagerar();
+    $('msg').remove();
+    $('legenda').hidden = false;
+    ajustarAnimacao();
+}
+
+fetch('/data/relevo3d.json')
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+    .then((dados) => {
+        try {
+            montar(dados);
+        } catch (erro) {
+            console.warn('Relevo 3D não montado:', erro);
+            $('msg').textContent = 'Não foi possível abrir o 3D neste navegador. Tente em um computador, com a aceleração gráfica ligada.';
+        }
+    })
+    .catch(() => { $('msg').textContent = 'Não foi possível carregar o relevo. Recarregue a página.'; });
+
+// Dentro do site, o foco fica no iframe: repassa o Esc para o painel fechar
+addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && parent !== window) parent.postMessage({ type: 'RELEVO3D_FECHAR' }, location.origin);
+});
+</script>
+</body>
+</html>
