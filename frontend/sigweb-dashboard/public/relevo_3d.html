@@ -252,6 +252,10 @@ function montar(D) {
         camera.aspect = cena.clientWidth / Math.max(cena.clientHeight, 1);
         camera.updateProjectionMatrix();
         render.setSize(cena.clientWidth, cena.clientHeight);
+        // Em cena pequena, menos gotas e menores: senão cobrem a cor dos canais
+        const escala = Math.min(1, Math.min(cena.clientHeight, cena.clientWidth / 1.4) / 700);
+        gotas.material.size = Math.max(1.3, 2.2 * escala) * render.getPixelRatio();
+        formaGotas.setDrawRange(0, Math.round(GOTAS * Math.max(0.15, escala * escala)));
         desenhar();
     };
 
