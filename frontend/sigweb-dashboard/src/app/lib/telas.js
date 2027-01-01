@@ -1,6 +1,6 @@
 /** Telas que dividem um item do menu aparecem como abas do mesmo painel */
 const ABAS = {
-  MODELOS: [['MODELOS', 'Exposição'], ['DESLIZAMENTO', 'Deslizamento'], ['PROPOSTAS', 'Propostas'], ['RELEVO3D', 'Relevo 3D'], ['VAZOES', 'Vazões (teste)']],
+  MODELOS: [['MODELOS', 'Exposição'], ['DESLIZAMENTO', 'Deslizamento'], ['PROPOSTAS', 'Propostas'], ['VAZOES', 'Vazões (teste)']],
   GERAL: [['GERAL', 'Laudos'], ['GRAFICOS', 'Gráficos']],
   FONTES: [['FONTES', 'Fontes'], ['PROGNOSIS', 'Diagnóstico e previsão']],
 };
@@ -16,12 +16,12 @@ export const TITULOS = {
   MODELOS: 'Modelos',
   DESLIZAMENTO: 'Modelos',
   PROPOSTAS: 'Modelos',
-  RELEVO3D: 'Modelos',
+  RELEVO3D: 'Relevo 3D',
   VAZOES: 'Modelos',
-  DATAHUB: 'Baixar dados',
-  CIDADAO: 'Relatar alagamento',
-  TELEGRAM: 'Canal no Telegram',
-  FONTES: 'De onde vêm os dados',
+  DATAHUB: 'Extração e Download de Dados',
+  CIDADAO: 'Registro de Ocorrência',
+  TELEGRAM: 'Canal de Alertas no Telegram',
+  FONTES: 'Fontes de Dados e Monitoramento',
 };
 
 // Ficam no lugar da coluna da direita, com o mapa visível; as demais cobrem o mapa

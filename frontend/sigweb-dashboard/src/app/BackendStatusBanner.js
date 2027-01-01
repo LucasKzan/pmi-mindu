@@ -54,10 +54,10 @@ export default function BackendStatusBanner({ esperando }) {
       className="shrink-0 w-full bg-aviso text-texto text-sm font-medium px-4 py-1.5 text-center"
     >
       {demora >= DEMORA_LONGA_MS && esperando
-        ? 'O servidor está demorando mais que o normal. O mapa e os setores já podem ser usados.'
+        ? 'A resposta do servidor excedeu o tempo habitual. O mapa e os setores permanecem disponíveis para consulta.'
         : esperando
-          ? 'Carregando chuva e nível do rio. Na primeira visita isso pode levar até 1 minuto.'
-          : 'Sem conexão com o servidor. Tentando de novo.'}
+          ? 'Carregando dados pluviométricos e fluviométricos. No primeiro acesso, a inicialização do servidor pode levar até 1 minuto.'
+          : 'Sem comunicação com o servidor. Nova tentativa de conexão em andamento.'}
     </div>
   );
 }

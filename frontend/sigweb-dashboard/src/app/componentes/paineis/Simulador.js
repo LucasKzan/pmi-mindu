@@ -78,7 +78,7 @@ export default function Simulador({
           </button>
           {simulando && (
             <button onClick={voltarAoTempoReal} className={botao}>
-              Voltar ao tempo real
+              Retornar ao tempo real
             </button>
           )}
         </div>
@@ -92,15 +92,15 @@ export default function Simulador({
 
         {simulando && situacao && (
           <p className="border-l-4 border-acao pl-3" role="status">
-            <b className="font-semibold">{numeroBR(situacao.setores_sgb_criticos_count)} setores</b> entrariam em atenção por chuva, com {numeroBR(situacao.pessoas_expostas_momento)} pessoas.
-            {situacao.gatilhos_ativos?.includes('cota_rio_m') && ' O rio passa da cota de inundação do SGB, mas o nível não indica quais setores seriam atingidos.'}
+            <b className="font-semibold">{numeroBR(situacao.setores_sgb_criticos_count)} setores</b> entrariam em atenção por precipitação, totalizando {numeroBR(situacao.pessoas_expostas_momento)} pessoas.
+            {situacao.gatilhos_ativos?.includes('cota_rio_m') && ' O nível do rio excede a cota de inundação do SGB, porém não permite discriminar os setores atingidos.'}
           </p>
         )}
         <p className="text-sm text-suave">
-          Os limiares de chuva são critério exploratório do projeto, não da Defesa Civil.
+          Os limiares pluviométricos adotados constituem critério exploratório do projeto, distinto dos protocolos da Defesa Civil.
           {handSimulado(situacao)
-            ? ' Os valores do HAND são simulados para teste.'
-            : ' O HAND da ANA mostra terreno baixo perto da drenagem; não prevê quais casas alagam.'}
+            ? ' Os valores do modelo HAND são simulados para fins de teste.'
+            : ' O produto HAND da ANA identifica áreas topograficamente rebaixadas em relação à drenagem; não prevê o alagamento individual de edificações.'}
         </p>
       </section>
 

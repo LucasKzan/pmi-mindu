@@ -48,23 +48,23 @@
 </style>
 </head>
 <body>
-<p id="aviso"><b>Mostra por onde a água tende a escoar pelo relevo.</b> Não é inundação simulada nem profundidade. A velocidade da animação é só visual.</p>
+<p id="aviso"><b>Representa o escoamento superficial preferencial condicionado pelo relevo.</b> Não é inundação simulada nem profundidade. A velocidade da animação tem caráter exclusivamente ilustrativo.</p>
 <div id="barra">
     <fieldset id="camadas"><legend>Camada</legend></fieldset>
     <fieldset id="cotas" hidden><legend>Altura acima da drenagem</legend>
         <button data-cota="2">2 m</button><button data-cota="4">4 m</button><button data-cota="6">6 m</button>
     </fieldset>
-    <fieldset><legend>Vista</legend><button id="inclinada">Inclinada</button><button id="decima">De cima</button></fieldset>
+    <fieldset><legend>Perspectiva</legend><button id="inclinada">Oblíqua</button><button id="decima">Zenital (planta)</button></fieldset>
     <div><label for="exagero">Exagero vertical: <span id="exageroValor">5</span>x</label><input type="range" id="exagero" min="1" max="10" value="5"></div>
-    <button id="agua" aria-pressed="true">Pausar a água</button>
+    <button id="agua" aria-pressed="true">Pausar escoamento</button>
 </div>
-<div id="palco"><div id="cena" role="group" aria-label="Relevo da sub-bacia do Mindu em 3D, colorido pela camada escolhida"><div id="msg" role="status">Carregando o relevo.</div></div><div id="legenda" hidden></div></div>
+<div id="palco"><div id="cena" role="group" aria-label="Modelo tridimensional do relevo da sub-bacia do Mindu, classificado pela camada selecionada"><div id="msg" role="status">Carregando modelo altimétrico.</div></div><div id="legenda" hidden></div></div>
 <div id="rodape">
     <p><span id="area" aria-live="polite"></span> <span id="nota"></span></p>
-    <p id="fonte">Relevo: ANADEM v1, 30 m, ANA e UFRGS, CC BY 4.0. Linhas azuis: canais calculados, a partir de 10 ha. Direção e acumulação: cálculo próprio em oito direções. Terreno até a cota: HAND da ANA.</p>
+    <p id="fonte">Relevo: ANADEM v1, 30 m, ANA e UFRGS, CC BY 4.0. Linhas azuis: rede de drenagem calculada a partir de 10 ha. Direção e acumulação: algoritmo D8 próprio. Suscetibilidade topográfica: HAND da ANA.</p>
     <details>
-        <summary>Sobre os dados</summary>
-        <p>Cada célula tem 30 m, e o erro vertical do relevo medido no Amazonas é de 4,50 m, da mesma ordem das cotas de 2, 4 e 6 m. O modelo não considera galerias, bueiros nem o represamento pelo Rio Negro. Serve para comparar áreas, não casas.</p>
+        <summary>Sobre os dados e limitações</summary>
+        <p>A resolução espacial é de 30 m, e o erro vertical do modelo medido no Amazonas é de 4,50 m — da mesma ordem de grandeza dos cortes de 2, 4 e 6 m. O modelo não contempla galerias, bueiros nem o efeito de remanso do Rio Negro. Destina-se à análise comparativa entre áreas, não à avaliação individual de edificações.</p>
     </details>
 </div>
 <script src="/vendor/three/three.min.js"></script>
@@ -139,11 +139,11 @@ function montar(D) {
     const emHa = (a) => 0.09 * Math.pow(6600 / 0.09, a / 255);
     let cota = 4, camada = 'acumulacao';
     const CAMADAS = {
-        acumulacao: ['Acumulação de fluxo', (i) => classe(ACUMULO, emHa(acum[i])), ACUMULO, 'Área que escoa por cada célula. Indica caminhos da água no relevo, não vazão nem cheia.'],
-        direcao: ['Direção de fluxo', (i) => (dir[i] ? ROSA[dir[i] - 1][2] : NEUTRO), ROSA, 'Para qual das oito vizinhas cada célula escoa.'],
-        altitude: ['Altitude', (i) => classe(ALTITUDE, z[i] / 10), ALTITUDE, 'Altitude do ANADEM, na referência vertical EGM2008.'],
-        declividade: ['Declividade', (i) => classe(DECLIVE, decl[i] / 2), DECLIVE, 'Classes de relevo da Embrapa. Construções que ficaram no relevo podem criar declives falsos.'],
-        cota: ['Terreno até a cota', (i) => (canal(i) ? AZUL : hand[i] <= cota * 10 ? LARANJA : NEUTRO), [[0, 'até a cota escolhida', LARANJA], [0, 'drenagem calculada, a partir de 10 ha', AZUL], [0, 'restante da bacia', NEUTRO]], 'Altura do terreno em relação à drenagem usada pela ANA. Não é área inundada.'],
+        acumulacao: ['Acumulação de fluxo', (i) => classe(ACUMULO, emHa(acum[i])), ACUMULO, 'Área de contribuição acumulada por célula. Indica trajetórias potenciais de escoamento, não vazão nem inundação.'],
+        direcao: ['Direção de fluxo', (i) => (dir[i] ? ROSA[dir[i] - 1][2] : NEUTRO), ROSA, 'Direção preferencial de escoamento superficial entre as oito células vizinhas (algoritmo D8).'],
+        altitude: ['Altitude', (i) => classe(ALTITUDE, z[i] / 10), ALTITUDE, 'Altitude obtida do modelo ANADEM, na referência vertical EGM2008.'],
+        declividade: ['Declividade', (i) => classe(DECLIVE, decl[i] / 2), DECLIVE, 'Classes de relevo segundo a Embrapa. Edificações residuais no modelo podem gerar declividades artificiais.'],
+        cota: ['Suscetibilidade topográfica (HAND)', (i) => (canal(i) ? AZUL : hand[i] <= cota * 10 ? LARANJA : NEUTRO), [[0, 'até o corte selecionado', LARANJA], [0, 'drenagem calculada (≥ 10 ha)', AZUL], [0, 'restante da sub-bacia', NEUTRO]], 'Altura relativa do terreno em relação à drenagem adotada pela ANA. Não representa área efetivamente inundada.'],
     };
 
     const pintar = () => {
@@ -227,7 +227,7 @@ function montar(D) {
     };
     const ajustarAnimacao = () => {
         cancelAnimationFrame(quadro);
-        $('agua').textContent = correndo ? 'Pausar a água' : 'Mover a água';
+        $('agua').textContent = correndo ? 'Pausar escoamento' : 'Iniciar escoamento';
         $('agua').setAttribute('aria-pressed', correndo);
         if (correndo && !document.hidden) {
             antes = performance.now();
@@ -285,10 +285,10 @@ fetch('/data/relevo3d.json')
             montar(dados);
         } catch (erro) {
             console.warn('Relevo 3D não montado:', erro);
-            $('msg').textContent = 'Não foi possível abrir o 3D neste navegador. Tente em um computador, com a aceleração gráfica ligada.';
+            $('msg').textContent = 'Não foi possível inicializar a visualização 3D neste navegador. Recomenda-se acesso em computador com aceleração gráfica habilitada.';
         }
     })
-    .catch(() => { $('msg').textContent = 'Não foi possível carregar o relevo. Recarregue a página.'; });
+    .catch(() => { $('msg').textContent = 'Não foi possível carregar os dados altimétricos. Atualize a página para tentar novamente.'; });
 
 // Dentro do site, o foco fica no iframe: repassa o Esc para o painel fechar
 addEventListener('keydown', (e) => {

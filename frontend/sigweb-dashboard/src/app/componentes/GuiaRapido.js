@@ -3,13 +3,14 @@
 import Icone from './Icone';
 
 const TOPICOS = [
-  ['Situação', 'O quadro Agora diz como está a bacia e quais setores olhar primeiro. Toque em um setor para vê-lo no mapa. Os três números acima do mapa mudam o que ele destaca.'],
-  ['Como a lista é ordenada', 'Entram os setores do SGB cujo limiar de chuva foi atingido. Vale a maior chuva medida na bacia. O Rio Negro entra só como nível, com as cotas de inundação do SGB, sem apontar setores. Primeiro vem o grau de risco e depois o número de pessoas. É um critério exploratório do projeto.'],
-  ['Chuva por hora', 'Barra cheia é chuva medida pelo CEMADEN. Barra hachurada é previsão de modelo. Escolha o pluviômetro no título do gráfico ou no mapa, onde a posição deles é aproximada.'],
-  ['Simulador', 'Mude o nível do rio e a chuva para ver quais setores entrariam em atenção. Uma faixa avisa que o cenário não é real.'],
-  ['Modelos', 'Mostra a parcela de domicílios em área de inundação em cada setor do censo. É um resultado exploratório: descreve o levantamento e não indica o risco de uma casa. A aba Deslizamento compara as encostas dentro da bacia. A aba Propostas mostra o índice ambiental por microbacia e o que verificar em campo.'],
-  ['Dados', 'Baixe as bases do mapa e dos três modelos em CSV, GeoJSON, Shapefile, GeoPackage ou KML. As dos modelos trazem a fonte, a data do cálculo e o aviso de resultado exploratório.'],
-  ['Relatar alagamento', 'Marque o ponto no mapa e descreva a situação. O relato só aparece depois da curadoria. Para enviar foto, use o bot do Telegram.'],
+  ['Situação', 'Apresenta o panorama atual da sub-bacia e os setores prioritários em atenção. A seleção de um setor direciona o mapa ao polígono correspondente; os indicadores superiores alternam os destaques cartográficos.'],
+  ['Critério de priorização', 'Integra os setores do SGB cujo limiar pluviométrico foi atingido, considerando a maior precipitação registrada na sub-bacia. A cota do Rio Negro é exibida como referência de jusante (cotas do SGB), sem associar setores específicos. A ordenação prioriza o grau de risco e, em seguida, a população estimada — critério exploratório do projeto.'],
+  ['Chuva por hora', 'As barras sólidas indicam precipitação medida pelo CEMADEN; as barras hachuradas representam previsão de modelo numérico. A estação pluviométrica pode ser selecionada no cabeçalho do gráfico ou no mapa (posições aproximadas).'],
+  ['Simulador', 'Permite ajustar a cota do Rio Negro e a precipitação para avaliar quais setores entrariam em atenção. Uma faixa superior identifica continuamente o caráter simulado do cenário.'],
+  ['Modelos', 'Reúne quatro módulos exploratórios: Exposição (proporção de domicílios em área de inundação por setor censitário), Deslizamento (suscetibilidade relativa das encostas em cinco classes), Propostas (Índice de Vulnerabilidade Ambiental por microbacia) e Vazões (teste experimental HEC-HMS sem calibração). Não substituem avaliação de risco individual nem previsão oficial.'],
+  ['Relevo 3D', 'Representa tridimensionalmente o escoamento superficial preferencial (direção e acumulação de fluxo sobre o modelo ANADEM 30 m). Não constitui simulação de inundação nem estimativa de profundidade.'],
+  ['Dados', 'Disponibiliza a extração das bases cartográficas e dos três modelos exploratórios em CSV, GeoJSON, Shapefile, GeoPackage ou KML, acompanhados de metadados de origem, data de cálculo e natureza do dado.'],
+  ['Registro de ocorrência', 'Permite indicar a localização no mapa e descrever a situação observada. A publicação ocorre exclusivamente após curadoria técnica; o envio de fotografias é realizado pelo bot no Telegram.'],
 ];
 
 /** Guia de uso, em uma página */

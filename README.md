@@ -6,35 +6,36 @@ Site: https://pmi-mindu.vercel.app
 
 > **Aviso.** O SIGWEB é uma ferramenta de apoio à informação e à pesquisa. Ele não substitui os alertas oficiais da Defesa Civil (telefone 199) nem do Corpo de Bombeiros (193).
 
-## Para que serve
+## Finalidade
 
-O Igarapé do Mindu atravessa bairros densamente povoados de Manaus, e muitos moradores ficam expostos a alagamentos, tanto pela chuva local quanto pela subida do Rio Negro. Na **v2.0**, o site abre direto na situação atual, com o mapa ao centro, e reúne três frentes:
+O Igarapé do Mindu atravessa bairros densamente povoados de Manaus, expondo moradores a eventos de alagamento e inundação associados tanto à precipitação local quanto à elevação do Rio Negro. Na **v2.0**, a interface inicial apresenta diretamente a situação atual com o mapa ao centro, estruturada em três frentes:
 
-1. **Situação atual.** Cota do Rio Negro, chuva, previsão e condição do ar, vindas de fontes públicas e atualizadas automaticamente.
-2. **Onde o risco é maior.** Setores de risco mapeados pelo SGB/CPRM, índice de densidade de domicílios vulneráveis e a desigualdade de exposição entre os bairros e setores (Alto, Médio e Baixo Curso) da bacia.
-3. **O que a população está vendo.** Moradores enviam relatos de alagamento com localização; uma curadoria os confere antes de entrarem no mapa público.
+1. **Situação atual.** Cota do Rio Negro, precipitação, previsão meteorológica e qualidade do ar provenientes de fontes públicas com atualização automatizada.
+2. **Distribuição da exposição.** Setores de risco mapeados pelo SGB/CPRM, índice de densidade de domicílios vulneráveis e assimetrias espaciais entre os bairros e compartimentos (Alto, Médio e Baixo Curso) da sub-bacia.
+3. **Ciência cidadã com curadoria.** Registros de alagamento georreferenciados enviados pela população e submetidos à verificação técnica antes de sua publicação no mapa público.
 
-A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (29.332 moradores expostos) e 15.372 domicílios georreferenciados em área sujeita a inundação (espécies 1 e 2 do CNEFE/IBGE 2022).
+A sub-bacia possui 64,85 km², 175,3 km de drenagem mapeada, 79 setores de risco (estimativa de 29.332 moradores expostos pelo SGB) e 15.372 domicílios georreferenciados em área sujeita a inundação (espécies 1 e 2 do CNEFE/IBGE 2022).
 
-## O que dá para fazer
+## Funcionalidades
 
-**Na visão pública**
-- Ver a situação atual em uma tela: mapa, setores em atenção e chuva por hora. O menu leva a Simulador, Setores e Dados; a situação de cada fonte fica no alto da tela.
-- Ver o mapa da bacia com camadas de risco, drenagem, setores (Alto, Médio e Baixo Curso), bairros e relatos aprovados.
-- **Simular cenários:** informar uma cota do Rio Negro e uma chuva e ver quais setores seriam ativados e a estimativa baseada no modelo HAND.
-- Ver o prognóstico para as próximas horas e os laudos de cada setor de risco.
-- Explorar a tela **Modelos** com três abas: **Exposição** (domicílios em área de inundação por setor censitário, com teste de Moran global/local e correção FDR), **Deslizamento** (suscetibilidade relativa das encostas em 5 classes, 30 m, conferida com os 61 setores do SGB) e **Propostas** (Índice de Vulnerabilidade Ambiental — IVA — por microbacia, com destaque interativo das sugestões no mapa).
-- Baixar os dados — incluindo os 3 modelos exploratórios (`exposicao_setores`, `suscetibilidade_deslizamento` e `iva_microbacias`) — em CSV (com colunas `latitude` e `longitude` em WGS 84), GeoJSON, Shapefile, GeoPackage ou KML, além do **plugin do QGIS (`sigweb_mindu`)** na tela Dados.
-- Gerar um boletim situacional em PDF.
-- Relatar um alagamento marcando o ponto no mapa.
-- Receber alertas pelo canal do Telegram.
+**Interface pública**
+- Visualização integrada da situação atual (mapa interativo, setores prioritários em atenção e série horária de precipitação), com acesso lateral ao Simulador, Setores, Modelos, Relevo 3D e Dados.
+- Mapa temático da sub-bacia com camadas de setores de risco, rede de drenagem, compartimentos (Alto, Médio e Baixo Curso), limites de bairros e ocorrências aprovadas.
+- **Simulação de cenários:** ajuste da cota do Rio Negro e da precipitação para identificar setores em atenção e consultar a estimativa topográfica baseada no modelo HAND.
+- Consulta ao diagnóstico hidrológico, prognóstico para as próximas horas e laudos técnicos dos setores de risco.
+- Exploração da tela **Modelos** em quatro abas: **Exposição** (domicílios em área de inundação por setor censitário, com teste de Moran global/local e correção FDR), **Deslizamento** (suscetibilidade relativa das encostas em 5 classes, 30 m, conferida com os 61 setores do SGB), **Propostas** (Índice de Vulnerabilidade Ambiental — IVA — por microbacia, com destaque interativo das diretrizes no mapa) e **Vazões (teste)** (simulação experimental HEC-HMS sem calibração).
+- Visualização na tela **Relevo 3D** (item próprio na barra lateral) com direção e acumulação de fluxo D8 sobre o modelo ANADEM 30 m.
+- Extração de dados — incluindo os três modelos exploratórios (`exposicao_setores`, `suscetibilidade_deslizamento` e `iva_microbacias`) — em CSV (com colunas `latitude` e `longitude` em WGS 84), GeoJSON, Shapefile, GeoPackage ou KML, além do **complemento QGIS (`sigweb_mindu`)** na seção Dados.
+- Emissão de boletim situacional em PDF.
+- Registro georreferenciado de ocorrências de alagamento diretamente no mapa.
+- Recebimento de alertas hidrológicos via canal público do Telegram.
 
-**Na área restrita (`/adm`)**
-- Conferir, aprovar, rejeitar ou encerrar relatos.
-- Publicar um alerta oficial e disparar boletins no Telegram.
-- Exportar os relatos e consultar o histórico.
+**Área administrativa (`/adm`)**
+- Curadoria, aprovação, rejeição e encerramento de ocorrências.
+- Emissão de alertas oficiais e disparo de boletins no Telegram.
+- Exportação dos registros e consulta ao histórico de auditoria.
 
-## Como funciona
+## Arquitetura do Sistema
 
 ```
  Fontes públicas ──► API (FastAPI) ◄──► Site (Next.js + mapa Leaflet)
@@ -45,7 +46,7 @@ A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (2
                            └──► Dados geográficos tratados (GeoJSON, JSON)
 ```
 
-- **API (`backend/api`).** Escrita em Python com FastAPI e organizada em módulos (`main.py`, `fontes.py`, `fontes_oficiais.py`, `exportacao.py`, `cache.py`, `backup.py`, `retencao.py`, `seguranca.py`). Consulta as fontes externas, calcula o diagnóstico, atende o site, guarda os relatos num banco SQLite e conversa com o Telegram.
+- **API (`backend/api`).** Desenvolvida em Python com FastAPI em arquitetura modular (`main.py`, `fontes.py`, `fontes_oficiais.py`, `exportacao.py`, `cache.py`, `backup.py`, `retencao.py`, `seguranca.py`). Consulta as fontes externas, executa o diagnóstico operacional, atende às requisições do frontend, persiste ocorrências em SQLite e integra-se à API do Telegram.
 - **Site (`frontend/sigweb-dashboard`).** Next.js 16 e React 19, organizado em `componentes/`, `hooks/` e `lib/` dentro de `src/app/`. O mapa (Leaflet) roda numa página própria, embutida no site e controlada por mensagens entre as duas.
 - **Dados (`data/`).** Três áreas: `raw` (originais preservados), `processed` (tratados e recortados para a bacia) e `products` (produtos finais, com catálogo de metadados ISO 19115 e tabela de linhagem). O site publicado lê as cópias em `frontend/sigweb-dashboard/public/data`.
 - **Análises (`analysis/`).** Scripts que transformam os dados originais nos produtos finais, incluindo auditoria ISO 19115/19157, verificação WMS, modelagem HAND, atualização de fontes oficiais e processamento CEMADEN/INMET.
@@ -90,7 +91,7 @@ A bacia tem 64,85 km², com 175,3 km de drenagem mapeada, 79 setores de risco (2
 - Os setores de risco do SGB/CPRM são mapeamentos de suscetibilidade, não manchas observadas de eventos.
 - As estimativas por altimetria não substituem estudo hidráulico nem vistoria técnica.
 
-## Como rodar no computador
+## Instalação e Execução Local
 
 Requisitos: Python 3.12 e Node.js.
 
@@ -103,14 +104,14 @@ cd frontend/sigweb-dashboard; npm ci; cd ../..
 #   SIGWEB_ADMIN_KEY   senha do /adm (mínimo de 8 caracteres)
 #   TELEGRAM_BOT_TOKEN token do bot (opcional)
 
-# Execução (ou use iniciar.bat)
+# Execução (ou utilize iniciar.bat)
 python backend/api/main.py
 npm --prefix frontend/sigweb-dashboard run dev
 ```
 
-Abra http://localhost:3000. A área restrita fica em http://localhost:3000/adm.
+Acesse http://localhost:3000. A área restrita localiza-se em http://localhost:3000/adm.
 
-Testes da API e dos dados (em `tests/`, 131 testes): `python -m unittest discover -s tests`. Testes do site (9 testes): `npm --prefix frontend/sigweb-dashboard test`.
+Testes da API e dos dados (em `tests/`, 145 testes): `python -m unittest discover -s tests`. Testes do site (10 testes): `npm --prefix frontend/sigweb-dashboard test`.
 
 ## Estrutura
 

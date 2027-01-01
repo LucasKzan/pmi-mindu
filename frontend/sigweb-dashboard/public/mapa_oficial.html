@@ -666,7 +666,7 @@
                     <div class="sig-popup-row"><span>Domicílios:</span><strong>${propriedades.domicilios.toLocaleString('pt-BR')}</strong></div>
                     <div class="sig-popup-row"><span>Em área de inundação:</span><strong>${propriedades.domicilios_expostos.toLocaleString('pt-BR')}${pct == null ? '' : ` (${pct.toLocaleString('pt-BR')}%)`}</strong></div>
                     <div class="sig-popup-row"><span>Código IBGE:</span><code>${p.CD_SETOR}</code></div>
-                    <div style="font-size:12px; color:#475569; margin-top:4px;">${pct == null ? 'Menos de 20 domicílios: sem porcentagem. ' : ''}Resultado exploratório.</div>
+                    <div style="font-size:12px; color:#475569; margin-top:4px;">${pct == null ? 'Setor com menos de 20 domicílios: proporção não calculada. ' : ''}Resultado exploratório.</div>
                 </div>
             `;
         }
@@ -674,7 +674,7 @@
         function popupDoIva(p) {
             const linha = (nome, valor) => `<div class="sig-popup-row"><span>${nome}:</span><strong>${valor}</strong></div>`;
             const nota = p.iva == null
-                ? '<div>Sem nota: área ou dados insuficientes.</div>'
+                ? '<div>Sem classificação: área ou cobertura de dados insuficiente.</div>'
                 : linha('IVA', `${decimal(p.iva)} (${escaparProps(p).classe})`)
                     + linha('Pouca vegetação', decimal(p.V))
                     + linha('Perto do igarapé (até 100 m)', decimal(p.P))
@@ -1103,7 +1103,7 @@
             if (msg.type === 'START_PICK_POINT') {
                 pickingModeActive = true;
                 document.getElementById('map').style.cursor = 'crosshair';
-                badge.innerText = 'Clique no mapa, na rua alagada';
+                badge.innerText = 'Selecione no mapa o ponto exato da ocorrência.';
                 badge.style.display = 'block';
             }
 

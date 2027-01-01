@@ -217,7 +217,7 @@ export default function Graficos({
             Supressão da Vegetação &amp; Solo Exposto na BH Mindu (1990–2022)
           </h4>
           <p className="text-sm text-suave mt-1 leading-relaxed">
-            Cada linha soma 100%: o valor é a parte daquele ano na soma dos quatro anos analisados. <b>Não é a porcentagem da bacia.</b> A vegetação densa caiu cerca de metade entre 1990 e 2022 (de 37 para 19), cálculo nosso a partir do gráfico do estudo.
+            Cada série totaliza 100%: os valores correspondem à participação relativa de cada ano na soma dos quatro períodos analisados. <b>Não representam o percentual da área total da sub-bacia.</b> A vegetação densa apresentou redução aproximada de 50% entre 1990 e 2022 (de 37 para 19), estimativa derivada do gráfico original do estudo.
           </p>
         </div>
 

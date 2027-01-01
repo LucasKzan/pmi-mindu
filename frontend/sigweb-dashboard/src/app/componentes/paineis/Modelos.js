@@ -27,18 +27,18 @@ export default function Modelos() {
   return (
     <div className="px-5 py-4 overflow-y-auto space-y-5 flex-1">
       <p className="border-l-4 border-[#6f4796] bg-[#f3eef7] px-3 py-2">
-        <b className="font-semibold">Resultado exploratório.</b> Não indica o risco de uma casa nem prevê inundação.
+        <b className="font-semibold">Resultado exploratório.</b> Não caracteriza o risco individual de edificações nem constitui previsão de inundação.
       </p>
 
       <div>
-        <h3 className="text-lg font-semibold">Exposição à inundação por setor do censo</h3>
+        <h3 className="text-lg font-semibold">Exposição à inundação por setor censitário</h3>
         <p className="mt-1">
-          <b className="font-semibold">{numeroBR(domicilios.expostos)}</b> de {numeroBR(domicilios.total)} domicílios da bacia ({pct}%) estão na área de inundação do levantamento.
+          <b className="font-semibold">{numeroBR(domicilios.expostos)}</b> de {numeroBR(domicilios.total)} domicílios da sub-bacia ({pct}%) situam-se na área de inundação registrada no levantamento.
         </p>
       </div>
 
       <table className="w-full">
-        <caption className="text-left text-suave pb-1">Setores por parcela de domicílios expostos</caption>
+        <caption className="text-left text-suave pb-1">Distribuição de setores por proporção de domicílios expostos</caption>
         <tbody>
           {faixas.map((f, i) => (
             <tr key={f.nome}>
@@ -51,26 +51,26 @@ export default function Modelos() {
           ))}
         </tbody>
       </table>
-      <p className="text-suave">{setores.total - setores.analisados} setores têm menos de {metodo.minimo_domicilios} domicílios e ficam sem porcentagem.</p>
+      <p className="text-suave">{setores.total - setores.analisados} setores possuem menos de {metodo.minimo_domicilios} domicílios e não têm percentual calculado.</p>
 
       <div>
-        <h3 className="text-lg font-semibold">Os setores expostos ficam juntos?</h3>
+        <h3 className="text-lg font-semibold">Autocorrelação espacial dos setores expostos</h3>
         <p className="mt-1">
-          Na bacia inteira, sim: o índice de Moran é {numeroBR(moran.indice)} (p = {moran.p.toLocaleString('pt-BR', { maximumFractionDigits: 4 })}). Zero seria uma distribuição ao acaso.
+          Na escala global da sub-bacia, verifica-se agrupamento espacial positivo: índice de Moran de {numeroBR(moran.indice)} (p = {moran.p.toLocaleString('pt-BR', { maximumFractionDigits: 4 })}), sendo zero o valor correspondente à aleatoriedade espacial.
         </p>
         <p className="mt-1">
           {significativos === 0
-            ? 'Nenhum setor, sozinho, é estatisticamente significativo depois da correção para testes múltiplos. Por isso o mapa mostra a parcela exposta, e não focos.'
-            : `${significativos} setores são estatisticamente significativos depois da correção para testes múltiplos.`}
+            ? 'Nenhum setor censitário apresentou significância estatística isolada após a correção para múltiplos testes (FDR). Por essa razão, o mapa exibe a proporção exposta, e não agrupamentos locais.'
+            : `${significativos} setores censitários apresentaram significância estatística após a correção para múltiplos testes (FDR).`}
         </p>
       </div>
 
       <details className="border-t border-borda pt-3 text-suave">
-        <summary className="cursor-pointer font-semibold text-texto">Método, dados e limites</summary>
+        <summary className="cursor-pointer font-semibold text-texto">Método, dados e limitações</summary>
         <ul className="mt-2 list-disc pl-5 space-y-1">
-          <li>Exposição: {resumo.variavel}.</li>
-          <li>Vizinhança por {metodo.vizinhanca}, {numeroBR(metodo.permutacoes)} permutações e correção {metodo.correcao}.</li>
-          <li>O resultado depende da área de inundação do levantamento e da posição do ponto de cada domicílio.</li>
+          <li>Variável analisada: {resumo.variavel}.</li>
+          <li>Matriz de vizinhança por {metodo.vizinhanca}, {numeroBR(metodo.permutacoes)} permutações e correção {metodo.correcao}.</li>
+          <li>Os resultados dependem da delimitação da área de inundação do levantamento e do posicionamento georreferenciado de cada domicílio.</li>
           {resumo.fontes.map((f) => <li key={f}>Fonte: {f}.</li>)}
         </ul>
       </details>

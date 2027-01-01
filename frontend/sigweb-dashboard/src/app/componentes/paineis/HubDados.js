@@ -31,9 +31,9 @@ export default function HubDados({
     <div className="px-5 md:px-8 py-4 overflow-y-auto space-y-4 flex-1 text-base">
       <div className="pb-1">
         <span className="text-sm font-semibold text-texto block mb-1">
-          Escolha a base e o formato
+          Seleção de base de dados e formato
         </span>
-        <p>Cada arquivo é gerado na hora, com as coordenadas em WGS 84.</p>
+        <p>Os arquivos são gerados sob demanda em sistema de referência WGS 84.</p>
       </div>
 
       <div className="space-y-3 bg-campo p-3.5 rounded border border-borda">
@@ -240,26 +240,23 @@ export default function HubDados({
 
       <section aria-labelledby="titulo-plugin" className="bg-campo p-3.5 rounded border border-borda space-y-3">
         <div>
-          <h3 id="titulo-plugin" className="font-semibold text-texto">Usa o QGIS?</h3>
+          <h3 id="titulo-plugin" className="font-semibold text-texto">Integração com QGIS (Plugin SIGWEB Mindu)</h3>
           <p className="text-sm text-suave mt-1">
-            O plugin SIGWEB Mindu calcula a altura acima da drenagem (HAND) de qualquer bacia, conta os domicílios
-            dentro de uma mancha e abre as camadas do Mindu.
+            O complemento SIGWEB Mindu calcula a altura acima da drenagem (HAND) para qualquer sub-bacia, contabiliza domicílios contidos em uma mancha e carrega as camadas temáticas do Mindu.
           </p>
         </div>
         <p className="text-sm text-suave p-2.5 rounded border border-borda">
-          <b>Versão de teste, em avaliação.</b> O cálculo do plugin é próprio e dá uma área maior que a deste site, que
-          usa o HAND da ANA. Não substitui os alertas da Defesa Civil (199).
+          <b>Versão experimental, em avaliação.</b> O algoritmo do plugin é autônomo e resulta em área suscetível superior à adotada nesta plataforma (HAND da ANA). Não substitui os alertas oficiais da Defesa Civil (199).
         </p>
         <a
           href="/downloads/sigweb_mindu.zip"
           download
           className="inline-flex items-center justify-center bg-acao hover:bg-topo text-white font-semibold py-2.5 px-4 rounded transition-colors text-sm"
         >
-          Baixar o plugin (.zip, 0,7 MB)
+          Baixar complemento (.zip, 0,7 MB)
         </a>
         <p className="text-sm text-suave">
-          No QGIS 3.44 ou mais novo, abra <b>Complementos &gt; Gerenciar e Instalar Complementos &gt; Instalar a partir do ZIP</b> e
-          escolha o arquivo.
+          No QGIS 3.44 ou superior, acesse <b>Complementos &gt; Gerenciar e Instalar Complementos &gt; Instalar a partir do ZIP</b> e selecione o arquivo.
         </p>
       </section>
     </div>

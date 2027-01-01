@@ -9,11 +9,11 @@
 - Trecho: Médio Curso, a mais de 2 km da foz (seção 3).
 - **Não haverá levantamento topográfico do canal.** Por isso o HEC-RAS não será rodado com o relevo de 30 m. O caminho que resta é obter topografia pronta (seção 7).
 
-## Resposta
-- **Bacia inteira no HEC-RAS: não vale agora.** O relevo disponível não representa o igarapé.
-- **Trecho piloto no HEC-RAS: vale, com uma condição:** topografia detalhada do trecho, com o fundo do canal.
-- **HEC-HMS para a bacia inteira: viável como primeira etapa**, depois de conferir a equação de chuva e definir os parâmetros. Sem vazão medida em cheia, sai **sem calibração**.
-- **No site e na dissertação:** só resultado real. Sem topografia, isso significa vazões do HEC-HMS e nenhuma mancha. Em 30 dez. 2026 a aba "Vazões (teste)" foi publicada, com aviso de que não há calibração.
+## Síntese da avaliação
+- **Bacia inteira no HEC-RAS: inviável nas condições atuais.** O modelo digital de elevação disponível não representa a geometria real do canal.
+- **Trecho piloto no HEC-RAS: viável mediante condição técnica:** obtenção de levantamento topobatimétrico detalhado do trecho, contemplando o leito do canal.
+- **HEC-HMS para a bacia inteira: viável como etapa preliminar**, após conferência da equação IDF e definição dos parâmetros. Na ausência de medições fluviométricas em eventos de cheia, o modelo resulta **sem calibração**.
+- **Publicação no site e na dissertação:** restringir-se a resultados tecnicamente sustentáveis. Sem topografia detalhada, isso compreende apenas vazões estimadas pelo HEC-HMS, sem delimitação de manchas. Em 30 dez. 2026 foi publicada a aba "Vazões (teste)", com aviso explícito da ausência de calibração.
 
 **Por que o relevo é o ponto decisivo**
 
@@ -169,7 +169,7 @@ A modelagem da Prefeitura trata da **cheia do Rio Negro de 2021**, com células 
 
 Não localizei mapa de solos de Manaus em escala municipal. Recorte: `data/products/solos_mindu.geojson`, gerado por `analysis/21_solos_mindu.py`.
 
-**Perfil de campo.** O IBGE tem um perfil dentro da bacia, em plena área urbana (SA21YC/P.2, -3,0986, -59,9789): textura arenosa sobre média, bem drenado, com horizonte Bt. O Bt indica solo do tipo Argissolo, e não Latossolo (interpretação do projeto; a consulta não trouxe a classe). Ou seja, não dá para supor Latossolo em toda a cidade.
+**Perfil pedológico de campo.** O IBGE disponibiliza um perfil localizado no interior da sub-bacia, em área urbana (SA21YC/P.2, -3,0986, -59,9789): textura arenosa sobre média, bem drenado, com horizonte Bt. A presença do horizonte Bt indica solo compatível com Argissolo, e não Latossolo (interpretação técnica do projeto; a consulta não retornou a classificação taxonômica). Portanto, não é metodologicamente sustentável presumir Latossolo para toda a área urbana.
 
 **Grupo hidrológico.** Sartori, Lombardi Neto e Genovez (2005) põem o Latossolo Amarelo argiloso ou muito argiloso, com alta macroporosidade, no **grupo A** (alta infiltração). Três cuidados:
 - solo urbano compactado ou aterrado infiltra menos;
@@ -194,7 +194,7 @@ Cada faixa junta chuvas de 5, 6 e 7 h e tempos de concentração de 5 h e de 7,1
 - **Chuva:** equação do SGB, em blocos alternados de 10 min, igual em toda a bacia e sem redução por área.
 - **CN:** tabela do TR-55 (NRCS, 1986) por classe do MapBiomas 2024. A área urbanizada entrou como residencial, com 65% impermeável (77 no solo A, 85 no B). Os valores conferem com o manual; tratar toda a área urbanizada como essa classe é escolha do teste, a validar com o orientador.
 - **Bacia:** cinco sub-bacias, tiradas do relevo do ANADEM. Somam 97,9% da área; o resto não escoa para a saída principal.
-- **Canal:** só atraso no tempo. Não há amortecimento por planície, reservatório nem represamento do Rio Negro, e por isso o pico pode estar alto demais.
+- **Canal:** apenas translação temporal (atraso), sem amortecimento em planícies, reservatórios nem efeito de remanso do Rio Negro; consequentemente, as vazões de pico podem estar superestimadas.
 
 **Conferência:** a mesma conta refeita em Python difere no máximo 0,32%. Isso confirma o cálculo, não as hipóteses. Para refazer: `analysis/22_hec_hms_teste.py`.
 

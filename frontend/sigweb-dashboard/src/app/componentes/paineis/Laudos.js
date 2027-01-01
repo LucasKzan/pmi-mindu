@@ -41,7 +41,7 @@ export default function Laudos({
             <Grau grau={setorSelecionado.grau_risco} />, {limparTextoSgb(setorSelecionado.bairro)}
           </p>
           <p className="text-sm">{limparTextoSgb(setorSelecionado.descricao)}</p>
-          <p className="text-sm"><b className="font-semibold">O que o SGB sugere:</b> {limparTextoSgb(setorSelecionado.intervencao)}</p>
+          <p className="text-sm"><b className="font-semibold">Intervenção recomendada (SGB/CPRM):</b> {limparTextoSgb(setorSelecionado.intervencao)}</p>
         </div>
       )}
 

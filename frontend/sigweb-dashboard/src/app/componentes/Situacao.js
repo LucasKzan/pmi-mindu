@@ -20,12 +20,12 @@ const nomeCurto = (local) => local.split(' - ')[0].split('. ')[0];
 function porque(situacao, chuva, emSimulacao) {
   if (emSimulacao) return 'Resultado do cenário simulado.';
   const g = situacao.gatilhos_ativos ?? [];
-  if (g.includes('chuva_1h_mm')) return `Chuva forte em ${chuva?.estacao_1h}.`;
-  if (g.includes('chuva_24h_mm')) return `Muita chuva em 24 h em ${chuva?.estacao_24h}.`;
+  if (g.includes('chuva_1h_mm')) return `Precipitação intensa registrada em ${chuva?.estacao_1h}.`;
+  if (g.includes('chuva_24h_mm')) return `Precipitação acumulada elevada (24 h) em ${chuva?.estacao_24h}.`;
   if (g.includes('cota_rio_m')) return 'Rio Negro acima da cota de inundação.';
-  if (situacao.chuva_1h_mm == null) return 'Sem chuva medida agora. Defesa Civil: 199.';
-  if (situacao.cota_rio_negro_m == null) return 'Sem o nível do Rio Negro agora. Defesa Civil: 199.';
-  return 'Nenhum limiar atingido.';
+  if (situacao.chuva_1h_mm == null) return 'Ausência de medição pluviométrica no momento. Emergências: Defesa Civil (199).';
+  if (situacao.cota_rio_negro_m == null) return 'Ausência de leitura fluviométrica do Rio Negro no momento. Emergências: Defesa Civil (199).';
+  return 'Nenhum limiar operacional de alerta foi atingido.';
 }
 
 const tendencia = (v) => (v == null ? '' : v >= 0.01 ? 'subindo' : v <= -0.01 ? 'descendo' : 'estável');
@@ -70,7 +70,7 @@ function Grupo({ grau, setores, setorAberto, abrirSetor, verLaudo }) {
                   </p>
                   <p>{temAgua(s) ? 'Verificar bueiros e travessias do igarapé.' : 'Vistoriar encosta e moradias.'}</p>
                   <button onClick={() => verLaudo(s)} className={ELO}>
-                    Ler o laudo do SGB
+                    Consultar laudo técnico (SGB)
                   </button>
                 </div>
               )}
@@ -111,7 +111,7 @@ export default function Situacao({
   return (
     <aside className="md:w-[21.25rem] md:shrink-0 md:border-l md:overflow-y-auto bg-painel border-borda [scrollbar-width:thin]">
       <section className="px-4.5 py-3.5">
-        <h2 className="text-lg font-semibold text-suave">Agora</h2>
+        <h2 className="text-lg font-semibold text-suave">Situação Atual</h2>
         <p className={`flex items-center gap-2.5 text-[2rem] leading-tight font-bold mb-1 ${cor}`}>
           <Icone nome={icone} />
           {nome}
@@ -128,34 +128,34 @@ export default function Situacao({
           </>
         )}
         <button onClick={() => abrir('FONTES')} className={ELO}>
-          {falhou ? rotuloStatus : chuva?.ultima_leitura && !emSimulacao ? `Medido às ${horaCurta(chuva.ultima_leitura)}. Fontes` : 'Fontes e horários'}
+          {falhou ? rotuloStatus : chuva?.ultima_leitura && !emSimulacao ? `Medido às ${horaCurta(chuva.ultima_leitura)}. Fontes` : 'Fontes e horários de atualização'}
         </button>
       </section>
 
       <section className="px-4.5 py-3.5 border-t border-borda">
-        <h2 className="text-lg font-semibold text-suave">Onde olhar primeiro</h2>
+        <h2 className="text-lg font-semibold text-suave">Setores Prioritários em Atenção</h2>
         {setores.length ? (
           <>
             <Grupo grau="Muito alto" setores={doGrau('Muito alto')} {...comum} />
             <Grupo grau="Alto" setores={doGrau('Alto')} {...comum} />
             {setores.length > MOSTRAR && (
               <button onClick={() => setTodos(!todos)} className={ELO}>
-                {todos ? `Mostrar só os ${MOSTRAR} primeiros` : `Ver os ${setores.length} setores`}
+                {todos ? `Exibir apenas os ${MOSTRAR} primeiros` : `Exibir todos os ${setores.length} setores`}
               </button>
             )}
           </>
         ) : (
           <p className="text-suave mt-1.5">{!situacao && !falhou
-              ? 'Carregando.'
+              ? 'Carregando informações.'
               : !situacao || situacao.cor_alerta === 'slate'
-              ? 'Sem dados suficientes, não há lista.'
+              ? 'Dados insuficientes para elencar setores prioritários.'
               : situacao.gatilhos_ativos?.includes('cota_rio_m')
-                ? 'Nenhum setor em atenção por chuva. O nível do rio não indica quais setores seriam atingidos. Defesa Civil: 199.'
-                : 'Nenhum setor em atenção por chuva.'}</p>
+                ? 'Nenhum setor em atenção por precipitação. A cota do rio não permite identificar os setores atingidos. Emergências: Defesa Civil (199).'
+                : 'Nenhum setor em atenção por precipitação.'}</p>
         )}
         {situacao?.referencia_cheia_2021 && (
           <p className="mt-3">
-            Na cheia de 2021, com o rio em {comUnidade(situacao.referencia_cheia_2021.cota_cheia_m, ' m')}, a água alcançou parte da {situacao.referencia_cheia_2021.local}. É registro do passado, não previsão.{' '}
+            Na cheia histórica de 2021, com o rio em {comUnidade(situacao.referencia_cheia_2021.cota_cheia_m, ' m')}, a água alcançou parte da {situacao.referencia_cheia_2021.local}. Trata-se de registro pretérito, não de previsão.{' '}
             <a href={situacao.referencia_cheia_2021.fonte_url} target="_blank" rel="noreferrer" className={ELO}>
               Mancha do SGB
             </a>

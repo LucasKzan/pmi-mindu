@@ -45,7 +45,7 @@ export default function Fila({
           <button
             onClick={aprovarLoteAltaConfiabilidade}
             className="bg-acao hover:bg-topo text-white font-semibold px-2.5 py-1 rounded text-xs flex items-center gap-1 cursor-pointer"
-            title="Aprovar automaticamente todos os pendentes que caíram perto de setores oficiais SGB/CPRM"
+            title="Aprovar automaticamente os registros pendentes localizados nas proximidades de setores oficiais SGB/CPRM"
           >
             <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2.4" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -168,7 +168,7 @@ export default function Fila({
                   <button
                     onClick={() => moderarItem(r.id, 'ENCERRADO', r.lat, r.lng)}
                     className="bg-acao hover:bg-topo text-white font-semibold px-2.5 py-1 rounded text-xs flex items-center gap-1 cursor-pointer"
-                    title="Remove o pino do mapa e avisa o Canal que o alagamento acabou"
+                    title="Remove o marcador do mapa e notifica o canal sobre o encerramento da ocorrência"
                   >
                     <span>🏁 Encerrar</span>
                   </button>
@@ -187,7 +187,7 @@ export default function Fila({
                 <button
                   onClick={() => window.confirm(`Arquivar o relato #${r.id}?`) && moderarItem(r.id, 'EXCLUIR', r.lat, r.lng)}
                   className="bg-faixa hover:bg-emerg text-texto hover:text-white font-semibold px-2 py-1 rounded text-xs transition-colors flex items-center justify-center cursor-pointer"
-                  title="Arquivar: sai do mapa e da fila, mas continua na exportação" aria-label="Arquivar relato"
+                  title="Arquivar: remove do mapa e da fila ativa, mantendo o registro na exportação" aria-label="Arquivar relato"
                 >
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />

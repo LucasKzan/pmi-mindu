@@ -12,12 +12,12 @@ export default function Telegram({
       <div className="pb-1">
         <div className="flex items-center justify-between">
           <span className="text-sm font-semibold text-texto">
-            Avisos no celular, sem cadastro
+            Notificações hidrológicas via Telegram (acesso público)
           </span>
           
         </div>
         <p className="text-sm text-suave leading-relaxed font-normal">
-          Aponte a câmera do celular para o QR Code ou abra o canal pelo botão.
+          Aponte a câmera do dispositivo móvel para o código QR ou acesse diretamente o canal pelo botão abaixo.
         </p>
       </div>
 
@@ -52,7 +52,7 @@ export default function Telegram({
             rel="noreferrer"
             className="inline-flex items-center justify-center w-full py-3 px-4 rounded bg-acao hover:bg-topo text-white font-semibold text-sm transition-colors"
           >
-            Abrir o canal 
+            Acessar canal no Telegram
           </a>
           <div className="text-sm text-suave truncate">
             Link direto: {telegramInfo.link_canal}

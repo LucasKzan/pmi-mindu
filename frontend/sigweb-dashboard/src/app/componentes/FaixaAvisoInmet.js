@@ -15,7 +15,7 @@ export default function FaixaAvisoInmet({ avisos }) {
       <Icone nome="alerta" />
       <span>
         <b className="font-semibold">INMET: {severidade}{aviso.evento && `, ${aviso.evento.toLowerCase()}`} em Manaus</b>{' '}
-        {!aviso.vigente && `a partir de ${diaEHora(aviso.inicio)} `}até {diaEHora(aviso.fim)}. Alerta oficial é da Defesa Civil: 199.
+        {!aviso.vigente && `a partir de ${diaEHora(aviso.inicio)} `}até {diaEHora(aviso.fim)}. Os alertas oficiais competem à Defesa Civil (199).
       </span>
     </div>
   );

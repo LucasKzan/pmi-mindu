@@ -1,6 +1,6 @@
-# Plugin SIGWEB Mindu para o QGIS
+# Complemento SIGWEB Mindu para QGIS
 
-Leva o método do SIGWEB a outras bacias e reúne os dados do Igarapé do Mindu. Testado no QGIS 3.44 para Windows.
+Disponibiliza a metodologia do SIGWEB para outras sub-bacias hidrográficas e reúne os dados de referência do Igarapé do Mindu. Testado no QGIS 3.44 para Windows.
 
 | Função | O que faz |
 |---|---|
@@ -10,10 +10,10 @@ Leva o método do SIGWEB a outras bacias e reúne os dados do Igarapé do Mindu.
 
 > O HAND indica suscetibilidade do terreno. Não é profundidade, probabilidade nem previsão de alagamento, e não substitui a Defesa Civil (199).
 
-## Instalar
-1. Gere o ZIP: `python qgis/empacotar.py`. Ele sai em `qgis/dist/sigweb_mindu.zip`.
-2. No QGIS: **Complementos > Gerenciar e Instalar Complementos > Instalar a partir do ZIP**.
-3. Abra o painel pelo ícone da gota. As ferramentas também ficam na Caixa de Ferramentas de Processamento, em **SIGWEB**.
+## Instalação
+1. Gerar o pacote ZIP por meio de `python qgis/empacotar.py` (saída em `qgis/dist/sigweb_mindu.zip`).
+2. No QGIS, acessar **Complementos > Gerenciar e Instalar Complementos > Instalar a partir do ZIP**.
+3. Abrir o painel pelo ícone correspondente; as ferramentas também ficam disponíveis na Caixa de Ferramentas de Processamento, em **SIGWEB**.
 
 As camadas são copiadas para `sigweb_mindu_dados/`, no perfil do QGIS, e continuam lá depois de desinstalar, para os projetos salvos não perderem as camadas. Se os dados mudarem, aumente `version` em `metadata.txt`; sem isso, a cópia antiga continua em uso.
 

@@ -30,10 +30,10 @@ export default function Cidadao({
     <div className="px-5 md:px-8 py-4 overflow-y-auto space-y-4 flex-1 text-base">
       <div className="pb-1">
         <span className="text-sm font-semibold text-texto block mb-1">
-          Em perigo, ligue 199 (Defesa Civil).
+          Em situação de emergência, acione a Defesa Civil (199).
         </span>
         <p className="text-sm text-suave leading-relaxed font-normal">
-          Conte onde alagou ou há risco. O relato só aparece no mapa depois da curadoria.
+          Informe a localização da ocorrência de alagamento ou situação de risco. O registro somente é exibido no mapa público após curadoria técnica.
         </p>
       </div>
 
@@ -67,7 +67,7 @@ export default function Cidadao({
                 1. Marcar Ponto Exato no Mapa:
               </span>
               <span className="text-sm text-suave">
-                Ao clicar, esta janela recolhe para você clicar na rua exata.
+                Ao acionar esta opção, o painel será recolhido para seleção precisa do ponto no mapa.
               </span>
             </div>
             <button
@@ -201,10 +201,7 @@ export default function Cidadao({
         )}
 
         <p className="text-[11px] leading-snug text-suave">
-          <b>Privacidade:</b> guardamos o local, o bairro, o nível da água, a descrição e, se informados, os 4 dígitos
-          do telefone. Depois de aprovado, o relato aparece no mapa público (sem o telefone). Após 1 ano, apagamos a
-          descrição e os dígitos e deixamos só o local aproximado. Não escreva nomes, telefones nem o número de
-          casas na descrição.
+          <b>Privacidade:</b> são armazenadas as coordenadas, o bairro, a severidade, a descrição e, opcionalmente, os 4 dígitos finais do telefone. Após aprovação técnica, a ocorrência é publicada no mapa público sem identificação telefônica. Decorrido 1 ano, a descrição e os dígitos são descartados, mantendo-se apenas a localização aproximada. Recomenda-se não inserir nomes, telefones ou números de residência na descrição.
         </p>
 
         <button

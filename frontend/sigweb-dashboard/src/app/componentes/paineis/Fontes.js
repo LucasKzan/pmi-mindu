@@ -4,7 +4,7 @@ import { horaDaLeitura } from '../../lib/formatar';
 import Icone from '../Icone';
 
 const SITUACOES = {
-  no_ar: 'no ar',
+  no_ar: 'operacional',
   fora_do_ar: 'indisponível',
   sem_leitura_atual: 'sem leitura recente',
   com_problema: 'sem leitura confiável',
@@ -29,7 +29,7 @@ export default function Fontes({ fontes, nivelMindu, ana, rotuloStatus, carregan
                   {f.ultima_leitura && `, leitura de ${horaDaLeitura(f.ultima_leitura)}`}
                 </p>
                 {f.id === 'cemaden_mindu' && nivelMindu?.texto && (
-                  <p className="text-suave">{nivelMindu.texto} Não entra em nenhum cálculo.</p>
+                  <p className="text-suave">{nivelMindu.texto} Não é incorporada aos cálculos operacionais.</p>
                 )}
                 {f.id === 'ana_rio_negro' && ana?.variacao_24h_m != null && (
                   <p className="text-suave">Variação em 24 h: {Math.round(ana.variacao_24h_m * 100)} cm.</p>
@@ -39,18 +39,18 @@ export default function Fontes({ fontes, nivelMindu, ana, rotuloStatus, carregan
           ))}
         </ul>
       ) : (
-        <p>Consultando as fontes.</p>
+        <p>Consultando fontes de monitoramento.</p>
       )}
       <p className="flex flex-wrap items-center gap-3">
         <button onClick={atualizar} disabled={carregando} className="border border-suave rounded px-3 py-1 cursor-pointer hover:bg-realce disabled:opacity-60">
-          Atualizar agora
+          Atualizar leituras
         </button>
         <span className="text-suave">{rotuloStatus}</span>
       </p>
       <div className="space-y-2 text-suave">
-        <p><b className="font-semibold text-texto">Alerta de chuva:</b> 15 mm em 1 h ou 30 mm em 24 h. Emergência: 40 mm em 1 h ou 60 mm em 24 h. São critérios exploratórios do projeto, não da Defesa Civil.</p>
-        <p><b className="font-semibold text-texto">Rio Negro:</b> 27,50 m para inundação e 29,00 m para inundação severa, cotas do SGB para Manaus.</p>
-        <p>Fonte sem resposta aparece como indisponível. Nenhum valor substituto entra no lugar.</p>
+        <p><b className="font-semibold text-texto">Alerta pluviométrico:</b> 15 mm em 1 h ou 30 mm em 24 h. Emergência: 40 mm em 1 h ou 60 mm em 24 h. Critérios exploratórios do projeto, distintos dos protocolos da Defesa Civil.</p>
+        <p><b className="font-semibold text-texto">Rio Negro:</b> 27,50 m para inundação e 29,00 m para inundação severa, segundo cotas de referência do SGB para Manaus.</p>
+        <p>Fontes sem resposta são indicadas como indisponíveis, sem substituição por valores fictícios.</p>
       </div>
     </div>
   );

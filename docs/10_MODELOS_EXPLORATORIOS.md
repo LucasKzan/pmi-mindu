@@ -1,6 +1,6 @@
 # Modelos exploratórios: exposição, deslizamento e IVA
 
-**Natureza:** resultado exploratório. São três leituras da bacia do Mindu, exibidas na tela Modelos e oferecidas para download na tela Dados. **Nenhuma indica o risco de uma casa nem faz previsão.**
+**Natureza:** resultado exploratório. Apresentam-se três leituras analíticas da sub-bacia do Igarapé do Mindu, disponibilizadas na tela Modelos e para download na seção Dados. **Nenhuma delas caracteriza o risco individual de edificações nem constitui previsão hidrológica ou geotécnica.**
 
 ## Resumo
 - **Exposição:** 15.372 de 189.431 domicílios da bacia (8,1%) estão na área de inundação do levantamento. Os setores expostos tendem a ficar juntos (Moran 0,306), mas nenhum setor é significativo sozinho depois da correção.
@@ -73,7 +73,7 @@ Ficam sem classe 3,0 ha, por serem água.
 ### Conferência com o SGB
 **Regra definida antes do cálculo:** um tema só é publicado se o limite inferior do IC95% da AUC ficar acima de 0,5.
 
-A AUC é a chance de uma célula de dentro de um setor do SGB ter índice maior que uma de fora. Ao acaso, seria 0,5. A conta usa só células com domicílio. O intervalo vem de 2.000 reamostragens que sorteiam setores inteiros, do SGB e do censo, e não células soltas.
+A AUC expressa a probabilidade de uma célula pertencente a um setor do SGB apresentar índice superior ao de uma célula externa (sendo 0,5 o valor esperado ao acaso). O cálculo restringe-se a células com domicílios, e o intervalo de confiança deriva de 2.000 reamostragens por agrupamento (sorteio de setores inteiros do SGB e do censo, evitando a seleção de células isoladas).
 
 | Medida | Valor |
 |---|---|
@@ -173,7 +173,7 @@ Na tela Dados, grupo "Modelos (Resultado Exploratório)", em CSV, GeoJSON, Shape
 - A base de exposição respeita o filtro de bairro do mapa. As outras duas vêm inteiras.
 - `area_ha` reparte a área oficial de cada trecho pela proporção de células. Medida no desenho, a área difere menos de 0,5%.
 
-## 5. Como refazer
+## 5. Procedimento de reprodução
 Os dados brutos ficam fora do Git (`data/raw/README.md`). Em PowerShell, na raiz do projeto:
 
 ```powershell

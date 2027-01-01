@@ -8,10 +8,11 @@ const ITENS = [
   ['SIMULADOR', 'simulador', 'Simulador'],
   ['GERAL', 'setores', 'Setores'],
   ['MODELOS', 'modelos', 'Modelos'],
+  ['RELEVO3D', 'relevo3d', 'Relevo 3D'],
   ['DATAHUB', 'dados', 'Dados'],
 ];
 const BOTAO =
-  'grid justify-items-center gap-0.5 text-sm py-2.5 px-1.5 cursor-pointer hover:text-white border-transparent max-md:flex-1 max-md:py-1.5 max-md:border-t-3 md:border-l-4 md:border-r-4 md:border-r-transparent';
+  'grid justify-items-center gap-0.5 text-sm text-center leading-tight py-2.5 px-1.5 cursor-pointer hover:text-white border-transparent max-md:flex-1 max-md:py-1.5 max-md:px-0.5 max-md:text-xs max-md:border-t-3 md:border-l-4 md:border-r-4 md:border-r-transparent';
 
 /** Navegação: à esquerda no computador, no rodapé no celular */
 export default function Menu({ tela, irPara, guiaAberto, abrirGuia }) {

@@ -350,7 +350,7 @@ export default function Dashboard() {
                 <BuscaBairro setores={analytics?.setores_risco} aoEscolher={navegarParaBairro} aoLimpar={() => sendToMap({ type: 'LIMPAR_BAIRRO' })} />
                 {pickingPointOnMap && (
                   <div role="status" className="absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-campo text-texto px-4 py-2 rounded border-2 border-acao flex items-center gap-3">
-                    Clique no mapa, na rua alagada.
+                    Selecione no mapa o ponto exato da ocorrência.
                     <button onClick={relato.cancelarMarcacao} className="border border-acao rounded px-3 cursor-pointer hover:bg-realce">
                       Cancelar
                     </button>

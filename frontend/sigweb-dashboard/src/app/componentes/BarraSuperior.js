@@ -34,7 +34,7 @@ export default function BarraSuperior({ meteo, ar, fontes, relatosCount, temFilt
       </button>
       <button onClick={() => abrir('FONTES')} className="flex items-center gap-2 py-1 cursor-pointer hover:underline underline-offset-4">
         <Icone nome={fontes ? (noAr === fontes.length ? 'ok' : 'alerta') : 'duvida'} />
-        {fontes ? `${noAr} de ${fontes.length} fontes no ar` : 'Fontes'}
+        {fontes ? `${noAr} de ${fontes.length} fontes operacionais` : 'Fontes'}
       </button>
     </header>
   );
