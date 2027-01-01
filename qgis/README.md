@@ -6,7 +6,7 @@ Disponibiliza a metodologia do SIGWEB para outras sub-bacias hidrográficas e re
 |---|---|
 | **Calcular HAND** | Do relevo e do limite da bacia, gera o raster HAND, a drenagem, a mancha suscetível e a tabela de área por setor |
 | **Medir exposição** | Cruza uma mancha com bairros e domicílios e mostra quanto e quantos estão dentro |
-| **Painel do Mindu** | Abre as camadas com as cores do site (sem internet) e mostra a cota do Rio Negro e a chuva (com internet) |
+| **Painel do Mindu** | Abre as camadas e os três modelos exploratórios com as cores do site (sem internet) e mostra a cota do Rio Negro e a chuva (com internet) |
 
 > O HAND indica suscetibilidade do terreno. Não é profundidade, probabilidade nem previsão de alagamento, e não substitui a Defesa Civil (199).
 
@@ -16,6 +16,11 @@ Disponibiliza a metodologia do SIGWEB para outras sub-bacias hidrográficas e re
 3. Abrir o painel pelo ícone correspondente; as ferramentas também ficam disponíveis na Caixa de Ferramentas de Processamento, em **SIGWEB**.
 
 As camadas são copiadas para `sigweb_mindu_dados/`, no perfil do QGIS, e continuam lá depois de desinstalar, para os projetos salvos não perderem as camadas. Se os dados mudarem, aumente `version` em `metadata.txt`; sem isso, a cópia antiga continua em uso.
+
+## Modelos exploratórios
+O painel também abre a exposição por setor do censo, o IVA por microbacia e a suscetibilidade relativa a deslizamento, todos desmarcados ao abrir. São resultados exploratórios: não indicam o risco de cada casa nem são previsão. Cada feição leva `natureza`, `fonte` e `gerado_em_utc`. O método e os limites estão em [`../docs/10_MODELOS_EXPLORATORIOS.md`](../docs/10_MODELOS_EXPLORATORIOS.md).
+
+Para ver melhor as cores de um modelo, abra um por vez e desligue os setores de risco.
 
 ## Usar em outra bacia
 - O relevo deve estar em metros e cobrir a bacia com sobra. O ANADEM (ANA/UFRGS, 30 m) atende o Brasil: https://www.ufrgs.br/hge/download-anadem/

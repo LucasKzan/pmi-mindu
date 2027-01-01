@@ -26,6 +26,17 @@ class TestZipDoSite(unittest.TestCase):
             pontos = json.loads(z.read("sigweb_mindu/dados/domicilios_inundacao.geojson"))
         self.assertEqual(len(pontos["features"]), 15372)
 
+    def test_modelos_levam_a_origem_e_nao_as_sugestoes(self):
+        with zipfile.ZipFile(ZIP) as z:
+            for nome, total in (("agrupamentos_setores", 875), ("iva_microbacias", 161),
+                                ("suscetibilidade_deslizamento", 5)):
+                feicoes = json.loads(z.read(f"sigweb_mindu/dados/{nome}.geojson"))["features"]
+                self.assertEqual(len(feicoes), total)
+                for f in feicoes:
+                    self.assertEqual(f["properties"]["natureza"], "Resultado exploratório")
+                    self.assertTrue(f["properties"]["fonte"] and f["properties"]["gerado_em_utc"])
+                    self.assertNotIn("sugestoes", f["properties"])
+
 
 if __name__ == "__main__":
     unittest.main()

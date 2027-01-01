@@ -17,6 +17,7 @@ from qgis.core import (
     QgsProject,
     QgsRendererCategory,
     QgsRendererRange,
+    QgsRuleBasedRenderer,
     QgsSingleSymbolRenderer,
     QgsVectorLayer,
 )
@@ -29,6 +30,7 @@ from qgis.PyQt.QtWidgets import (
     QGroupBox,
     QLabel,
     QPushButton,
+    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
@@ -53,7 +55,7 @@ def _bacia():
 
 
 def _drenagem():
-    return QgsSingleSymbolRenderer(QgsLineSymbol.createSimple({"color": "#2f6fb0", "width": "0.4"}))
+    return QgsSingleSymbolRenderer(QgsLineSymbol.createSimple({"color": "#1d7fa8", "width": "0.4"}))
 
 
 def _cursos():
@@ -82,6 +84,41 @@ def _domicilios():
         {"name": "circle", "color": "#5b2375", "size": "0.8", "outline_style": "no"}))
 
 
+def _regras(itens):
+    """Regras em vez de faixas: só assim as feições sem dado aparecem, em cinza e com nome próprio."""
+    raiz = QgsRuleBasedRenderer.Rule(None)
+    for filtro, cor, rotulo in itens:
+        raiz.appendChild(QgsRuleBasedRenderer.Rule(
+            _area(cor, "#6b6472", "0.15", 0.85), filterExp=filtro, label=rotulo))
+    return QgsRuleBasedRenderer(raiz)
+
+
+def _exposicao():
+    c = '"exposicao_pct"'
+    return _regras(((f"{c} <= 0", "#f3eef7", "Nenhum domicílio"), (f"{c} > 0 AND {c} <= 10", "#cdb9de", "Até 10%"),
+                    (f"{c} > 10 AND {c} <= 30", "#9f7dbd", "10% a 30%"),
+                    (f"{c} > 30 AND {c} <= 60", "#6f4796", "30% a 60%"), (f"{c} > 60", "#3f1a63", "Mais de 60%"),
+                    (f"{c} IS NULL", "#c4c8c0", "Menos de 20 domicílios")))
+
+
+def _iva():
+    c = '"iva"'
+    return _regras(((f"{c} <= 0.3", "#f3eef7", "IVA até 0,30"), (f"{c} > 0.3 AND {c} <= 0.4", "#cdb9de", "0,30 a 0,40"),
+                    (f"{c} > 0.4 AND {c} <= 0.45", "#9f7dbd", "0,40 a 0,45"), (f"{c} > 0.45", "#6f4796", "Acima de 0,45"),
+                    (f"{c} IS NULL", "#c4c8c0", "Microbacia sem nota")))
+
+
+def _deslizamento():
+    classes = ((1, "#f6eee3", "Muito baixa"), (2, "#dfc3a0", "Baixa"), (3, "#bd8c5a", "Média"),
+               (4, "#8a5528", "Alta"), (5, "#4d2a0c", "Muito alta"))
+    categorias = []
+    for valor, cor, rotulo in classes:  # sem contorno: ele engrossaria as células e escureceria o mapa
+        simbolo = QgsFillSymbol.createSimple({"color": cor, "outline_style": "no"})
+        simbolo.setOpacity(0.85)
+        categorias.append(QgsRendererCategory(valor, simbolo, rotulo))
+    return QgsCategorizedSymbolRenderer("classe", categorias)
+
+
 # (arquivo, nome, estilo, marcada ao abrir), de cima para baixo no mapa
 CAMADAS = (
     ("domicilios_inundacao.geojson", "Domicílios em área de inundação", _domicilios, False),
@@ -90,6 +127,9 @@ CAMADAS = (
     ("bacia_mindu_oficial.geojson", "Limite da bacia", _bacia, True),
     ("bairros_mindu.geojson", "Bairros (domicílios em área de inundação)", _bairros, False),
     ("cursos_mindu.geojson", "Alto, Médio e Baixo Curso", _cursos, False),
+    ("agrupamentos_setores.geojson", "Exposição por setor do censo (exploratório)", _exposicao, False),
+    ("iva_microbacias.geojson", "IVA por microbacia (exploratório)", _iva, False),
+    ("suscetibilidade_deslizamento.geojson", "Suscetibilidade a deslizamento (exploratório)", _deslizamento, False),
 )
 
 
@@ -197,6 +237,10 @@ class Painel(QDockWidget):
         coluna = QVBoxLayout(camadas)
         self.caixas = {}
         for arquivo, nome, _, marcada in CAMADAS:
+            if arquivo == "agrupamentos_setores.geojson":  # os modelos vêm por último
+                nota = QLabel("Modelos: resultado exploratório. Não indicam o risco de cada casa nem são previsão.")
+                nota.setWordWrap(True)
+                coluna.addWidget(nota)
             self.caixas[arquivo] = QCheckBox(nome)
             self.caixas[arquivo].setChecked(marcada)
             coluna.addWidget(self.caixas[arquivo])
@@ -222,7 +266,13 @@ class Painel(QDockWidget):
         for item in (situacao, camadas, ferramentas, aviso):
             coluna.addWidget(item)
         coluna.addStretch()
-        self.setWidget(corpo)
+        rolagem = QScrollArea()  # em tela baixa, o painel rola em vez de esticar a janela do QGIS
+        rolagem.setWidgetResizable(True)
+        rolagem.setWidget(corpo)
+        # Rola só na vertical: a largura mínima cabe o texto mais longo e a barra
+        rolagem.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        rolagem.setMinimumWidth(corpo.minimumSizeHint().width() + rolagem.verticalScrollBar().sizeHint().width() + 4)
+        self.setWidget(rolagem)
         self.setAllowedAreas(Qt.DockWidgetArea.LeftDockWidgetArea | Qt.DockWidgetArea.RightDockWidgetArea)
 
     def carregar(self):

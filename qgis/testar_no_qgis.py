@@ -25,6 +25,7 @@ from qgis.core import (  # noqa: E402
     QgsProcessingException,
     QgsProcessingFeedback,
     QgsProject,
+    QgsRenderContext,
     QgsVectorLayer,
 )
 from qgis.PyQt.QtWidgets import QMainWindow  # noqa: E402
@@ -233,6 +234,30 @@ class TestPlugin(unittest.TestCase):
         contagem = {c.name(): c.featureCount() for c in projeto.mapLayers().values()}
         self.assertEqual(contagem["Domicílios em área de inundação"], 15372)
         self.assertEqual(contagem["Setores de risco (SGB/CPRM)"], 79)
+
+    def test_modelos_classificam_todas_as_feicoes(self):
+        projeto = QgsProject()
+        arquivos = ["agrupamentos_setores.geojson", "iva_microbacias.geojson", "suscetibilidade_deslizamento.geojson"]
+        self.assertEqual(p.carregar_camadas(arquivos, projeto), [])
+        contagens = {}
+        for c in projeto.mapLayers().values():
+            contexto, estilo, por_classe = QgsRenderContext(), c.renderer().clone(), {}
+            contexto.setExpressionContext(c.createExpressionContext())
+            estilo.startRender(contexto, c.fields())
+            nomes = {i.ruleKey(): i.label() for i in estilo.legendSymbolItems()}
+            for f in c.getFeatures():
+                contexto.expressionContext().setFeature(f)
+                chaves = estilo.legendKeysForFeature(f, contexto) & set(nomes)  # sem a regra raiz
+                self.assertEqual(len(chaves), 1, f.attributes())  # nem de fora, nem em duas classes
+                rotulo = nomes[next(iter(chaves))]
+                por_classe[rotulo] = por_classe.get(rotulo, 0) + 1
+            estilo.stopRender(contexto)
+            contagens[c.name().split()[0]] = por_classe
+        # Os mesmos números de docs/10_MODELOS_EXPLORATORIOS.md
+        self.assertEqual(contagens["Exposição"], {"Nenhum domicílio": 540, "Até 10%": 104, "10% a 30%": 90,
+                                                  "30% a 60%": 59, "Mais de 60%": 25, "Menos de 20 domicílios": 57})
+        self.assertEqual(contagens["IVA"]["Microbacia sem nota"], 68)
+        self.assertEqual(len(contagens["Suscetibilidade"]), 5)
 
     def test_situacao_nunca_inventa_valor(self):
         nada = {"rio": p.INDISPONIVEL, "chuva_1h": p.INDISPONIVEL, "chuva_24h": p.INDISPONIVEL}
