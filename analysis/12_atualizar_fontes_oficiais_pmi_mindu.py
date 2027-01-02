@@ -19,7 +19,7 @@ PRODUCTS_DIR = ROOT / "data" / "products"
 SUBPASTAS_OFICIAIS = [
     "ana_bho6",
     "ana_hidroweb",
-    "sgb_risco_2019",
+    "sgb_risco_2025",
     "sgb_suscetibilidade_2024",
     "defesa_civil_falabr",
     "mapbiomas_gee",
@@ -77,13 +77,13 @@ def gerar_manifesto_fontes() -> Path:
             {
                 "item": 3,
                 "instituicao": "SGB / CPRM",
-                "produto": "Mapeamento de Áreas de Risco Geológico de Manaus — Revisita 2019",
-                "versao_ou_ano": "2019 (sig_manaus_am_risco_revisita_2019.zip)",
+                "produto": "Cartografia de Risco Geológico de Manaus — Atualização de Mapeamento, 2025",
+                "versao_ou_ano": "2025 (sig_manaus_am_risco_2025.zip)",
                 "urls_oficiais": [
-                    "https://rigeo.sgb.gov.br/items/dfd98b14-b4ad-442c-b8a2-6f96c739cf4c",
+                    "https://rigeo.sgb.gov.br/handle/doc/25628",
                     "https://geoportal.sgb.gov.br/desastres/"
                 ],
-                "pasta_raw": "data/raw/sgb_risco_2019/",
+                "pasta_raw": "data/raw/sgb_risco_2025/",
                 "formato_esperado": [".shp", ".gpkg", ".zip"],
                 "observacao": "Separar atributos entre inundação, movimentos de massa e outros processos.",
             },

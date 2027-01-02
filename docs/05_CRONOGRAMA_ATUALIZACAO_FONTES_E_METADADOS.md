@@ -11,7 +11,7 @@ Cada camada incorporada ao projeto deve preservar o **arquivo original intacto**
 
 1. **Instituição** (ex.: ANA, SGB/CPRM, IBGE, MapBiomas, CEMADEN, INMET, Defesa Civil)
 2. **Produto** (nome oficial completo do conjunto de dados)
-3. **Versão ou Ano** (ex.: BHO6, Revisita 2019, Carta 2024, Censo 2022, Coleção MapBiomas)
+3. **Versão ou Ano** (ex.: BHO6, Risco SGB 2025, Carta 2024, Censo 2022, Coleção MapBiomas)
 4. **Data de Acesso** (`AAAA-MM-DD`)
 5. **Sistema de Referência de Coordenadas (SRC)** (ex.: SIRGAS 2000 `EPSG:4674` / UTM 20S `EPSG:31980` / WGS 84 `EPSG:4326`)
 6. **Tratamentos Realizados** (reprojeção, recorte pelo limite da bacia, limpeza topológica, conversão UTC → `America/Manaus UTC-4`, separação por processo, etc.)
@@ -25,7 +25,7 @@ Cada camada incorporada ao projeto deve preservar o **arquivo original intacto**
   * **Nível medido no Rio Negro:** `Estação ANA 14990000 — Porto de Manaus` (condicionante de jusante / remanso no Baixo Curso).
   * **Igarapé do Mindu:** Identificado separadamente (`SEM_ESTACAO_ANA_ATIVA — Calha do Igarapé do Mindu`), sinalizando que não há régua fluviométrica telemétrica contínua publicada pela API ANA e que a sobreelevação exibida decorre de estimativa pluviométrica local.
 * **Itens 4 e 8 (Distinções Metodológicas no Data Hub):** Inclusão de avisos explícitos no painel diferenciando:
-  * **Setores de Risco SGB (2019)** vs. **Carta de Suscetibilidade SGB (2024, 1:95.000)** — nenhum deles representa mancha de inundação observada.
+  * **Setores de Risco SGB (2025)** vs. **Carta de Suscetibilidade SGB (2024, 1:95.000)** — nenhum deles representa mancha de inundação observada.
   * **Séries de Chuva (CEMADEN/INMET/Open-Meteo)** — alimentam gráficos e indicadores; não são polígonos de inundação (com alerta sobre dados brutos CEMADEN em UTC).
 * **Estrutura de Ingestão:** Criação do script base `analysis/12_atualizar_fontes_oficiais_pmi_mindu.py` e das subpastas padronizadas em `data/raw/`.
 
@@ -37,7 +37,7 @@ Cada camada incorporada ao projeto deve preservar o **arquivo original intacto**
 | Ordem | Fonte / Item | Ação de Download Manual & Link Oficial | Destino em `data/raw/` | Tratamento no QGIS / Python |
 | :--- | :--- | :--- | :--- | :--- |
 | **2.1** | **ANA — BHO6 (Item 1)** | Portal de Metadados Geoespaciais da ANA: https://metadados.snirh.gov.br/geonetwork/srv/por/catalog.search#/home → buscar *"Base Hidrográfica Ottocodificada Multiescalas"* (`BHO6`). Baixar `.gpkg` ou `.shp` (trechos de drenagem, áreas de contribuição e cursos d'água com códigos Otto). | `data/raw/ana_bho6/` | Selecionar/recortar pela região da Bacia do Mindu; preservar códigos Otto e conexões topológicas; exportar para `data/processed/`. |
-| **2.2** | **SGB — Setores de Risco (Item 3)** | RIGEO SGB (Revisita 2019): https://rigeo.sgb.gov.br/items/dfd98b14-b4ad-442c-b8a2-6f96c739cf4c → pacote vetorial `sig_manaus_am_risco_revisita_2019.zip` (~1,65 MB). Complementar: Geoportal de Prevenção de Desastres (https://geoportal.sgb.gov.br/desastres/). | `data/raw/sgb_risco_2019/` | Conferir atributos para separar **inundação**, **movimentos de massa** e **outros processos**; recortar para o Mindu. |
+| **2.2** | **SGB — Setores de Risco (Item 3)** | RIGEO SGB (2025): https://rigeo.sgb.gov.br/handle/doc/25628 → pacote vetorial `sig_manaus_am_risco_2025.zip` (~469 MB). Complementar: Geoportal de Prevenção de Desastres (https://geoportal.sgb.gov.br/desastres/). | `data/raw/sgb_risco_2025/` | Conferir atributos para separar **inundação**, **movimentos de massa** e **outros processos**; recortar para o Mindu. |
 | **2.3** | **SGB — Carta de Suscetibilidade (Item 4)** | RIGEO SGB (2024): https://rigeo.sgb.gov.br/items/ad6073c7-b0ca-4b34-8be8-f8d17b493283 → pacote vetorial `manaus_am_suscetibilidade.zip` (~1,27 GB, escala 1:95.000). | `data/raw/sgb_suscetibilidade_2024/` | Recortar para o Mindu mantendo distinção rígida em relação aos setores de risco (nunca rotular como mancha observada de evento). |
 | **2.4** | **IBGE — Setores e Bairros (Item 7)** | Diretório oficial Censo 2022 UF: https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_de_setores_censitarios__divisoes_intramunicipais/censo_2022/setores/shp/UF/ (`AM_setores_CD2022.zip`) e Portal de Malhas/Bairros: https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/26565-malh | `data/raw/ibge_cd2022/` | Filtrar Manaus, intersectar com a bacia do Mindu e associar tabelas de população/domicílios pelos códigos geográficos (`CD_SETOR` / `CD_BAIRRO`). |
 

@@ -67,7 +67,7 @@ A sub-bacia possui 64,85 km², 175,3 km de drenagem mapeada, 79 setores de risco
 | ANA (estação `14990000`) | cota do Rio Negro (Porto de Manaus — condicionante de jusante) |
 | Open-Meteo e INMET | chuva, previsão e condição do tempo |
 | CEMADEN | séries pluviométricas de apoio a gráficos e indicadores (timestamps convertidos de UTC para `America/Manaus`) |
-| SGB/CPRM | setores de risco (Revisita 2019) e referência à carta de suscetibilidade (2024, 1:95.000) |
+| SGB/CPRM | setores de risco (mapeamento de 2025, campo de jun. 2024 a abr. 2025) e referência à carta de suscetibilidade (2024, 1:95.000) |
 | IBGE (Censo 2022) | bairros, setores censitários e malhas territoriais |
 | ANA (ANADEM v1, 30 m) | relevo utilizado na análise de sensibilidade do HAND e no modelo exploratório de deslizamento |
 | MapBiomas | área urbanizada de 2000 a 2024 (Coleção 10) e cobertura do solo de 2025 (30 m, modelo de deslizamento) |

@@ -99,7 +99,7 @@ export default function HubDados({
 
         {hubDataset === 'areas_risco_sgb' && (
           <div className="p-2.5 rounded bg-campo border border-borda text-sm text-suave leading-snug">
-            <b>Nota Metodológica (SGB):</b> Os setores de risco (Revisita 2019) e a carta de suscetibilidade (2024, 1:95.000) são produtos técnicos distintos. Nenhum deles equivale automaticamente à delimitação de uma inundação observada em campo.
+            <b>Nota Metodológica (SGB):</b> Os setores de risco (mapeamento de 2025) e a carta de suscetibilidade (2024, 1:95.000) são produtos técnicos distintos. Nenhum deles equivale automaticamente à delimitação de uma inundação observada em campo.
           </div>
         )}
 
