@@ -57,6 +57,10 @@ class TestReferenciaDaCheiaDe2021(unittest.TestCase):
 
 
 class TestMotivoDaSituacao(unittest.TestCase):
+    def test_envia_os_limiares_que_o_painel_desenha(self):
+        analise = main.calcular_diagnostico_prognostico(19.3, 0.0, 0.6)
+        self.assertEqual(analise["limiares"], main.LIMIARES)
+
     def test_diz_quais_valores_usou_e_o_que_passou_do_limiar(self):
         analise = main.calcular_diagnostico_prognostico(20.0, 22.0, 48.0)
         self.assertEqual((analise["chuva_1h_mm"], analise["chuva_24h_mm"]), (22.0, 48.0))

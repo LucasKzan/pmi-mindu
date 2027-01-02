@@ -493,6 +493,7 @@ def calcular_diagnostico_prognostico(
         "chuva_1h_mm": chuva_mm_h,
         "chuva_24h_mm": chuva_24h_mm,
         "gatilhos_ativos": _gatilhos_ativos(cota_rio_m, chuva_mm_h, chuva_24h_mm),
+        "limiares": LIMIARES,
         "referencia_cheia_2021": CHEIA_2021 if tem_cota and cota_rio_m >= LIMIARES["cota_rio_m"]["alerta"] else None,
         "domicilios_afetados_cota": domicilios_atingidos_agora,
         "area_inundada_estimada_km2": None if area_inundada_km2 is None else round(area_inundada_km2, 2),
