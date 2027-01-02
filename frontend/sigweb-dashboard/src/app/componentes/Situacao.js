@@ -177,6 +177,7 @@ export default function Situacao({
   falhou,
   rotuloStatus,
   abrir,
+  abrirReferencias,
   emitirBoletim,
 }) {
   const [todos, setTodos] = useState(false);
@@ -278,13 +279,18 @@ export default function Situacao({
           <button onClick={() => abrir('CIDADAO')} className="md:hidden w-full mt-2.5 py-2 rounded bg-acao text-topo-texto font-semibold cursor-pointer hover:bg-topo">
             Relatar alagamento
           </button>
-          <div className="flex gap-4 mt-1">
+          <div className="flex flex-wrap gap-x-4 gap-y-0 mt-1">
             <button onClick={() => abrir('GERAL')} className={ELO}>
               Ver setores
             </button>
             <button onClick={() => abrir('DATAHUB')} className={ELO}>
               Baixar dados
             </button>
+            {abrirReferencias && (
+              <button onClick={abrirReferencias} className={ELO}>
+                Referências científicas
+              </button>
+            )}
           </div>
         </section>
       )}

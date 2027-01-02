@@ -49,7 +49,7 @@ export default function Dashboard() {
   const [setorAberto, setSetorAberto] = useState(null);
   const [estacao, setEstacao] = useState(null);
   const [sugestaoIva, setSugestaoIva] = useState(null);
-  const [showHelpModal, setShowHelpModal] = useState(false);
+  const [guiaAba, setGuiaAba] = useState(null);
 
   // Filtros sincronizados com o mapa, os gráficos e a tabela
   const [filtroCurso, setFiltroCurso] = useState('TODOS');
@@ -161,7 +161,7 @@ export default function Dashboard() {
   useEffect(() => {
     const aoTeclar = (e) => {
       if (e.key !== 'Escape') return;
-      if (showHelpModal) setShowHelpModal(false);
+      if (guiaAba) setGuiaAba(null);
       else if (pickingPointOnMap) relato.cancelarMarcacao();
       else if (activeTab) fecharPaineis();
     };
@@ -332,7 +332,7 @@ export default function Dashboard() {
       {emSimulacao && <FaixaSimulacao voltarAoTempoReal={voltarAoTempoReal} descricaoCenario={descricaoCenario} />}
 
       <div className="flex-1 min-h-0 flex max-md:flex-col">
-        <Menu tela={tela} irPara={irPara} guiaAberto={showHelpModal} abrirGuia={() => setShowHelpModal(true)} />
+        <Menu tela={tela} irPara={irPara} guiaAberto={Boolean(guiaAba)} abrirGuia={() => setGuiaAba('referencias')} />
 
         <main className="relative flex-1 min-w-0 min-h-0 flex">
           <div className="flex-1 min-w-0 flex max-md:block max-md:overflow-y-auto">
@@ -377,6 +377,7 @@ export default function Dashboard() {
                 falhou={falhou}
                 rotuloStatus={rotuloStatus}
                 abrir={irPara}
+                abrirReferencias={() => setGuiaAba('referencias')}
                 emitirBoletim={emitirBoletim}
               />
             )}
@@ -477,7 +478,7 @@ export default function Dashboard() {
         </main>
       </div>
 
-      {showHelpModal && <GuiaRapido aoFechar={() => setShowHelpModal(false)} />}
+      {guiaAba && <GuiaRapido key={guiaAba} abaInicial={guiaAba} aoFechar={() => setGuiaAba(null)} />}
     </div>
   );
 }
