@@ -10,7 +10,6 @@ from fontes import (  # noqa: F401
     buscar_historico_online_manaus,
     buscar_infodengue_manaus_online,
     buscar_infraestrutura_osm_mindu,
-    buscar_focos_queimadas_nasa,
     buscar_qualidade_ar_queimadas_manaus,
 )
 from fontes_oficiais import (
@@ -834,9 +833,9 @@ def _consultar_juntas(*buscas):
 @app.get("/api/fontes/status")
 def obter_status_das_fontes():
     """Situação e última leitura de cada fonte externa."""
-    chuva, mindu, avisos, ana, meteo, focos = _consultar_juntas(
+    chuva, mindu, avisos, ana, meteo = _consultar_juntas(
         buscar_chuva_cemaden, buscar_nivel_mindu_cemaden, buscar_avisos_inmet,
-        buscar_telemetria_ana_manaus, buscar_meteorologia_tempo_real_manaus, buscar_focos_queimadas_nasa,
+        buscar_telemetria_ana_manaus, buscar_meteorologia_tempo_real_manaus,
     )
 
     def fonte(id_, nome, tipo, no_ar, leitura=None, situacao=None):
@@ -851,7 +850,6 @@ def obter_status_das_fontes():
         fonte("ana_rio_negro", "ANA, Rio Negro", "medido", ana["online"], ana.get("data_leitura")),
         fonte("inmet_avisos", "INMET, avisos", "aviso oficial", avisos["online"]),
         fonte("open_meteo", "Open-Meteo, modelo de previsão", "previsto", meteo["online"], f"{meteo['horario_consulta']}-04:00" if meteo["online"] and meteo.get("horario_consulta") else None),
-        fonte("nasa_firms", "NASA FIRMS, focos de calor", "medido", focos is not None),
     ]}
 
 
@@ -867,9 +865,9 @@ def obter_monitoramento_tempo_real(
     simular_chuva_mm_h: float | None = Query(None),
     simular_chuva_24h_mm: float | None = Query(None)
 ):
-    ana_data, meteo_data, chuva_medida, nivel_mindu, avisos, qualidade_ar, focos_queimadas = _consultar_juntas(
+    ana_data, meteo_data, chuva_medida, nivel_mindu, avisos, qualidade_ar = _consultar_juntas(
         buscar_telemetria_ana_manaus, buscar_meteorologia_tempo_real_manaus, buscar_chuva_cemaden,
-        buscar_nivel_mindu_cemaden, buscar_avisos_inmet, buscar_qualidade_ar_queimadas_manaus, buscar_focos_queimadas_nasa,
+        buscar_nivel_mindu_cemaden, buscar_avisos_inmet, buscar_qualidade_ar_queimadas_manaus,
     )
 
     cota_usada = simular_cota_m if simular_cota_m is not None else ana_data["cota_rio_negro_m"]
@@ -911,26 +909,9 @@ def obter_monitoramento_tempo_real(
             "chuva_medida": chuva_medida,
             "nivel_mindu": nivel_mindu,
             "avisos_inmet": avisos,
-            "qualidade_ar_queimadas": qualidade_ar,
-            "resumo_queimadas_nasa": {
-                "disponivel": focos_queimadas is not None,
-                "focos_proximos_contagem": None if focos_queimadas is None else len(focos_queimadas),
-                "fonte": "NASA FIRMS (VIIRS 375m) & Copernicus CAMS"
-            }
+            "qualidade_ar_queimadas": qualidade_ar
         },
         "analise_situacional": analise_json
-    }
-
-@app.get("/api/queimadas/focos")
-def obter_focos_queimadas_nasa_api():
-    """Retorna os focos de calor ativos detectados por satélite pela NASA FIRMS (VIIRS 375m)."""
-    focos = buscar_focos_queimadas_nasa()
-    ar = buscar_qualidade_ar_queimadas_manaus()
-    return {
-        "disponivel": focos is not None,
-        "total": None if focos is None else len(focos),
-        "qualidade_ar": ar,
-        "focos": focos or []
     }
 
 @app.get("/api/governanca/catalogo-iso")

@@ -26,6 +26,6 @@
 | Site | Vercel | sem interface pública |
 | Código e CI | GitHub | sem publicar mudanças; há cópia local |
 | Bot e canal | Telegram | sem alertas nem relatos por mensagem |
-| Fontes de dados | ANA, INMET, Open-Meteo, NASA, outras | campos aparecem como indisponíveis |
+| Fontes de dados | ANA, INMET, Open-Meteo, outras | campos aparecem como indisponíveis |
 | Mapas de fundo e QR Code | ArcGIS, INPE, api.qrserver.com | mapa sem fundo ou sem QR |
 | Computadores da equipe | — | ponto único para o acervo original |

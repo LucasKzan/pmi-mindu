@@ -1,9 +1,7 @@
-"""Consultas às fontes externas (ANA, Open-Meteo, InfoDengue, OpenStreetMap, NASA).
+"""Consultas às fontes externas (ANA, Open-Meteo, InfoDengue, OpenStreetMap).
 
 Sem resposta, cada função devolve vazio ou None: nunca um valor substituto.
 """
-import csv
-import io
 import json
 import urllib.request
 from cache import com_cache
@@ -310,56 +308,6 @@ def buscar_infraestrutura_osm_mindu():
         pass
 
     return []
-
-
-# Cache em memória para focos de calor da NASA FIRMS (evita bater na NASA toda hora)
-
-
-@com_cache(900, lambda r: r is not None)
-def buscar_focos_queimadas_nasa():
-    """
-    Conecta ao Open Data da NASA FIRMS (Satélite NOAA-20 / Sensor VIIRS 375m; o Suomi NPP deixou de entregar dados)
-    para extrair focos de queimada/anomalias térmicas em tempo real.
-    Filtra para o Estado do Amazonas e para o raio metropolitano de Manaus.
-    """
-    url_nasa = "https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_South_America_7d.csv"
-    itens = []
-    linhas_lidas = 0
-    try:
-        req = urllib.request.Request(url_nasa, headers={"User-Agent": "PMI-MINDU/1.0"})
-        with urllib.request.urlopen(req, timeout=9.0) as resp:
-            content = resp.read().decode("utf-8")
-            reader = csv.DictReader(io.StringIO(content))
-            for row in reader:
-                linhas_lidas += 1
-                try:
-                    lat = float(row.get("latitude", 0))
-                    lng = float(row.get("longitude", 0))
-                    # Filtro geográfico: Manaus e entorno imediato (raio ~150km)
-                    # Lat [-4.2, -2.0] e Lng [-61.2, -59.0]
-                    if -4.2 <= lat <= -2.0 and -61.2 <= lng <= -59.0:
-                        itens.append({
-                            "satelite": row.get("satellite", "VIIRS"),
-                            "sensor": "NOAA-20 / VIIRS (375m)",
-                            "data_deteccao": row.get("acq_date", "Hoje"),
-                            "hora_utc": row.get("acq_time", ""),
-                            "confianca": row.get("confidence", "nominal"),
-                            "potencia_frp_mw": float(row.get("frp", 0.0)),
-                            "periodo": "Noite" if row.get("daynight") == "N" else "Dia",
-                            "municipio_proximo": "Região Metropolitana de Manaus",
-                            "lat": round(lat, 5),
-                            "lng": round(lng, 5),
-                            "fonte": "NASA FIRMS (Fire Information for Resource Management System) [ONLINE]"
-                        })
-                except Exception:
-                    continue
-    except Exception:
-        return None
-
-    # Arquivo sem nenhuma detecção em toda a América do Sul indica falha da fonte, não ausência de focos
-    if linhas_lidas == 0:
-        return None
-    return itens
 
 
 @com_cache(600, lambda r: r["online"])

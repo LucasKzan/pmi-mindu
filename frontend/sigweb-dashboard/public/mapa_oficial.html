@@ -256,7 +256,6 @@
         const grpModelo = L.layerGroup(); // tela Modelos; fora do controle de camadas
         const grpHeatInundacao = L.layerGroup();
         const grpCienciaCidada = L.layerGroup().addTo(map);
-        const grpQueimadas = L.layerGroup(); // Focos de Calor / Queimadas NASA FIRMS
 
         // Camada WMS Oficial verificada via GetCapabilities (Seção 5.4 — Visualização e Conferência apenas)
         const wmsInpeProdes = L.tileLayer.wms('https://terrabrasilis.dpi.inpe.br/geoserver/prodes-legal-amz/wms', {
@@ -280,7 +279,6 @@
             'Bairros, por domicílios vulneráveis': grpBairros,
             'Bairros do Censo 2022 (IBGE)': grpBairrosIBGE,
             'Densidade de domicílios vulneráveis': grpHeatInundacao,
-            'Focos de calor (NASA)': grpQueimadas,
             'Desmatamento (INPE PRODES)': wmsInpeProdes
         };
 
@@ -924,48 +922,6 @@
         const isAdmMapMode = window.location.search.includes('modo=adm');
         carregarRelatosCienciaCidada(isAdmMapMode);
 
-        // 9. Focos de Calor e Queimadas (NASA FIRMS / VIIRS 375m)
-        function carregarFocosQueimadasNASA() {
-            grpQueimadas.clearLayers();
-            fetch(`${API_URL}/api/queimadas/focos`)
-                .then(r => r.json())
-                .then(data => {
-                    if (!data || !data.focos || !data.focos.length) return;
-                    data.focos.forEach(foco => {
-                        const f = escaparProps(foco);
-                        // Ícone ou círculo estilizado para foco de queimada
-                        const circle = L.circleMarker([f.lat, f.lng], {
-                            radius: 8,
-                            fillColor: '#ef4444',
-                            color: '#fbbf24',
-                            weight: 2,
-                            opacity: 1,
-                            fillOpacity: 0.85
-                        });
-
-                        circle.bindPopup(`
-                            <div class="sig-popup-card" style="min-width: 250px;">
-                                <div class="sig-popup-header" style="background:#fee2e2; color:#991b1b;">
-                                    Foco de Calor / Queimada
-                                </div>
-                                <div class="sig-popup-row"><span>Satélite / Sensor:</span><strong>${f.sensor || 'VIIRS 375m'}</strong></div>
-                                <div class="sig-popup-row"><span>Localização:</span><strong>${f.municipio_proximo || 'Região Metropolitana'}</strong></div>
-                                <div class="sig-popup-row"><span>Data Detecção:</span><strong>${f.data_deteccao} ${f.hora_utc ? '(' + f.hora_utc + ' UTC)' : ''}</strong></div>
-                                <div class="sig-popup-row"><span>Potência Térmica (FRP):</span><strong style="color:#b91c1c;">${f.potencia_frp_mw} MW</strong></div>
-                                <div class="sig-popup-row"><span>Período:</span><strong>${f.periodo} (${f.confianca})</strong></div>
-                                <div class="sig-popup-row"><span>Coordenadas:</span><code>${f.lat}, ${f.lng}</code></div>
-                                <div style="font-size:12px; color:#64748b; margin-top:6px; border-top:1px solid #f1f5f9; padding-top:4px;">
-                                    Fonte: NASA FIRMS (Fire Information for Resource Management)
-                                </div>
-                            </div>
-                        `);
-                        circle.addTo(grpQueimadas);
-                    });
-                })
-                .catch(() => {});
-        }
-        carregarFocosQueimadasNASA();
-
         // Permitir clicar em qualquer lugar do mapa (ou dentro de polígonos) para capturar a coordenada exata!
         map.on('click', function(e) {
             if (pickingModeActive) {
@@ -1157,7 +1113,6 @@
                 [grpBairros, 'background:linear-gradient(90deg, #dcc3e3, #5b2375)', 'Bairro: menos a mais domicílios'],
                 [grpBairrosIBGE, 'border:2px solid #6366f1', 'Bairro do Censo 2022'],
                 [grpHeatInundacao, 'background:linear-gradient(90deg, #dcc3e3, #5b2375)', 'Densidade de domicílios'],
-                [grpQueimadas, 'background:#ef4444; border:2px solid #fbbf24; border-radius:50%; height:16px', 'Foco de calor'],
             ].filter(([, , nome]) => !modoAdm || !/^(Setor fora de atenção|Chuva medida)/.test(nome)); // o ADM pinta todos os setores e não recebe a chuva
             const atualizar = () => {
                 const ligados = itens.filter(([camada, , , tema]) => map.hasLayer(camada) && !(estado.modelo && camada === grpRiscoCPRM) && (!tema || tema === estado.modelo));

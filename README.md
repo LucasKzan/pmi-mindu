@@ -40,7 +40,7 @@ A sub-bacia possui 64,85 km², 175,3 km de drenagem mapeada, 79 setores de risco
 ```
  Fontes públicas ──► API (FastAPI) ◄──► Site (Next.js + mapa Leaflet)
  ANA, CEMADEN, Open-Meteo, │   │
- INMET, NASA FIRMS, OSM    │   └──► Bot do Telegram (alertas e recebimento de relatos)
+ INMET, OSM                │   └──► Bot do Telegram (alertas e recebimento de relatos)
                            │
                            ├──► Banco SQLite (relatos moderados, histórico de alertas)
                            └──► Dados geográficos tratados (GeoJSON, JSON)
@@ -74,7 +74,6 @@ A sub-bacia possui 64,85 km², 175,3 km de drenagem mapeada, 79 setores de risco
 | Copernicus Sentinel-2 L2A | NDVI para o cálculo exploratório do IVA por microbacia (10 m) |
 | MDE ALOS PALSAR | relevo e declividade para o cálculo exploratório do IVA por microbacia |
 | INPE TerraBrasilis (PRODES) | camada WMS de visualização e conferência no mapa |
-| NASA FIRMS (NOAA-20, VIIRS 375 m) | resumo de focos de calor apenas na API de qualidade do ar (não exibido como camada no mapa público) |
 | OpenStreetMap | infraestrutura |
 
 ## Privacidade e segurança

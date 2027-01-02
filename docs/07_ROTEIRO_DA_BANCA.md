@@ -40,7 +40,7 @@ Abrir http://localhost:3000.
 Sem internet, o esperado é:
 - as camadas da bacia continuam desenhadas, porque os arquivos estão no computador;
 - o mapa de fundo (ruas e satélite) fica em branco;
-- Rio Negro, chuva, ar e focos de calor aparecem como "indisponível".
+- Rio Negro, chuva e ar aparecem como "indisponível".
 
 **Este plano ainda não foi ensaiado com a rede desligada.** Ensaiar uma vez antes da banca. Como último recurso, levar capturas de tela ou um vídeo curto da demonstração.
 

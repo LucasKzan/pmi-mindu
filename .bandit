@@ -1,4 +1,4 @@
 # Bandit: só achados de severidade média ou alta.
-# B310: as chamadas urlopen usam apenas URLs https fixas de fontes públicas (ANA, Open-Meteo, INMET, NASA, Telegram).
+# B310: as chamadas urlopen usam apenas URLs https fixas de fontes públicas (ANA, Open-Meteo, INMET, Telegram).
 skips: ["B310"]
 exclude_dirs: ["tests"]
