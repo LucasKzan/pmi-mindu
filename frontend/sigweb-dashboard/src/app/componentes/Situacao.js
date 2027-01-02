@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { comUnidade, horaCurta, limparTextoSgb, numeroBR, plural } from '../lib/formatar';
+import { comUnidade, diaEHora, horaCurta, limparTextoSgb, numeroBR, plural } from '../lib/formatar';
 import Icone from './Icone';
 
 const NIVEIS = {
@@ -165,6 +165,7 @@ export default function Situacao({
   situacao,
   chuva,
   ana,
+  ultimaDoRio,
   meteo,
   ar,
   relatosCount,
@@ -208,6 +209,11 @@ export default function Situacao({
                 <div>
                   <h3 className="font-semibold">Rio Negro</h3>
                   <p className="text-sm text-suave">{distancia(situacao.cota_rio_negro_m, limiares?.cota_rio_m)}</p>
+                  {situacao.cota_rio_negro_m == null && ultimaDoRio && !emSimulacao && (
+                    <p className="text-xs text-suave">
+                      Última: {comUnidade(ultimaDoRio.cota_m, ' m')}, em {diaEHora(ultimaDoRio.data_leitura)}. ANA fora do ar.
+                    </p>
+                  )}
                 </div>
                 <dl className="space-y-2.5">
                   <Chuva nome="Chuva em 1 h" valor={situacao.chuva_1h_mm} limiar={limiares?.chuva_1h_mm} />

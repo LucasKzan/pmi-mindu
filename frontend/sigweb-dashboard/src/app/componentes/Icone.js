@@ -9,6 +9,7 @@ const DESENHOS = {
   ok: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8 12l3 3 5-6',
   alerta: 'M12 3 2 20h20zM12 10v4M12 17v.01',
   fechar: 'M6 6l12 12M18 6 6 18',
+  artigo: 'M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7',
   busca: 'M21 21l-4.35-4.35M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16',
 };
 

@@ -34,9 +34,16 @@ def _soma_completa(valores: list, esperado: int):
     return round(sum(valores), 1)
 
 
+# Última leitura boa do Rio Negro desde que o servidor ligou. Só informa; nunca entra em cálculo nem em alerta.
+_ULTIMA_DO_RIO = {}
+
+
 @com_cache(600, lambda r: r["online"])
 def buscar_telemetria_ana_manaus():
-    """Cota do Rio Negro na ANA. Sem leitura real, devolve a cota como None (nunca um valor substituto)."""
+    """
+    Cota do Rio Negro na ANA. Sem leitura real, devolve a cota como None (nunca um valor substituto).
+    A última leitura conhecida vai em campo separado, com a hora dela.
+    """
     agora = datetime.now(FUSO_BRASILIA)  # a ANA consulta e responde em hora de Brasília
     hoje = agora.strftime("%d/%m/%Y")
     ontem = (agora - timedelta(days=2)).strftime("%d/%m/%Y")
@@ -68,6 +75,7 @@ def buscar_telemetria_ana_manaus():
             # A comparação usa a leitura mais próxima de 24 h antes, com até 1 h de diferença
             antes = min(leituras, key=lambda x: abs(hora - timedelta(hours=24) - x[0]))
             comparavel = abs(hora - timedelta(hours=24) - antes[0]) <= timedelta(hours=1)
+            _ULTIMA_DO_RIO.update(cota_m=cota, data_leitura=iso_manaus(hora))
             return {
                 "online": True,
                 "cota_rio_negro_m": cota,
@@ -90,6 +98,7 @@ def buscar_telemetria_ana_manaus():
         "data_leitura": None,
         "variacao_24h_m": None,
         "serie": [],
+        "ultima_conhecida": dict(_ULTIMA_DO_RIO) or None,
         "fonte_cota": "ANA indisponível: sem leitura da estação 14990000",
         "natureza": "Sem dados",
         **estacao

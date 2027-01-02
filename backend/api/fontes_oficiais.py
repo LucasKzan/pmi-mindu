@@ -108,7 +108,7 @@ def buscar_nivel_mindu_cemaden():
     if not serie:
         situacao, texto = "sem_dados", "A régua do CEMADEN no Mindu não respondeu."
     elif iguais >= LEITURAS_IGUAIS_TRAVADO:
-        situacao, texto = "travado", f"Régua do CEMADEN sem variação nas últimas {iguais} leituras: sensor possivelmente travado."
+        situacao, texto = "travado", "A régua transmite, mas repete o mesmo valor. Por isso, o nível do igarapé não é exibido."
     else:
         situacao, texto = "em_validacao", "A régua do CEMADEN está variando, mas a leitura ainda não foi validada."
     return {

@@ -75,7 +75,7 @@ O diagnóstico (`calcular_diagnostico_prognostico` em `backend/api/main.py`) com
 
 **Medido e previsto não se misturam.** A situação atual usa a chuva medida: o maior valor entre os pluviômetros do CEMADEN de Flores, Jorge Teixeira, Cidade de Deus, Bairro da União e Igarapé do Mindu. Leitura com mais de 2 horas não entra. A chuva prevista (modelo Open-Meteo) só aparece no prognóstico de 24 h. Fonte fora do ar aparece como "indisponível", sem valor substituto.
 
-**Régua do Mindu.** O CEMADEN tem uma estação no igarapé (130260302H). Entre 18 e 22/12/2026, as 97 leituras consultadas repetiram 35,001, por isso o sistema informa "sensor possivelmente travado" e não mostra nível.
+**Régua do Mindu.** O CEMADEN tem uma estação no igarapé (130260302H). Entre 18 e 22/12/2026, as 97 leituras consultadas repetiram 35,001, por isso o sistema informa "A régua transmite, mas repete o mesmo valor" e não mostra nível.
 
 **Horários.** O CEMADEN informa em UTC; a ANA e o INMET, em hora de Brasília. O sistema converte tudo para a hora de Manaus.
 

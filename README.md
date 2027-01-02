@@ -110,7 +110,7 @@ npm --prefix frontend/sigweb-dashboard run dev
 
 Acesse http://localhost:3000. A área restrita localiza-se em http://localhost:3000/adm.
 
-Testes da API e dos dados (em `tests/`, 145 testes): `python -m unittest discover -s tests`. Testes do site (10 testes): `npm --prefix frontend/sigweb-dashboard test`.
+Testes da API e dos dados (em `tests/`, 146 testes): `python -m unittest discover -s tests`. Testes do site (13 testes): `npm --prefix frontend/sigweb-dashboard test`.
 
 ## Estrutura
 

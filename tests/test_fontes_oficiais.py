@@ -127,6 +127,17 @@ class TestAna(Base):
         self.assertEqual(ana["serie"][-1], {"hora": "2026-12-21T22:45-04:00", "nivel_m": 17.86})
         self.assertEqual(ana["data_leitura"], "2026-12-21T22:45-04:00")  # a ANA informa em hora de Brasília
 
+    def test_fora_do_ar_informa_a_ultima_leitura_sem_usar_como_atual(self):
+        linha = "<DadosHidrometereologicos><DataHora>2026-12-21 23:45:00 </DataHora><Nivel>2950</Nivel></DadosHidrometereologicos>"
+        with mock.patch.dict(fontes._ULTIMA_DO_RIO, clear=True):
+            with responder(f"<r>{linha}</r>".encode()):
+                fontes.buscar_telemetria_ana_manaus()
+            limpar_cache()
+            with responder(b""):
+                ana = fontes.buscar_telemetria_ana_manaus()
+        self.assertEqual((ana["online"], ana["cota_rio_negro_m"], ana["data_leitura"]), (False, None, None))
+        self.assertEqual(ana["ultima_conhecida"], {"cota_m": 29.5, "data_leitura": "2026-12-21T22:45-04:00"})
+
 
 class TestDiagnosticoComChuvaMedida(BaseAPI):
     def setUp(self):

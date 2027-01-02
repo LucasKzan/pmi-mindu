@@ -117,7 +117,22 @@ export default function GuiaRapido({ aoFechar, abaInicial = 'guia' }) {
                     <span className="inline-block bg-acao text-white text-xs font-semibold px-2.5 py-0.5 rounded">
                       {pub.selo}
                     </span>
-                    <p className="text-sm font-medium text-texto leading-relaxed">{pub.citacao}</p>
+                    <div className="flex items-start gap-3">
+                      {pub.url && (
+                        <a
+                          href={pub.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Ler o artigo"
+                          aria-label="Ler o artigo, abre em nova aba"
+                          className="shrink-0 flex flex-col items-center gap-0.5 rounded border border-acao px-2.5 py-2 text-xs font-semibold text-acao hover:bg-realce"
+                        >
+                          <Icone nome="artigo" className="w-8 h-8" />
+                          Ler
+                        </a>
+                      )}
+                      <p className="text-sm font-medium text-texto leading-relaxed">{pub.citacao}</p>
+                    </div>
                     <p className="text-sm text-suave leading-relaxed">
                       <b className="font-semibold text-texto">Reconhecimento:</b> {pub.premiacao}
                     </p>

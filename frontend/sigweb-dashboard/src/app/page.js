@@ -72,6 +72,7 @@ export default function Dashboard() {
 
   const {
     telemetria,
+    ultimaDoRio,
     cotaSimulada,
     chuvaSimulada,
     chuva24Simulada,
@@ -365,6 +366,7 @@ export default function Dashboard() {
                 situacao={situacao}
                 chuva={chuvaMedida}
                 ana={ana}
+                ultimaDoRio={ultimaDoRio}
                 meteo={meteo}
                 ar={arQueimadas}
                 relatosCount={relatosCount}

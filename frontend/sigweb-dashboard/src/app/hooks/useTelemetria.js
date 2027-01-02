@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getApiUrl } from '../config';
 import { horaCurta } from '../lib/formatar';
+import { lembrarLeituraDoRio } from '../lib/leituraDoRio';
 
 const INTERVALO_MS = 300000;
 const ATRASO_CONTROLE_MS = 250;
@@ -22,6 +23,7 @@ const tempoDesde = (data, agora) => {
  */
 export function useTelemetria() {
   const [telemetria, setTelemetria] = useState(null);
+  const [ultimaDoRio, setUltimaDoRio] = useState(null);
   const [simulacao, setSimulacao] = useState(SEM_SIMULACAO);
   const [carregando, setCarregando] = useState(false);
   const [falhou, setFalhou] = useState(false);
@@ -49,6 +51,7 @@ export function useTelemetria() {
       const dados = await resp.json();
       if (ctrl.signal.aborted) return;
       setTelemetria(dados);
+      setUltimaDoRio(lembrarLeituraDoRio(dados.telemetria_tempo_real?.ana_hidrologia));
       setFalhou(false);
       setUltimaOk(new Date());
       setAgora(new Date());
@@ -101,6 +104,7 @@ export function useTelemetria() {
 
   return {
     telemetria,
+    ultimaDoRio,
     cotaSimulada: simulacao.cota,
     chuvaSimulada: simulacao.chuva,
     chuva24Simulada: simulacao.chuva24,

@@ -8,13 +8,13 @@ export const PUBLICACOES_AUTORA = [
     id: 'amaral-wachholz-2026',
     selo: 'Artigo Premiado · 3º lugar — TCE-AM / MPC-AM',
     citacao:
-      'AMARAL, Adrielly Fernanda de Souza; WACHHOLZ, Flavio. Geotecnologias no controle externo ambiental com aplicação piloto na sub-bacia do Mindu. Revista de Artigos Científicos do Tribunal de Contas e do Ministério Público de Contas do Estado do Amazonas — Edição Especial Dossiê Amazônia, v. 1, n. 2, 2026.',
+      'AMARAL, Adrielly Fernanda de Souza; WACHHOLZ, Flavio. Geotecnologias no controle externo ambiental com aplicação piloto na sub-bacia do Mindu. Revista TCE/AM, v. 1, n. 2, p. 73–98, jul./dez. 2026.',
     premiacao:
       'III Concurso de Artigos Científicos TCE-AM / MPC-AM — Categoria Auditoria Ambiental e Governança Climática (Dossiê Amazônia).',
     contribuicao:
       'Fundamenta o Índice de Vulnerabilidade Ambiental (IVA) por microbacia exibido em Modelos → Propostas, integrando déficit de cobertura vegetal, proximidade à rede de drenagem e declividade do terreno no apoio ao diagnóstico ambiental e ao controle externo na sub-bacia do Igarapé do Mindu.',
-    url: 'https://www.tce.am.gov.br',
-    rotuloLink: 'Portal oficial do TCE-AM',
+    url: 'https://doi.org/10.29327/2996487.1.2-3',
+    rotuloLink: 'DOI',
   },
 ];
 
