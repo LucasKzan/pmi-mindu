@@ -130,7 +130,7 @@ export function exportarGraficosPNG({ analytics }) {
   // Rodapé de Autoria
   ctx.fillStyle = '#64748b';
   ctx.font = '12px sans-serif';
-  ctx.fillText('Fonte: IBGE 2022 | CPRM/SGB 2024 | Landsat/Copernicus — Autoria: Adrielly Amaral & Lucas Kzan', 40, 860);
+  ctx.fillText('Fonte: IBGE 2022 | SGB/CPRM 2025 | Landsat/Copernicus — Autoria: Adrielly Amaral & Lucas Kzan', 40, 860);
 
   // Download do PNG
   const link = document.createElement('a');

@@ -143,7 +143,7 @@ A rota `/api/hub/download` converte em memória RAM, sem salvar arquivos tempor�
 | **Sub-Bacia do Mindu** | SEMMAS / CPRM | 1 polígono | $64,85\text{ km}^2$ (Perímetro: $66,46\text{ km}$) | Limite topográfico oficial da bacia hidrográfica, íntegro e sem anéis internos. |
 | **Compartimentos** | Metodologia Hidrológica | 3 polígonos | Alto ($15,14\text{ km}^2$), Médio ($31,48\text{ km}^2$), Baixo ($18,22\text{ km}^2$) | Setorização hidrológica baseada em declividade, uso do solo e cota altimétrica. |
 | **Rede de Drenagem** | SEMMAS / ANA | 1.294 trechos | $175,27\text{ km}$ mapeados | Calha principal do Igarapé do Mindu e afluentes (igarapés tributários). |
-| **Áreas de Risco** | SGB / CPRM (2024) | 79 polígonos | 29.332 pessoas expostas (7.333 edificações) | Polígonos de Risco Alto (R3) e Muito Alto (R4) a deslizamentos e inundações. |
+| **Áreas de Risco** | SGB / CPRM (2025) | 79 polígonos | 29.332 pessoas expostas (7.333 edificações) | Polígonos de Risco Alto (R3) e Muito Alto (R4) a deslizamentos e inundações. |
 | **Domicílios Inundáveis** | Cruzamento Hipsométrico | 15.372 pontos | Cotas de $5\text{ m}$ a $115\text{ m}$ | Domicílios particulares e coletivos (espécies 1 e 2 do CNEFE 2022) espacializados conforme suscetibilidade topográfica. |
 | **Setores Censitários** | IBGE (Censo 2022) | 875 setores | 21 bairros de Manaus | Base socioeconômica censitária agregada por compartimento da bacia. |
 

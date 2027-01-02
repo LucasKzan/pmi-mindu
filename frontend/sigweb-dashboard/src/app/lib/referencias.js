@@ -119,7 +119,7 @@ export const BASES_E_NORMAS = [
   {
     id: 'sgb-cprm',
     citacao:
-      'SERVIÇO GEOLÓGICO DO BRASIL (SGB/CPRM). Cartografia de Risco Geológico de Manaus (Revisita 2019 / atualização 2024–2025); Equação IDF de Manaus (2015); Cotas de Referência para Alerta Hidrológico (2021) e Mancha da Cheia de 2021.',
+      'SERVIÇO GEOLÓGICO DO BRASIL (SGB/CPRM). Cartografia de Risco Geológico: Atualização de Mapeamento, Manaus-AM (2025); Equação IDF de Manaus (2015); Cotas de Referência para Alerta Hidrológico (2021) e Mancha da Cheia de 2021.',
     url: 'https://rigeo.sgb.gov.br/handle/doc/25628',
     rotuloLink: 'RIGEO / SGB',
   },
@@ -131,7 +131,7 @@ export const BASES_E_NORMAS = [
   {
     id: 'mapbiomas-copernicus',
     citacao:
-      'PROJETO MAPBIOMAS. Coleção 10 (1985–2025, cobertura e uso da terra, 30 m). ESA / COPERNICUS. Imagens Sentinel-2 L2A (10 m) para cálculo exploratório de NDVI.',
+      'PROJETO MAPBIOMAS. Coleção 10 (1985–2024) e mapa de cobertura e uso da terra de 2025 (30 m). ESA / COPERNICUS. Imagens Sentinel-2 L2A (10 m) para cálculo exploratório de NDVI.',
   },
   {
     id: 'iso-ogc',

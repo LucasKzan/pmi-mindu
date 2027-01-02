@@ -154,7 +154,7 @@ O ANADEM está em média **16,0 m acima** da cota gravada nos pontos de domicíl
 | Relevo ANADEM v1 | ANA e UFRGS, licença CC BY 4.0 | Sim |
 | Acurácia do ANADEM | Avaliação do IBGE publicada pela ANA | Sim |
 | HAND da ANA (principal) | ANA, Produtos Derivados do ANADEM | Sim |
-| Áreas de risco | SGB/CPRM, setores datados de 2024 | Sim, recorte feito pelos pesquisadores |
+| Áreas de risco | SGB/CPRM, mapeamento de 2025 (campo de jun. 2024 a abr. 2025) | Sim, recorte feito pelos pesquisadores |
 | HAND deste documento | Cálculo do SIGWEB sobre dado oficial | Resultado próprio da pesquisa |
 | Domicílios afetados e hipsometria | Levantamento dos pesquisadores | Não; citar como dado da pesquisa |
 | Rede de drenagem | Extraída do MDE ALOS PALSAR pelos pesquisadores | Não; citar como dado da pesquisa |
@@ -213,7 +213,7 @@ Autores, títulos, volumes, páginas e DOI dos artigos foram conferidos no regis
 - AGÊNCIA NACIONAL DE ÁGUAS E SANEAMENTO BÁSICO (ANA). **Nota Técnica nº 3/2025/CCOGI/SHE**: ANADEM – Modelo Digital de Terreno da ANA. Processo nº 02501.004818/2019-02. Brasília: ANA, 15 abr. 2025. Disponível em: https://metadados.snirh.gov.br/geonetwork/srv/api/records/93664c15-1ff8-4e87-bbed-2bb69d321309/attachments/SEI_0031152_Nota_Tecnica_3.pdf. Acesso em: 21 dez. 2026.
 - AGÊNCIA NACIONAL DE ÁGUAS E SANEAMENTO BÁSICO (ANA). **Produtos Derivados do ANADEM – Modelo Digital de Terreno da América do Sul**: arquivo hand.tif. Brasília: ANA. Disponível em: https://metadados.snirh.gov.br/geonetwork/srv/api/records/5fd2b554-8576-4f14-b387-96036c69a08b. Acesso em: 21 dez. 2026. *(O arquivo foi lido; a página do registro recusou o acesso automático. Abrir no navegador para completar o ano e confirmar o título.)*
 - UNIVERSIDADE FEDERAL DO RIO GRANDE DO SUL (UFRGS). Instituto de Pesquisas Hidráulicas. Hidrologia de Grande Escala. **Download ANADEM**. Porto Alegre: UFRGS. Disponível em: https://www.ufrgs.br/hge/download-anadem/. Acesso em: 21 dez. 2026.
-- PEDRAZZI, A. de C. et al. **Cartografia de risco geológico**: atualização de mapeamento: Manaus - AM. Manaus: Serviço Geológico do Brasil - CPRM, 2025. Disponível em: https://rigeo.sgb.gov.br/handle/doc/25628. Acesso em: 21 dez. 2026. *(Os setores do projeto são datados de 2024, o que combina com este relatório; confirmar com os pesquisadores que é a mesma edição.)*
+- PEDRAZZI, A. de C. et al. **Cartografia de risco geológico**: atualização de mapeamento: Manaus - AM. Manaus: Serviço Geológico do Brasil - CPRM, 2025. Disponível em: https://rigeo.sgb.gov.br/handle/doc/25628. Acesso em: 21 dez. 2026. *(Edição dos setores usados no projeto, conferida com o arquivo original do SGB.)*
 
 ### Artigos do método
 - LAIPELT, L.; ANDRADE, B. C. de; COLLISCHONN, W.; TEIXEIRA, A. de A.; PAIVA, R. C. D. de; RUHOFF, A. ANADEM: A Digital Terrain Model for South America. **Remote Sensing**, v. 16, n. 13, art. 2321, 2024. DOI: https://doi.org/10.3390/rs16132321.
